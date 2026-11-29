@@ -40,12 +40,12 @@ namespace HallowHub
 
         public static readonly List<RealCheck> All = new List<RealCheck>
         {
-            new RealCheck { Id = "vpn-nordlynx", App = "VPN", Title = "NordLynx connects",
-                HowTo = "In Hallow VPN pick NordLynx, install WireGuard if it asks (one Windows prompt) and connect.",
-                TryLabel = "Open NordLynx", TryApp = "VPN", TryArg = "open nordlynx",
+            new RealCheck { Id = "vpn-nordlynx", App = "VPN", Title = "The fast tunnel connects",
+                HowTo = "In Hallow VPN pick the fast tunnel, allow its tunnel driver if Windows asks (one prompt) and connect.",
+                TryLabel = "Open the fast tunnel", TryApp = "VPN", TryArg = "open nordlynx",
                 Proof = e => { var s = e.Status("VPN"); if (s == null) return null;
-                    if (True(Get(s, "connected")) && Str(Get(s, "protocol")) == "NordLynx") return "pass:connected over NordLynx";
-                    return Str(Get(s, "protocolChoice")) == "nordlynx" ? "seen:NordLynx is picked - connect once" : null; } },
+                    if (True(Get(s, "connected")) && Str(Get(s, "protocol")) == "NordLynx") return "pass:connected over the fast tunnel";
+                    return Str(Get(s, "protocolChoice")) == "nordlynx" ? "seen:the fast tunnel is picked - connect once" : null; } },
             new RealCheck { Id = "vpn-leaks", App = "VPN", Title = "No leaks while connected",
                 HowTo = "Connect Hallow VPN - it tests for IP and DNS leaks by itself a few seconds later.",
                 TryLabel = "Open VPN", TryApp = "VPN", TryArg = "open connect",

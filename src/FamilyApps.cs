@@ -33,8 +33,8 @@ namespace HallowHub
             var parts = new List<string>();
             parts.Add(g.Score >= 0 ? "safety score " + g.Score + (string.IsNullOrEmpty(g.Label) ? "" : " (" + g.Label + ")") : "no safety score yet");
             parts.Add(g.LastScan == null ? "no scan yet" : "last scan " + AgoText(g.LastScan.Value));
-            if (g.Threats == 0) parts.Add("no threats in Defender's history");
-            else if (g.Threats > 0) parts.Add(g.Threats + (g.Threats == 1 ? " threat" : " threats") + " in Defender's history");
+            if (g.Threats == 0) parts.Add("no threats in the protection history");
+            else if (g.Threats > 0) parts.Add(g.Threats + (g.Threats == 1 ? " threat" : " threats") + " in the protection history");
             return "Hallow Guard: " + (g.Running ? "" : "not running - ") + string.Join(", ", parts);
         }
         public static string AssistLine()
@@ -75,7 +75,7 @@ namespace HallowHub
             sp.Children.Add(new TextBlock { Text = "Safety " + g.Score + (g.Threats > 0 ? "  ·  " + g.Threats + (g.Threats == 1 ? " threat" : " threats") : ""), FontSize = 11, Foreground = B(col) });
             var b = new Border { Child = sp, Margin = new Thickness(0, 0, 10, 4), Background = Brushes.Transparent, Cursor = Cursors.Hand,
                 ToolTip = "Hallow Guard: " + (g.Label ?? "safety score") + " (" + g.Score + "/100)\n" + (g.LastScan == null ? "No scan yet" : "Last scan " + AgoText(g.LastScan.Value)) +
-                    (g.Threats >= 0 ? "\n" + (g.Threats == 0 ? "No threats" : g.Threats + (g.Threats == 1 ? " threat" : " threats")) + " in Defender's history" : "") +
+                    (g.Threats >= 0 ? "\n" + (g.Threats == 0 ? "No threats" : g.Threats + (g.Threats == 1 ? " threat" : " threats")) + " in the protection history" : "") +
                     (g.Running ? "" : "\nAs of " + AgoText(g.Updated.ToLocalTime()) + " - Hallow Guard isn't running") + "\nClick to open Hallow Guard" };
             b.MouseLeftButtonUp += (s, e) => { if (Family.Running("Guard")) FamilySend("Guard", "open", "Opened Hallow Guard.", "Hallow Guard didn't open"); else StartApp("Guard"); };
             pcPills.Children.Add(b);

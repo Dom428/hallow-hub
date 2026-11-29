@@ -26,14 +26,14 @@ using WF = System.Windows.Forms;
 [assembly: AssemblyTitle("Hallow Hub")]
 [assembly: AssemblyProduct("Hallow Hub")]
 [assembly: AssemblyDescription("All your games in one place, with playtime, Hallow Mixer presets and Hallow Toolkit game sessions")]
-[assembly: AssemblyVersion("2.29.0.0")]
-[assembly: AssemblyFileVersion("2.29.0.0")]
+[assembly: AssemblyVersion("2.29.1.0")]
+[assembly: AssemblyFileVersion("2.29.1.0")]
 
 namespace HallowHub
 {
     public static class Program
     {
-        public const string Version = "2.29";
+        public const string Version = "2.29.1";
         [STAThread]
         public static void Main(string[] args)
         {
@@ -688,7 +688,13 @@ namespace HallowHub
                 Foreground = (Brush)FindResource("Muted"), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 10, 0, 0), FontSize = 11.5 });
             sp.Children.Add(new TextBlock { Text = "Keys: arrows move, Enter plays, Ctrl+F search, Ctrl+R surprise me (Ctrl+Shift+R from your backlog), F5 refresh, F11 Big Picture, Esc back.\nController: d-pad or stick, A play, X surprise me, Y favorite, LB/RB filters, B back, Start stats, View Big Picture.\nTray icon: click for the quick launcher, double-click to open Hub.",
                 Foreground = (Brush)FindResource("Muted"), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 10, 0, 0), FontSize = 11.5, LineHeight = 18 });
-            sp.Children.Add(new TextBlock { Text = "Hallow Hub " + Program.Version + "  -  icons: Font Awesome Free (CC BY 4.0)", Foreground = (Brush)FindResource("Muted"), Margin = new Thickness(0, 12, 0, 0), FontSize = 11 });
+            // v2.29.1: About - the one place that names the parts and services under Hallow Hub (everyday screens use Hallow's own names)
+            sp.Children.Add(new TextBlock { Text = "About", FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 16, 0, 2) });
+            sp.Children.Add(new TextBlock { Text = "Hallow Hub " + Program.Version + " - what powers it:", Foreground = (Brush)FindResource("Muted"), Margin = new Thickness(0, 2, 0, 2), FontSize = 11.5 });
+            foreach (var part in new[] { "Icons: Font Awesome Free (CC BY 4.0)", "Game news, details and wishlist prices: the Steam Web API", "Updates: GitHub releases (each download's SHA-256 is checked)",
+                "Game links: PCGamingWiki and HowLongToBeat (they open in your browser)",
+                "Hallow apps page: Hallow VPN uses your NordVPN account (fast tunnel = NordLynx over WireGuard, compatible tunnel = IKEv2, Home mode = a Tailscale exit node), Hallow Guard uses Microsoft Defender, Hallow Home uses Home Assistant, Hallow Updates uses winget (App Installer)" })
+                sp.Children.Add(new TextBlock { Text = "•  " + part, Foreground = (Brush)FindResource("Muted"), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 2, 0, 0), FontSize = 11.5, LineHeight = 17 });
             b.Child = sp; return AsPage(b, true);   // v2.28: a page under the tabs (it scrolls)
         }
 

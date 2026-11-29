@@ -6,6 +6,9 @@ HOW TO INSTALL
 3. Double-click INSTALL.bat (no admin needed - it installs to your user folder)
 4. Hallow Hub opens. It's in your Start menu and on your Desktop.
 
+WHAT'S NEW IN 2.29.1
+- Cleaner wording: Hallow's own names on everyday screens; the parts that power it are listed under Settings > About
+
 WHAT'S NEW IN 2.28
 - A cleaner, calmer look, like a game-library launcher. Page tabs along the top: Library, Hallow apps (the family page), Stats, Storage and Sales (when sale alerts are on). Search, Add game, More (...) and Settings are on the right; More has Big Picture, Surprise me, Storage, Emulators, your Steam account, Refresh and Check for updates.
 - A game list on the left: Favorites, Recently played, your collections and All games, with a filter box. A green dot means playing, blue means updating (with the percentage), amber means an update is waiting. It folds away on small windows - the list button next to LIBRARY brings it back (and hides it on big ones).

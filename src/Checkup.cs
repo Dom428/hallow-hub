@@ -529,8 +529,8 @@ namespace HallowHub
             Func<string, string, bool> inBox = (app, file) => left.Any(l => string.Equals(l.App, app, StringComparison.OrdinalIgnoreCase) && File.Exists(Path.Combine(l.Box, file)));
             if (Has(inst, "VPN"))
             {
-                if (File.Exists(Path.Combine(env.DataDir("VPN"), "account.dat"))) r.Add(new CheckItem("vpn-account", "Settings", 0, "Hallow VPN has your Nord service credentials", null));
-                else r.Add(new CheckItem("vpn-account", "Settings", 2, "Hallow VPN needs your Nord service credentials again",
+                if (File.Exists(Path.Combine(env.DataDir("VPN"), "account.dat"))) r.Add(new CheckItem("vpn-account", "Settings", 0, "Hallow VPN has your VPN account details", null));
+                else r.Add(new CheckItem("vpn-account", "Settings", 2, "Hallow VPN needs your VPN account details again",
                     inBox("VPN", "account.dat") ? "A copy is in Claude's sandbox - Bring settings back first." : "Hallow VPN > Account: paste the service username and password from your Nord account page (not your Nord login).")
                     .Fix("Open its Account page", "open", "VPN", "open account", null));
             }

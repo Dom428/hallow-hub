@@ -79,17 +79,17 @@ namespace HallowHub
             {
                 case "Mixer": return "Per-app volume: game, chat, music"; case "Overlay": return "A stats panel over your games"; case "Clips": return "Save the last moments of a game";
                 case "Vault": return "Backs up your game saves"; case "Remote": return "Your phone as a remote"; case "Browser": return "A fast browser for gamers, Shield built in";
-                case "Guard": return "A safety center on top of Defender"; case "Shield": return "Blocks ads and trackers in your browser"; case "VPN": return "Your NordVPN, game-aware";
+                case "Guard": return "A safety center with built-in protection"; case "Shield": return "Blocks ads and trackers in your browser"; case "VPN": return "Your VPN, game-aware";
                 case "Keys": return "Your passwords, on your PC"; case "Assist": return "Remote help for friends and family"; case "Tasks": return "A better Task Manager";
                 case "Torrents": return "Torrents that only run over your VPN"; case "Email": return "A private email client"; case "Financials": return "Private personal finance";
-                case "Home": return "Pets and smart home through Home Assistant"; case "Places": return "Family location sharing on your NAS";
+                case "Home": return "Pets and smart home through your smart-home hub"; case "Places": return "Family location sharing on your NAS";
                 case "Gear": return "Batteries of your mouse, headset and pads"; case "Capture": return "Screenshots and a private clipboard history";
                 case "Display": return "Brightness, game display profiles and window layouts"; case "Find": return "Instant search for files, apps, sums and settings";
                 case "Files": return "A faster file manager: tabs, dual pane, folder sizes";
                 case "Net": return "Speeds, apps, ping - and whether it's your Wi-Fi, your internet or the game";   // v2.26
                 case "Paint": return "A better Paint: layers, adjustments, quick edits"; case "Notes": return "A fast text and code editor: tabs, highlighting, find in files";
                 case "Uninstall": return "Removes apps completely, leftovers included";
-                case "Doctor": return "A crash and PC-health checkup in plain words"; case "Updates": return "Every app update in one place, through winget";   // v2.27
+                case "Doctor": return "A crash and PC-health checkup in plain words"; case "Updates": return "Every app update in one place";   // v2.27
                 case "Switch": return "A better Alt+Tab: live thumbnails, type to search"; case "Clock": return "Timers, alarms and reminders that work around your games";
                 case "Fonts": return "A better font manager: previews, compare, installs just for you";
             }
@@ -341,6 +341,8 @@ namespace HallowHub
                 Tip = x.SetupThere ? "Opens Hallow Setup - tick Hallow " + app + " there and click Install" : "Opens Hallow " + app + "'s releases page on GitHub - Hub downloads nothing itself" };
         }
 
+        // v2.29.1: Hallow's own names for the VPN's protocols on screen (status.json and the pipe keep NordLynx / IKEv2)
+        public static string Tunnel(string proto) { return proto == "NordLynx" ? "fast tunnel" : proto == "IKEv2" ? "compatible tunnel" : proto; }
         static void VpnCard(AppCard c, Dictionary<string, object> st)
         {
             var proto = Str(st, "protocol"); bool nl = proto == "NordLynx";
@@ -355,27 +357,27 @@ namespace HallowHub
             {
                 var srv = Str(st, "server"); var country = Str(st, "country");
                 var num = srv == null ? null : Regex.Match(srv, "[0-9]+$").Value;
-                c.Line = "Connected" + (country != null ? " - " + country + (string.IsNullOrEmpty(num) ? "" : " #" + num) : srv != null ? " - " + srv : "") + (proto != null ? " (" + proto + ")" : "");
+                c.Line = "Connected" + (country != null ? " - " + country + (string.IsNullOrEmpty(num) ? "" : " #" + num) : srv != null ? " - " + srv : "") + (proto != null ? " (" + Tunnel(proto) + ")" : "");
                 c.LineLevel = 1;
             }
             else if (connecting) c.Line = "Connecting...";
             else if (Is(st, "paused")) c.Line = "Paused for your game - reconnects after";
-            else if (Is(st, "home")) c.Line = "Home mode (Tailscale exit node)";
+            else if (Is(st, "home")) c.Line = "Home mode (through your private network)";
             else c.Line = "Not connected";
             c.Sub = "Kill switch " + (Is(st, "killSwitch") ? "on" : "off");
             if (v126 && Has(st, "windowsLogin")) { c.Sub += " \u00B7 Windows login " + (loginNeeded ? "needed" : "saved"); if (loginNeeded && !on && !connecting) c.SubLevel = 2; }
-            if (!on && !connecting && Has(st, "account") && !Is(st, "account")) { c.Sub += " - add your Nord account in Hallow VPN"; c.SubLevel = 2; }
+            if (!on && !connecting && Has(st, "account") && !Is(st, "account")) { c.Sub += " - add your VPN account in Hallow VPN"; c.SubLevel = 2; }
             var keep = v126 ? " --keep-target" : "";
             if ((on || connecting) && !uacD)
                 c.Actions.Add(new CardAction { Label = "Disconnect", Kind = "pipe", Line = "disconnect", Tip = "Disconnect Hallow VPN", OkText = "Hallow VPN is disconnecting.", FailText = "Hallow VPN didn't disconnect" });
             else if (!on && !connecting && !Is(st, "paused") && !Is(st, "home") && Is(st, "account") && next == "IKEv2" && !uacC && !loginNeeded)
                 c.Actions.Add(new CardAction { Label = "Connect fastest", Kind = "pipe", Line = "connect fastest" + keep,
-                    Tip = "Connect Hallow VPN to the fastest server (IKEv2 - Windows doesn't ask)" + (v126 ? ". Just this once: Hallow VPN's own Connect keeps your server" + (Str(st, "target") != null ? " (" + Str(st, "target") + ")" : "") : ""),
+                    Tip = "Connect Hallow VPN to the fastest server (compatible tunnel - Windows doesn't ask)" + (v126 ? ". Just this once: Hallow VPN's own Connect keeps your server" + (Str(st, "target") != null ? " (" + Str(st, "target") + ")" : "") : ""),
                     OkText = "Hallow VPN is connecting to the fastest server...", FailText = "Hallow VPN didn't connect" });
-            if ((on || connecting) && uacD) c.Tip = (proto ?? "NordLynx") + " asks Windows (UAC) to disconnect, so Hub leaves that to Hallow VPN - click Open.";
-            else if (!on && !connecting && uacC && next != null) c.Tip = "The next connect uses " + next + ", which asks Windows (UAC) - so Hub leaves it to Hallow VPN. Click Open.";
-            else if (!on && !connecting && loginNeeded) c.Tip = "Windows doesn't have your Nord login saved yet - connect once in Hallow VPN (Windows shows its sign-in box there).";
-            else if (nl) c.Tip = "NordLynx asks Windows (UAC) to connect and disconnect, so Hub leaves that to Hallow VPN - click Open.";
+            if ((on || connecting) && uacD) c.Tip = "The " + Tunnel(proto ?? "NordLynx") + " asks Windows (UAC) to disconnect, so Hub leaves that to Hallow VPN - click Open.";
+            else if (!on && !connecting && uacC && next != null) c.Tip = "The next connect uses the " + Tunnel(next) + ", which asks Windows (UAC) - so Hub leaves it to Hallow VPN. Click Open.";
+            else if (!on && !connecting && loginNeeded) c.Tip = "Windows doesn't have your VPN login saved yet - connect once in Hallow VPN (Windows shows its sign-in box there).";
+            else if (nl) c.Tip = "The fast tunnel asks Windows (UAC) to connect and disconnect, so Hub leaves that to Hallow VPN - click Open.";
         }
         static bool VerAtLeast(string v, int a, int b, int c)
         {
@@ -482,9 +484,9 @@ namespace HallowHub
         static void HomeCard(AppCard c, Dictionary<string, object> st)
         {
             if (Is(st, "demo")) c.StateText = "Demo";   // v2.20: Home 1.2's Demo mode (made-up devices)
-            if (!Is(st, "configured") && !Is(st, "demo")) { c.Line = "Home Assistant not set up"; c.Sub = "Add its address in Hallow Home's settings"; return; }
+            if (!Is(st, "configured") && !Is(st, "demo")) { c.Line = "Smart-home hub not set up"; c.Sub = "Add its address in Hallow Home's settings"; return; }
             if (Is(st, "demo")) c.Line = "Demo mode - made-up devices";
-            else if (Is(st, "connected")) { c.Line = "Home Assistant connected"; c.LineLevel = 1; } else { c.Line = "Home Assistant not reachable"; c.LineLevel = 2; }
+            else if (Is(st, "connected")) { c.Line = "Smart-home hub connected"; c.LineLevel = 1; } else { c.Line = "Smart-home hub not reachable"; c.LineLevel = 2; }
             var parts = new List<string>();
             if (Has(st, "entities")) parts.Add(Count(Int(st, "entities"), "device", "devices"));
             if (Int(st, "cameras") > 0) parts.Add(Int(st, "camerasOnline") + "/" + Int(st, "cameras") + " cameras online");
@@ -862,7 +864,7 @@ namespace HallowHub
         {
             int n = Int(st, "updatesAvailable"), q = Int(st, "queued"), done = Int(st, "doneThisRun"), bad = Int(st, "failedThisRun");
             bool updating = Is(st, "updating"), checking = Is(st, "checking"), noWinget = Has(st, "wingetFound") && !Is(st, "wingetFound");
-            if (noWinget) { c.Line = "winget (App Installer) is missing"; c.LineLevel = 2; }
+            if (noWinget) { c.Line = "Windows' App Installer is missing"; c.LineLevel = 2; }
             else if (!Has(st, "updatesAvailable")) c.Line = checking ? "Looking for updates..." : "Running";
             else if (n == 0) { c.Line = "Everything is up to date"; c.LineLevel = 1; }
             else { c.Line = Count(n, "update", "updates") + " available"; c.LineLevel = 2; }
@@ -874,7 +876,7 @@ namespace HallowHub
             else if (bad > 0) { c.Sub = Count(bad, "update", "updates") + " failed this time"; c.SubLevel = 2; }
             else { var last = When(st, "lastCheck"); if (last != null) c.Sub = "Checked " + Ago(last.Value, DateTime.Now); }
             var tip = new List<string>();
-            if (n > 0) tip.Add("From winget: " + Int(st, "wingetUpdates") + ", Microsoft Store: " + Int(st, "storeUpdates") + ", Hallow apps: " + Int(st, "hallowUpdates"));
+            if (n > 0) tip.Add("Other apps: " + Int(st, "wingetUpdates") + ", Microsoft Store: " + Int(st, "storeUpdates") + ", Hallow apps: " + Int(st, "hallowUpdates"));
             if (done > 0) tip.Add(Count(done, "update", "updates") + " installed this time");
             int ign = Int(st, "ignored"), pin = Int(st, "pinned"); if (ign > 0 || pin > 0) tip.Add("Hidden: " + ign + " ignored, " + pin + " pinned");
             int hist = Int(st, "historyEntries"); if (hist > 0) tip.Add(Count(hist, "update", "updates") + " in its History");
@@ -986,7 +988,7 @@ namespace HallowHub
                 case "Keys": c.Line = Has(st, "locked") ? (Is(st, "locked") ? "Locked" : "Unlocked") : "Running"; break;
                 case "Guard":
                     if (Has(st, "score")) { var sc = Int(st, "score"); c.Line = "Safety score " + sc + (Str(st, "scoreLabel") != null ? " - " + Str(st, "scoreLabel") : ""); c.LineLevel = sc >= 75 ? 1 : 2; } else c.Line = "No safety score yet";
-                    if (Int(st, "threats") > 0) { c.Sub = Count(Int(st, "threats"), "threat", "threats") + " in Defender's history"; c.SubLevel = 2; } break;
+                    if (Int(st, "threats") > 0) { c.Sub = Count(Int(st, "threats"), "threat", "threats") + " in the protection history"; c.SubLevel = 2; } break;
                 case "Assist":
                     var s = Str(st, "session");
                     c.Line = Is(st, "helping") ? "You're helping someone" : s == "connected" ? "A helper is connected" : s == "asking" ? "Someone is asking to connect" : s == "waiting" ? "Waiting for a helper" : "No session"; break;
