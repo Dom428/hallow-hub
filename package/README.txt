@@ -6,6 +6,9 @@ HOW TO INSTALL
 3. Double-click INSTALL.bat (no admin needed - it installs to your user folder)
 4. Hallow Hub opens. It's in your Start menu and on your Desktop.
 
+WHAT'S NEW IN 2.29.2
+- Update prompts show the full version number (e.g. v1.4.1).
+
 WHAT'S NEW IN 2.29.1
 - Cleaner wording: Hallow's own names on everyday screens; the parts that power it are listed under Settings > About
 

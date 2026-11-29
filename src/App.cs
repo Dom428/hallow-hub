@@ -26,14 +26,14 @@ using WF = System.Windows.Forms;
 [assembly: AssemblyTitle("Hallow Hub")]
 [assembly: AssemblyProduct("Hallow Hub")]
 [assembly: AssemblyDescription("All your games in one place, with playtime, Hallow Mixer presets and Hallow Toolkit game sessions")]
-[assembly: AssemblyVersion("2.29.1.0")]
-[assembly: AssemblyFileVersion("2.29.1.0")]
+[assembly: AssemblyVersion("2.29.2.0")]
+[assembly: AssemblyFileVersion("2.29.2.0")]
 
 namespace HallowHub
 {
     public static class Program
     {
-        public const string Version = "2.29.1";
+        public const string Version = "2.29.2";
         [STAThread]
         public static void Main(string[] args)
         {
@@ -1455,22 +1455,22 @@ namespace HallowHub
                     S.LastUpdateCheck = DateTime.Now.ToString("o"); S.Save();
                     if (r == null) { if (manual) Status("Couldn't reach GitHub - try again later."); return; }
                     if (!Updater.IsNewer(r)) { if (manual) Status("You have the newest version (v" + Program.Version + ")."); return; }
-                    pending = r; updateBtn.Content = "Update to v" + r.Version.ToString(2); updateBtn.Visibility = Visibility.Visible;
+                    pending = r; updateBtn.Content = "Update to v" + Updater.Ver(r.Version); updateBtn.Visibility = Visibility.Visible;
                     updateBtn.ToolTip = (r.Notes ?? "").Length > 600 ? r.Notes.Substring(0, 600) + "..." : r.Notes;
-                    Status("Hallow Hub v" + r.Version.ToString(2) + " is out - click Update at the top (your playtime and settings are kept).");
+                    Status("Hallow Hub v" + Updater.Ver(r.Version) + " is out - click Update at the top (your playtime and settings are kept).");
                 }));
             }) { IsBackground = true }.Start();
         }
         void InstallUpdate()
         {
             if (pending == null) return;
-            if (MessageBox.Show(this, "Install Hallow Hub v" + pending.Version.ToString(2) + " now?\n\nIt downloads from GitHub, checks the file, and reopens by itself. Your playtime and settings are kept.", "Update Hallow Hub", MessageBoxButton.YesNo) != MessageBoxResult.Yes) return;
+            if (MessageBox.Show(this, "Install Hallow Hub v" + Updater.Ver(pending.Version) + " now?\n\nIt downloads from GitHub, checks the file, and reopens by itself. Your playtime and settings are kept.", "Update Hallow Hub", MessageBoxButton.YesNo) != MessageBoxResult.Yes) return;
             updateBtn.IsEnabled = false; updateBtn.Content = "Updating...";
             var r = pending; S.Save();
             new Thread(() =>
             {
                 var err = Updater.Install(r);
-                Dispatcher.BeginInvoke(new Action(() => { if (err != null) { Status(err); updateBtn.IsEnabled = true; updateBtn.Content = "Update to v" + r.Version.ToString(2); } else Status("Installing the update - Hallow Hub reopens in a few seconds."); }));
+                Dispatcher.BeginInvoke(new Action(() => { if (err != null) { Status(err); updateBtn.IsEnabled = true; updateBtn.Content = "Update to v" + Updater.Ver(r.Version); } else Status("Installing the update - Hallow Hub reopens in a few seconds."); }));
             }) { IsBackground = true }.Start();
         }
         void ShowWhatsNew()

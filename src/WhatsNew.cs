@@ -13,6 +13,7 @@ namespace HallowHub
     {
         // Newest first. One or two short lines per version.
         public static readonly Tuple<string, string[]>[] Notes = {
+            Tuple.Create("2.29.2", new[] { "Update prompts show the full version number (e.g. v1.4.1)" }),
             Tuple.Create("2.29.1", new[] { "Cleaner wording: Hallow's own names on everyday screens; the parts that power it are listed under Settings > About" }),
             Tuple.Create("2.29", new[] { "The quick launcher (click the tray icon) matches the new look: your last game big with one Play button, your other recent games as quiet rows with their last-played time and playtime, and it follows light and dark mode" }),
             Tuple.Create("2.28", new[] { "A cleaner, calmer look: page tabs along the top (Library, Hallow apps, Stats, Storage, Sales) with search, Add game, More and Settings on the right - Big Picture, Surprise me, Storage, emulators, your Steam account and Refresh are in the More menu", "A game list on the left - Favorites, Recently played, your collections and All games, with a filter box; playing and updating games show a dot. It folds away on small windows (the list button brings it back)", "The selected game's art fades into the page with one big Play, its playtime and a few quiet buttons (the rest under More); When this game starts and Your PC right now open below it. Cleaner covers, a Continue playing shelf, slim scroll bars, and a bottom bar for updates and today's playtime" }),
