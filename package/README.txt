@@ -6,6 +6,10 @@ HOW TO INSTALL
 3. Double-click INSTALL.bat (no admin needed - it installs to your user folder)
 4. Hallow Hub opens. It's in your Start menu and on your Desktop.
 
+WHAT'S NEW IN 2.30
+- Hallow Photos joins the Hallow apps page (Everyday): how many photos and videos are backed up and how much space they take, "Backing up 12 of 340" while a phone sends, the last backup and whether the NAS copy is up to date, with Scan library and Copy to NAS.
+- Counts and states only - never a file name, a folder, a phone's name, a place or the NAS path. It has a fixed place in the Hallow icon, starts in the tray from Start a Hallow app, and launch checklists never close it.
+
 WHAT'S NEW IN 2.29.2
 - Update prompts show the full version number (e.g. v1.4.1).
 

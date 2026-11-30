@@ -13,6 +13,7 @@ namespace HallowHub
     {
         // Newest first. One or two short lines per version.
         public static readonly Tuple<string, string[]>[] Notes = {
+            Tuple.Create("2.30", new[] { "Hallow Photos joins the Hallow apps page (Everyday): how many photos and videos are backed up and how much space they take, \"Backing up 12 of 340\" while a phone sends, the last backup and whether the NAS copy is up to date - with Scan library and Copy to NAS", "Counts and states only - never a file name, a folder, a phone's name, a place or the NAS path. It has a fixed place in the Hallow icon, starts in the tray, and launch checklists never close it" }),
             Tuple.Create("2.29.2", new[] { "Update prompts show the full version number (e.g. v1.4.1)" }),
             Tuple.Create("2.29.1", new[] { "Cleaner wording: Hallow's own names on everyday screens; the parts that power it are listed under Settings > About" }),
             Tuple.Create("2.29", new[] { "The quick launcher (click the tray icon) matches the new look: your last game big with one Play button, your other recent games as quiet rows with their last-played time and playtime, and it follows light and dark mode" }),

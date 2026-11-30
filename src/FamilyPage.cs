@@ -53,7 +53,7 @@ namespace HallowHub
         public static readonly string[][] Layout = {
             new[] { "Mixer", "Overlay", "Clips", "Vault", "Remote", "Browser", "Gear", "Net" },   // v2.26: Net (it watches your game's connection)
             new[] { "Guard", "Shield", "VPN", "Keys", "Assist", "Doctor", "Updates" },   // v2.27: Doctor (crashes and PC health), Updates (every app patched)
-            new[] { "Tasks", "Torrents", "Email", "Financials", "Home", "Places", "Capture", "Display", "Find", "Switch", "Files", "Paint", "Notes", "Uninstall", "Clock", "Fonts" } };   // v2.23: Capture and Display; v2.24: Find; v2.25: Files; v2.26: Paint, Notes, Uninstall; v2.27: Switch (next to Find), Clock, Fonts
+            new[] { "Tasks", "Torrents", "Email", "Financials", "Home", "Places", "Capture", "Display", "Find", "Switch", "Files", "Paint", "Notes", "Uninstall", "Clock", "Fonts", "Photos" } };   // v2.23: Capture and Display; v2.24: Find; v2.25: Files; v2.26: Paint, Notes, Uninstall; v2.27: Switch (next to Find), Clock, Fonts; v2.30: Photos
         public static IEnumerable<string> AllApps { get { return Layout.SelectMany(x => x); } }
         // Shield is a browser extension (its bridge writes status.json) and Places a server on the NAS: no exe, no pipe
         public static bool WindowsApp(string app) { return app != "Shield" && app != "Places"; }
@@ -70,6 +70,7 @@ namespace HallowHub
                 case "Gear": return "keyboard"; case "Capture": return "camera"; case "Display": return "display"; case "Find": return "magnifying-glass"; case "Files": return "folder-open";
                 case "Net": return "gauge-high"; case "Paint": return "tool-brush"; case "Notes": return "file-lines"; case "Uninstall": return "broom";   // v2.26
                 case "Doctor": return "stethoscope"; case "Updates": return "arrows-rotate"; case "Switch": return "window-restore"; case "Clock": return "clock"; case "Fonts": return "font";   // v2.27
+                case "Photos": return "images";   // v2.30
             }
             return "gamepad";
         }
@@ -92,6 +93,7 @@ namespace HallowHub
                 case "Doctor": return "A crash and PC-health checkup in plain words"; case "Updates": return "Every app update in one place";   // v2.27
                 case "Switch": return "A better Alt+Tab: live thumbnails, type to search"; case "Clock": return "Timers, alarms and reminders that work around your games";
                 case "Fonts": return "A better font manager: previews, compare, installs just for you";
+                case "Photos": return "Private photo backup from your phone to your PC";   // v2.30
             }
             return "";
         }
@@ -148,6 +150,10 @@ namespace HallowHub
             // v2.27: Hallow Fonts - counts only, never a font name, a file name or a path
             { "Fonts", new[] { "running b", "families n", "styles n", "files n", "systemFiles n", "userFiles n", "variableFamilies n", "recentlyInstalled n", "duplicateGroups n", "favourites n", "collections n",
                 "comparing n", "installedThisSession n", "uninstalledThisSession n", "loading b", "busy b" } },
+            // v2.30: Hallow Photos - counts, sizes and states only, never a file name, a folder, a phone's name, a place or the NAS path.
+            // backingUp and nas are small objects: o: reads only the listed fields inside them, flattened (backingUpDone, nasState ...)
+            { "Photos", new[] { "running b", "photos n", "videos n", "bytes n", "albums n", "phones n", "waiting n", "lastBackup t", "receiving b", "scanning b",
+                "backingUp o:done n;total n", "nas o:on b;state e:off|waiting|ok|offline|error;pending n;lastCopy t" } },
             { "Vault", new[] { "running b", "busy b", "games c" } },
             { "Clips", new[] { "recording b", "seconds n", "clips c" } },
             { "Overlay", new[] { "visible b" } },
@@ -160,7 +166,12 @@ namespace HallowHub
         public static IEnumerable<string> AllowedKeys(string app)
         {
             string[] f; if (!Allowed.TryGetValue(app ?? "", out f)) return new string[0];
-            var keys = Common.Concat(f).Select(x => x.Substring(0, x.IndexOf(' '))).ToList();
+            var keys = Common.Concat(f).Where(x => !x.Contains(" o:")).Select(x => x.Substring(0, x.IndexOf(' '))).ToList();
+            foreach (var x in f.Where(x => x.Contains(" o:")))   // v2.30: an object's fields, flattened (nasState ...)
+            {
+                var k = x.Substring(0, x.IndexOf(' '));
+                foreach (var s in x.Substring(x.IndexOf(" o:") + 3).Split(';')) keys.Add(k + char.ToUpperInvariant(s[0]) + s.Substring(1, s.IndexOf(' ') - 1));
+            }
             if (keys.Contains("accounts")) { keys.Add("accountErrors"); keys.Add("accountList"); }
             if (keys.Contains("needsUac")) { keys.Remove("needsUac"); keys.Add("uacConnect"); keys.Add("uacDisconnect"); }
             return keys;
@@ -168,8 +179,14 @@ namespace HallowHub
         public static Dictionary<string, object> Safe(string app, Dictionary<string, object> raw)
         {
             string[] fields; if (raw == null || !Allowed.TryGetValue(app ?? "", out fields)) return null;
+            return Filter(Common.Concat(fields), raw);
+        }
+        // v2.30: the filter itself, so an o: field can run it again on the object inside (only its listed fields, flattened:
+        // Hallow Photos' "nas": { "state": "ok" } becomes nasState)
+        static Dictionary<string, object> Filter(IEnumerable<string> spec, Dictionary<string, object> raw)
+        {
             var d = new Dictionary<string, object>(StringComparer.OrdinalIgnoreCase);
-            foreach (var f in Common.Concat(fields))
+            foreach (var f in spec)
             {
                 var sp = f.IndexOf(' '); var key = f.Substring(0, sp); var kind = f.Substring(sp + 1);
                 object v; if (!raw.TryGetValue(key, out v)) continue;
@@ -199,6 +216,12 @@ namespace HallowHub
                     }
                     else if (kind == "uac") { var u = v as Dictionary<string, object>; if (u != null) { object x; if (u.TryGetValue("connect", out x) && x is bool) d["uacConnect"] = x; if (u.TryGetValue("disconnect", out x) && x is bool) d["uacDisconnect"] = x; } }
                     else if (kind == "gear") { var a = v as ArrayList; if (a != null) d["devices"] = GearDevices(a); }
+                    else if (kind.StartsWith("o:"))   // v2.30: a small object - only its listed simple fields (no o: inside an o:), as key + Field
+                    {
+                        var o = v as Dictionary<string, object>; if (o == null) continue;
+                        var sub = kind.Substring(2).Split(';').Where(x => !x.Contains(" o:")).ToList();
+                        foreach (var kv in Filter(sub, o)) d[key + char.ToUpperInvariant(kv.Key[0]) + kv.Key.Substring(1)] = kv.Value;
+                    }
                     else if (kind == "browsers")
                     {
                         var a = v as ArrayList; if (a == null) continue;
@@ -323,6 +346,7 @@ namespace HallowHub
                 case "Switch": SwitchCard(c, st); break;
                 case "Clock": ClockCard(c, st); break;
                 case "Fonts": FontsCard(c, st); break;
+                case "Photos": PhotosCard(c, st); break;
                 default: OlderCard(c, st); break;
             }
             if (app == "Find") { open.Line = "open settings"; open.Tip = "Open Hallow Find (its settings and index)"; }   // v2.24: Search already opens the search bar
@@ -331,6 +355,7 @@ namespace HallowHub
             // Open... (their open dialog - a bare "open" means "open this file" to them) and Settings ("invoke settings")
             // (v2.27: Switch's "Switch windows" is its "open" - the switcher; Updates' Open goes to the updates waiting)
             if (app == "Updates") { open.Line = "open updates"; open.Tip = "Open Hallow Updates (the updates waiting)"; }
+            if (app == "Photos") { open.Line = "show"; open.Tip = "Open Hallow Photos (your timeline)"; }   // v2.30: its pipe says "show", not "open"
             if (app != "Files" && app != "Paint" && app != "Notes" && app != "Switch") c.Actions.Add(open);
             if (HasSettings(app)) c.Actions.Add(new CardAction { Label = "Settings", Kind = "pipe", Line = "open settings", IconOnly = true, Tip = "Hallow " + app + "'s settings", OkText = "Opened Hallow " + app + "'s settings.", FailText = "Hallow " + app + " didn't open its settings" });
             return c;
@@ -973,6 +998,46 @@ namespace HallowHub
             c.Tip = string.Join("\n", tip);
             c.Actions.Add(new CardAction { Label = "Duplicates", Kind = "pipe", Line = "open duplicates", Tip = "Duplicates - the same font in more than one file; Hallow Fonts keeps the newest (opens it - nothing is removed until you click there)",
                 OkText = "Opened the duplicates in Hallow Fonts.", FailText = "Hallow Fonts didn't open its Duplicates page" });
+        }
+        // v2.30: Hallow Photos - how many photos and videos are backed up, a phone sending right now, the last backup and the NAS copy
+        // (counts and states only - never a file name, a folder, a phone's name, a place or the NAS path)
+        public static string Bytes(double b)
+        {
+            if (b >= 1e12) return (b / 1e12).ToString("0.#", CultureInfo.InvariantCulture) + " TB";
+            if (b >= 1e9) return (b / 1e9).ToString("0.#", CultureInfo.InvariantCulture) + " GB";
+            if (b >= 1e6) return Math.Round(b / 1e6).ToString(CultureInfo.InvariantCulture) + " MB";
+            return Math.Round(b / 1e3).ToString(CultureInfo.InvariantCulture) + " KB";
+        }
+        static void PhotosCard(AppCard c, Dictionary<string, object> st)
+        {
+            int ph = Int(st, "photos"), vid = Int(st, "videos"), done = Int(st, "backingUpDone"), total = Int(st, "backingUpTotal"), phones = Int(st, "phones");
+            string nas = Str(st, "nasState"); bool nasOn = Is(st, "nasOn");
+            if (!Has(st, "photos")) c.Line = "Running";
+            else if (ph == 0 && vid == 0) c.Line = "No photos yet";
+            else c.Line = Count(ph, "photo", "photos") + (vid > 0 ? " · " + Count(vid, "video", "videos") : "") + (Num(st, "bytes") > 0 ? " · " + Bytes(Num(st, "bytes")) : "");
+            var last = When(st, "lastBackup");
+            if (total > 0 && done < total) { c.Sub = "Backing up " + Math.Min(total, done + 1).ToString("#,0", CultureInfo.InvariantCulture) + " of " + total.ToString("#,0", CultureInfo.InvariantCulture); c.SubLevel = 1; }
+            else if (Has(st, "receiving") && !Is(st, "receiving")) { c.Sub = "Not taking photos from phones (its settings)"; c.SubLevel = 2; }
+            else if (nasOn && nas == "offline") { c.Sub = "NAS not reachable - it tries again"; c.SubLevel = 2; }
+            else if (nasOn && nas == "error") { c.Sub = "A NAS copy needs a look"; c.SubLevel = 2; }
+            else if (Is(st, "scanning")) c.Sub = "Looking through your library";
+            else if (last != null) c.Sub = "Last backup " + Ago(last.Value, DateTime.Now);
+            else if (Has(st, "phones") && phones == 0) c.Sub = "No phone set up yet";
+            var tip = new List<string>();
+            if (Has(st, "phones")) tip.Add(phones == 0 ? "No phone backs up here yet - pair Hallow Photos for Android with Hallow Remote's QR code" : Count(phones, "phone backs", "phones back") + " up here");
+            int albums = Int(st, "albums"), waiting = Int(st, "waiting"); if (albums > 0) tip.Add(Count(albums, "album", "albums"));
+            if (waiting > 0) tip.Add(Count(waiting, "file", "files") + " waiting to be put in your library");
+            if (nasOn)
+            {
+                var lc = When(st, "nasLastCopy"); int pend = Int(st, "nasPending");
+                tip.Add("Copy to NAS: " + (nas == "ok" ? (pend > 0 ? "copying the newest" : "up to date") : nas == "offline" ? "the NAS can't be reached right now" : nas == "error" ? "a copy didn't work - it tries again" : "waiting") + (pend > 0 ? ", " + Count(pend, "item", "items") + " to copy" : "") + (lc != null ? " (last copy " + Ago(lc.Value, DateTime.Now) + ")" : ""));
+            }
+            tip.Add("Your photos stay on this PC - Hub only sees counts");
+            c.Tip = string.Join("\n", tip);
+            c.Actions.Add(new CardAction { Label = "Scan library", Kind = "pipe", Line = "scan", Enabled = !Is(st, "scanning"), Tip = Is(st, "scanning") ? "Hallow Photos is looking through your library now" : "Scan library - Hallow Photos looks through your library again (photos you put there yourself too)",
+                OkText = "Hallow Photos is looking for new photos.", FailText = "Hallow Photos didn't start looking" });
+            if (nasOn) c.Actions.Add(new CardAction { Label = "Copy to NAS", Kind = "pipe", Line = "nas-copy", IconOnly = true, Tip = "Copy to NAS now - only copies, each one checked; nothing on the NAS is replaced or deleted",
+                OkText = "Hallow Photos is copying to your NAS.", FailText = "Hallow Photos didn't start the NAS copy" });
         }
         static void OlderCard(AppCard c, Dictionary<string, object> st)
         {

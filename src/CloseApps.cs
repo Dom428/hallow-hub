@@ -47,7 +47,10 @@ namespace HallowHub
             //   of a game would silence exactly those
             // - Hallow Fonts: an install or removal (copy, register, AddFontResource, WM_FONTCHANGE) must not stop halfway; it refuses
             //   "quit" while busy
-            "hallowdoctor", "hallowupdates", "hallowclock", "hallowfonts" };
+            "hallowdoctor", "hallowupdates", "hallowclock", "hallowfonts",
+            // v2.30: Hallow Photos - it's where your phone's photos land while you play (it organises what Hallow Remote received and copies
+            // to your NAS); X only hides its window anyway, and a launch shouldn't stop a backup halfway - so never
+            "hallowphotos" };
         // v2.24: Hallow Find is deliberately not here - it has nothing a game launch could lose (its index is a cache saved every 10 min
         // and on quit, its walk already pauses while a game runs, and "close like X" only hides its settings window)
         // v2.27: Hallow Switch neither - "close like X" only hides its Settings window, and it pauses its Alt+Tab hook by itself for games
