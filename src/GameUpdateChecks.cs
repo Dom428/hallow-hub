@@ -21,7 +21,7 @@ namespace HallowHub
             {
                 GameUpdates.Open = (t, ar) => { opened.Add((t + " " + ar).Trim()); return null; };
                 // ---- reading Steam's appmanifest (made-up text)
-                Func<string, Game> acf = body => { var g = new Game { Id = "steam:1", Source = "steam" }; Library.SteamState(g, "\"AppState\"\n{\n" + body + "\n}"); return g; };
+                Func<string, Game> acf = body => { var g = new Game { Id = "steam:1", Source = "steam" }; Library.SteamState(g, "\"AppState\"\n{\n" + body + "\n}", DateTime.Now, DateTime.Now); return g; };   // v2.33: a manifest Steam is writing now (games-233-checks has the stopped cases)
                 var a = acf("\"StateFlags\" \"4\"");
                 ok(!a.NeedsUpdate && !a.Updating && !a.UpdatePaused, "Steam: StateFlags 4 (installed) - no update");
                 a = acf("\"StateFlags\" \"6\"");
@@ -33,10 +33,10 @@ namespace HallowHub
                 a = acf("\"StateFlags\" \"4\"\n\"BytesToDownload\" \"500\"\n\"BytesDownloaded\" \"500\"");
                 ok(!a.NeedsUpdate && !a.Updating, "Steam: a finished download (bytes equal) - no update");
                 a = acf("\"StateFlags\" \"6\"\n\"BytesToDownload\" \"500\"\n\"BytesDownloaded\" \"20\"");
-                ok(a.Updating && !a.NeedsUpdate, "Steam: bytes still coming without the started flag - updating (as before 2.32)");
+                ok(a.Updating && !a.NeedsUpdate, "Steam: bytes still coming in (manifest just written) without the started flag - updating");
                 // ---- what Update does per store
                 var steam = GameUpdates.Plan(new Game { Id = "steam:5", Source = "steam", Launch = "steam://rungameid/5" });
-                ok(steam.Target == "steam://open/downloads" && steam.Says == "Opens Steam's Downloads - Steam updates it" && steam.Detects && steam.Tip.Contains("no link that starts an update"), "Steam: opens Steam's Downloads, says so, and is honest that Steam starts it");
+                ok(steam.Target == "steam://open/downloads" && steam.Says == "Opens Steam's Downloads - Steam updates it" && steam.Detects && steam.Tip.Contains("Steam decides when it downloads"), "Steam: opens Steam's Downloads, says so, and is honest that Steam starts it");
                 var epic = GameUpdates.Plan(new Game { Id = "epic:Demo", Source = "epic", Launch = "com.epicgames.launcher://apps/Demo?action=launch&silent=true" });
                 ok(epic.Target == "com.epicgames.launcher://library" && epic.Says.StartsWith("Opens your Epic library") && !epic.Detects, "Epic: opens your library (never its action=launch link)");
                 var bn = GameUpdates.Plan(new Game { Id = "bnet:Demo", Source = "battlenet", Launch = @"C:\Demo\Battle.net\Battle.net.exe", Args = "--exec=\"launch Pro\"", InstallDir = @"C:\Demo\Game" });
@@ -110,7 +110,7 @@ namespace HallowHub
                 // the real hand-off records only in --snap / tests
                 GameUpdates.Open = realOpen; int n0 = GameUpdates.Opened.Count; var err = GameUpdates.Open("steam://open/downloads", "");
                 ok(err == null && GameUpdates.Opened.Count == n0 + 1, "in --snap the launcher is never opened - the link is only recorded");
-                ok(Program.Version.StartsWith("2.32") && typeof(Program).Assembly.GetName().Version.ToString().StartsWith("2.32."), "version 2.32.x (" + typeof(Program).Assembly.GetName().Version + ")");   // v2.32.1: any 2.32 release
+                ok(new Version(typeof(Program).Assembly.GetName().Version.ToString()) >= new Version(2, 32), "version 2.32 or later (" + typeof(Program).Assembly.GetName().Version + ")");   // v2.33: games-233-checks has the exact version
             }
             catch (Exception e) { fail++; lines.Add("FAIL exception: " + e); }
             finally

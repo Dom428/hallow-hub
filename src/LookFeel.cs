@@ -54,7 +54,7 @@ namespace HallowHub
             top.Children.Add(new TextBlock { Text = g.Name, FontSize = 14, FontWeight = FontWeights.SemiBold, TextTrimming = TextTrimming.CharacterEllipsis });
             names.Children.Add(top);
             var sub = g.SourceName + (g.Alts.Count > 0 ? " + " + string.Join(" + ", g.Alts.Select(a => a.SourceName)) : "") +
-                (g.Updating ? "   ·   updating" + (g.Progress >= 0 ? " " + (int)(g.Progress * 100) + "%" : "") : Queued(g) ? "   ·   updates after your game" : g.UpdatePaused ? "   ·   update paused" : g.NeedsUpdate ? "   ·   update waiting" : "") +
+                (g.Updating ? "   ·   updating" + (g.Progress >= 0 ? " " + GameUpdates.Pct(g.Progress) + "%" : "") : Queued(g) ? "   ·   updates after your game" : g.UpdatePaused ? "   ·   update paused" : GameUpdates.Kind(g) == "stopped" ? "   ·   update stopped" : GameUpdates.Kind(g) == "nothing" && g.Source == "steam" ? "   ·   needs update in Steam" : g.NeedsUpdate ? "   ·   update waiting" : "") +
                 (d.Tags.Count > 0 ? "   ·   " + string.Join(", ", d.Tags) : "") +
                 ((d.Status ?? "") != "" ? "   ·   " + StatusName(d.Status) : "") + (d.Rating > 0 ? "   ·   " + new string('\u2605', d.Rating) : "");
             names.Children.Add(new TextBlock { Text = sub, Foreground = (Brush)FindResource("Muted"), FontSize = 11.5, TextTrimming = TextTrimming.CharacterEllipsis });

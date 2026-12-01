@@ -26,14 +26,14 @@ using WF = System.Windows.Forms;
 [assembly: AssemblyTitle("Hallow Hub")]
 [assembly: AssemblyProduct("Hallow Hub")]
 [assembly: AssemblyDescription("All your games in one place, with playtime, Hallow Mixer presets and Hallow Toolkit game sessions")]
-[assembly: AssemblyVersion("2.32.1.0")]
-[assembly: AssemblyFileVersion("2.32.1.0")]
+[assembly: AssemblyVersion("2.33.0.0")]
+[assembly: AssemblyFileVersion("2.33.0.0")]
 
 namespace HallowHub
 {
     public static class Program
     {
-        public const string Version = "2.32.1";
+        public const string Version = "2.33";
         [STAThread]
         public static void Main(string[] args)
         {
@@ -617,89 +617,6 @@ namespace HallowHub
             return chart;
         }
 
-        Border BuildSettings()
-        {
-            var b = new Border { Background = B("#241E2E"), BorderBrush = B("#3A3248"), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(14),
-                Padding = new Thickness(18, 14, 18, 16), Width = 620, HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Top,
-                Margin = new Thickness(0, 62, 22, 0), Visibility = Visibility.Collapsed };
-            b.Effect = HallowLook.Shadow(24, 0.5, 4);
-            var sp = new StackPanel();
-            var sh = new DockPanel { Margin = new Thickness(0, 0, 0, 12) };
-            var close = new Button { Content = "x", Tag = "icon", Style = (Style)FindResource("Btn"), Width = 30, Height = 28, Padding = new Thickness(0), ToolTip = "Close settings" };
-            close.Click += (s, e) => gearBtn.IsChecked = false;
-            DockPanel.SetDock(close, Dock.Right); sh.Children.Add(close);
-            var gi = Icons.Make("gear", 16, B("#F07820")); gi.Margin = new Thickness(0, 0, 10, 0); DockPanel.SetDock(gi, Dock.Left); sh.Children.Add(gi);
-            sh.Children.Add(new TextBlock { Text = "Settings", FontWeight = FontWeights.Bold, FontSize = 16, VerticalAlignment = VerticalAlignment.Center });
-            sp.Children.Add(sh);
-            Func<string, bool, Action<bool>, CheckBox> sw = (text, on, set) =>
-            {
-                var c = new CheckBox { Content = new TextBlock { Text = text, TextWrapping = TextWrapping.Wrap }, IsChecked = on, Style = (Style)FindResource("Switch") };
-                c.Click += (s, e) => { set(c.IsChecked == true); S.Save(); };
-                sp.Children.Add(c); return c;
-            };
-            sw("Keep running in the tray when I close the window (so playtime keeps counting)", S.TrayOnClose, v => S.TrayOnClose = v);
-            startupBox = sw("Start with Windows (in the tray)", StartsWithWindows(), v => SetStartWithWindows(v));
-            sw("Show hidden games", S.ShowHidden, v => { S.ShowHidden = v; RebuildGrid(); });
-            sw("One Hallow icon: the other Hallow apps use this tray icon (their menus are in Hub's menu)", S.OneIcon, v => { S.OneIcon = v; Status(v ? "One Hallow icon is on - the other Hallow apps hide their own tray icons in a few seconds." : "One Hallow icon is off - every Hallow app shows its own tray icon again in a few seconds."); });
-            AddRestartSettings(sp);   // v2.19
-            sw("Family checkup once a week (quietly - one note only when something needs a look, never during a game)", S.CheckupWeekly, v => S.CheckupWeekly = v);   // v2.21
-            sw("Use the Hallow accent (the colour picked in Hallow Toolkit)", S.UseHallowAccent, v => { S.UseHallowAccent = v; HallowLook.UseShared = v; S.Save(); Dispatcher.BeginInvoke(new Action(() => ApplyAccent(false))); });
-            // v2.15: Look - Follow Hallow (the family mode from Hallow Toolkit) / Light / Dark
-            var lk = new DockPanel { Margin = new Thickness(0, 6, 0, 6) };
-            lookBox = new ComboBox { Style = (Style)FindResource("Combo"), Width = 150 };
-            foreach (var o in new[] { new[] { "hallow", "Follow Hallow" }, new[] { "light", "Light" }, new[] { "dark", "Dark" } }) lookBox.Items.Add(new ComboBoxItem { Content = o[1], Tag = o[0] });
-            lookBox.SelectedItem = lookBox.Items.Cast<ComboBoxItem>().FirstOrDefault(i => (string)i.Tag == HallowLook.NormalLook(S.Look)) ?? lookBox.Items[0];
-            lookBox.SelectionChanged += (s, e) =>
-            {
-                var it = lookBox.SelectedItem as ComboBoxItem; if (it == null || (string)it.Tag == HallowLook.NormalLook(S.Look)) return;
-                S.Look = (string)it.Tag; HallowLook.LookOverride = S.Look; S.Save(); Dispatcher.BeginInvoke(new Action(() => ApplyAccent(false)));
-            };
-            DockPanel.SetDock(lookBox, Dock.Right); lk.Children.Add(lookBox);
-            var lt = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
-            lt.Children.Add(new TextBlock { Text = "Look" });
-            lt.Children.Add(new TextBlock { Text = "Follow Hallow: " + (HallowLook.FamilyMode == "system" ? "same as Windows" : HallowLook.FamilyMode) + " (set in Hallow Toolkit)", Foreground = (Brush)FindResource("Muted"), FontSize = 11, TextWrapping = TextWrapping.Wrap });
-            lk.Children.Add(lt); sp.Children.Add(lk);
-            sw("Moving banner (the art drifts slowly)", !S.StillBanner, v => { S.StillBanner = !v; if (v) StartBannerMotion(); else StopBannerMotion(); });
-            sw("Weekly recap on Mondays (a pop-up with last week's playtime)", S.WeeklyRecap, v => S.WeeklyRecap = v);
-            var dc = Discord.Connected;
-            var d1 = sw("Post to Discord when I start a game" + (dc ? "" : "  (connect Discord in Hallow Toolkit first)"), S.DiscordOnStart && dc, v => S.DiscordOnStart = v); d1.IsEnabled = dc;
-            var d2 = sw("Post my weekly recap to Discord too", S.DiscordRecap && dc, v => S.DiscordRecap = v); d2.IsEnabled = dc;
-            var br = new DockPanel { Margin = new Thickness(0, 8, 0, 0) };
-            var brBox = new ComboBox { Style = (Style)FindResource("Combo"), Width = 150 };
-            foreach (var m in new[] { 0, 60, 90, 120, 180 }) brBox.Items.Add(new ComboBoxItem { Content = m == 0 ? "Off" : "After " + HubSettings.Duration(m).Replace("h 00m", "h"), Tag = m });
-            brBox.SelectedItem = brBox.Items.Cast<ComboBoxItem>().FirstOrDefault(i => (int)i.Tag == S.BreakMinutes) ?? brBox.Items[0];
-            brBox.SelectionChanged += (s, e) => { var it = brBox.SelectedItem as ComboBoxItem; if (it != null) { S.BreakMinutes = (int)it.Tag; S.Save(); } };
-            DockPanel.SetDock(brBox, Dock.Right); br.Children.Add(brBox);
-            br.Children.Add(new TextBlock { Text = "Break reminder", VerticalAlignment = VerticalAlignment.Center });
-            sp.Children.Add(br);
-            AddSaleSettings(sp);   // v2.7
-            var lib = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 8, 0, 0) };
-            var bk = new Button { Content = "Back up library...", Style = (Style)FindResource("Btn"), Margin = new Thickness(0, 0, 8, 0), ToolTip = "Collections, notes, pins, hidden games, names and pictures, settings and playtime history in one zip - for another PC or a fresh Windows" };
-            bk.Click += (s, e) => ExportLibrary();
-            var im = new Button { Content = "Import library...", Style = (Style)FindResource("Btn"), ToolTip = "Bring a library backup in - added to what's here, games matched by store and name" };
-            im.Click += (s, e) => ImportLibrary();
-            lib.Children.Add(bk); lib.Children.Add(im); sp.Children.Add(lib);
-            var emuBtn = new Button { Content = "Emulators...", Style = (Style)FindResource("Btn"), HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 8, 0, 0), ToolTip = "Your emulators and ROM folders - every ROM becomes a game" };
-            emuBtn.Click += (s, e) => OpenEmulators();   // v2.9
-            sp.Children.Add(emuBtn);
-            var upd = new Button { Content = "Check for updates", Style = (Style)FindResource("Btn"), HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 8, 0, 0) };
-            upd.Click += (s, e) => CheckForUpdate(true); sp.Children.Add(upd);
-            linkInfo = new TextBlock { Foreground = (Brush)FindResource("Muted"), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 12, 0, 0), FontSize = 11.5, LineHeight = 18 };
-            sp.Children.Add(linkInfo);
-            sp.Children.Add(new TextBlock { Text = "Playtime counts for any game running from its install folder, however you start it (Steam, Battle.net, a shortcut).",
-                Foreground = (Brush)FindResource("Muted"), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 10, 0, 0), FontSize = 11.5 });
-            sp.Children.Add(new TextBlock { Text = "Keys: arrows move, Enter plays, Ctrl+F search, Ctrl+R surprise me (Ctrl+Shift+R from your backlog), F5 refresh, F11 Big Picture, Esc back.\nController: d-pad or stick, A play, X surprise me, Y favorite, LB/RB filters, B back, Start stats, View Big Picture.\nTray icon: click for the quick launcher, double-click to open Hub.",
-                Foreground = (Brush)FindResource("Muted"), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 10, 0, 0), FontSize = 11.5, LineHeight = 18 });
-            // v2.29.1: About - the one place that names the parts and services under Hallow Hub (everyday screens use Hallow's own names)
-            sp.Children.Add(new TextBlock { Text = "About", FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 16, 0, 2) });
-            sp.Children.Add(new TextBlock { Text = "Hallow Hub " + Program.Version + " - what powers it:", Foreground = (Brush)FindResource("Muted"), Margin = new Thickness(0, 2, 0, 2), FontSize = 11.5 });
-            foreach (var part in new[] { "Icons: Font Awesome Free (CC BY 4.0)", "Game news, details and wishlist prices: the Steam Web API", "Updates: GitHub releases (each download's SHA-256 is checked)",
-                "Game links: PCGamingWiki and HowLongToBeat (they open in your browser)",
-                "Hallow apps page: Hallow VPN uses your NordVPN account (fast tunnel = NordLynx over WireGuard, compatible tunnel = IKEv2, Home mode = a Tailscale exit node), Hallow Guard uses Microsoft Defender, Hallow Home uses Home Assistant, Hallow Updates uses winget (App Installer)" })
-                sp.Children.Add(new TextBlock { Text = "•  " + part, Foreground = (Brush)FindResource("Muted"), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 2, 0, 0), FontSize = 11.5, LineHeight = 17 });
-            b.Child = sp; return AsPage(b, true);   // v2.28: a page under the tabs (it scrolls)
-        }
-
         // ================================================================ v1.1 helpers
         // total playtime: Steam's own count or Hub's, whichever is bigger (Steam also counts the time Hub sees)
         double Total(Game g) { return Math.Max(S.For(g.Id).Minutes, g.SteamMinutes); }
@@ -831,6 +748,12 @@ namespace HallowHub
             {
                 var twin = AllCopies().FirstOrDefault(x => x.Source == "steam" && x.Cover != null && Library.Norm(x.Name) == Library.Norm(g.Name));
                 if (twin != null) { g.Cover = twin.Cover; g.Hero = twin.Hero; g.Logo = twin.Logo; g.Header = twin.Header; }
+            }
+            // v2.33: Store / Xbox games get a cover drawn from their package's own tiles (or their name on the tile colour)
+            foreach (var g in AllCopies().Where(x => x.Source == "xbox").ToList())
+            {
+                if (g.Cover == null) g.Cover = StoreArt.Cover(g);
+                if (g.Header == null && g.Hero == null) { g.Header = StoreArt.Banner(g); g.Hero = StoreArt.Hero(g); }   // and a sharp page banner
             }
             ApplyKnownSizes(); SizeMergedCopies();
             if (sel != null) sel = games.FirstOrDefault(x => x.Id == sel.Id);
@@ -1250,7 +1173,7 @@ namespace HallowHub
             var run = tracker.Now.Values.Select(r => Main(r.Game).Name).Distinct().ToList();
             var bits = new List<string>();
             if (run.Count > 0) bits.Add("Playing " + string.Join(", ", run));
-            if (upd.Count > 0) bits.Add("Updating " + upd[0].Name + (upd[0].Progress >= 0 ? " " + (int)(upd[0].Progress * 100) + "%" : "") + (upd.Count > 1 ? " and " + (upd.Count - 1) + " more" : ""));
+            if (upd.Count > 0) bits.Add("Updating " + upd[0].Name + (upd[0].Progress >= 0 ? " " + GameUpdates.Pct(upd[0].Progress) + "%" : "") + (upd.Count > 1 ? " and " + (upd.Count - 1) + " more" : ""));
             if (updateAfter.Count > 0) bits.Add(updateAfter.Count + (updateAfter.Count == 1 ? " update" : " updates") + " after you close " + (updateAfterGame ?? "your game"));   // v2.32
             waiting -= games.Count(x => Queued(x) && x.NeedsUpdate && !x.Updating);
             if (waiting > 0) bits.Add(waiting + (waiting == 1 ? " update waiting" : " updates waiting") + " - Update hands " + (waiting == 1 ? "it" : "them") + " to Steam");
@@ -1835,6 +1758,9 @@ namespace HallowHub
                 if (keepSel != null) Select(keepSel);
             }
             catch (Exception ex) { File.WriteAllText(System.IO.Path.Combine(dir, "update.err.txt"), ex.ToString()); }
+            // v2.33: honest Steam update states (with why Steam may be holding them), Store / Xbox covers, the new Settings page
+            try { File.WriteAllText(System.IO.Path.Combine(dir, "games-233-checks.txt"), Checks233(dir)); SnapAll233(dir); }
+            catch (Exception ex) { File.WriteAllText(System.IO.Path.Combine(dir, "v233.err.txt"), ex.ToString()); }
             // v2.32.1: menus with submenus (the More menu open, Steam account and Pick one from... open, a game's Links) and the Overlay card's switch
             try { SnapMenus2321(dir); File.WriteAllText(System.IO.Path.Combine(dir, "menus-2321-checks.txt"), Checks2321()); }
             catch (Exception ex) { File.WriteAllText(System.IO.Path.Combine(dir, "menus2321.err.txt"), ex.ToString()); }

@@ -54,9 +54,9 @@ namespace HallowHub
         // Settings: the switch, then a chip per installed app (lit = restarted after its updates)
         void AddRestartSettings(StackPanel sp)
         {
-            var c = new CheckBox { Content = new TextBlock { Text = "Restart family apps after updates (an app that was running when it was updated starts again in the tray - never one you closed)", TextWrapping = TextWrapping.Wrap }, IsChecked = S.RestartAfterUpdates, Style = (Style)FindResource("Switch") };
+            var c = SetSwitch("Restart family apps after updates", "An app that was running when it was updated starts again in the tray - never one you closed. Turn off a chip to leave that app out.", S.RestartAfterUpdates);   // v2.33: a Settings row
             sp.Children.Add(c);
-            var chips = new WrapPanel { Margin = new Thickness(52, 0, 0, 4) };
+            var chips = new WrapPanel { Margin = new Thickness(12, 0, 12, 8) };
             var inst = FamilyRestarter.Installed();
             foreach (var kv in inst)
             {

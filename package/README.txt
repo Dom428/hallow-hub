@@ -6,6 +6,11 @@ HOW TO INSTALL
 3. Double-click INSTALL.bat (no admin needed - it installs to your user folder)
 4. Hallow Hub opens. It's in your Start menu and on your Desktop.
 
+WHAT'S NEW IN 2.33
+- Steam updates that looked stuck now say what's really happening: "Update waiting - Steam hasn't started it", "Update stopped at 51%", "Needs update - nothing to download; open it in Steam" or "Updating 42%" - and why Steam may be holding it (its auto-update hours, downloads paused while you play, a speed limit, a game set to update only when launched, not enough free space), each with the exact Steam setting to change. If nothing happens a few minutes after you press Update, Hub says so. Steam still decides when it downloads; Update only opens Steam.
+- Microsoft Store and Xbox app games get pictures, drawn from the game's own tiles (or its name when Windows won't let Hub read them). Cover picture... works for them too.
+- Settings has a calmer layout: grouped sections with a short line each, a list of sections on the left, and every switch as one row - label on the left, switch on the right. Every setting is still there.
+
 WHAT'S NEW IN 2.32.1
 - More > Steam account opens again: your Steam accounts, with a check mark on the one signed in. Pick one from... and a game's Links open their lists too.
 - The Overlay card's switch on a game's page reads on one line instead of a thin column of words.

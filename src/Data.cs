@@ -25,6 +25,9 @@ namespace HallowHub
         public long SizeBytes; public string Drive; public string Uninstall;   // v1.4: the launcher's own uninstall command (Battle.net)
         public bool NeedsUpdate, Updating; public double Progress = -1;   // Steam download, 0..1
         public bool UpdatePaused; public long BytesDone, BytesTotal;   // v2.32: a paused Steam update (it waits in Downloads) and the download in bytes
+        public string UpdKind;   // v2.33: what a Steam update is doing - running, paused, stopped (started, then no progress), waiting (Steam hasn't started it), nothing (out of date, nothing to download); null = none
+        public int SteamFlags, AutoUpdate, UpdateResult; public DateTime ManifestAt; public DateTime? ScheduledAt;   // v2.33: the appmanifest's StateFlags, AutoUpdateBehavior, UpdateResult, when Steam last wrote it, ScheduledAutoUpdate
+        public string StoreLogo, StoreWide, StoreBg;   // v2.33: a Store / Xbox package's own pictures (its largest square and wide tiles) and its tile colour
         public double SteamMinutes, Steam2Weeks; public DateTime? LauncherLast;   // the launcher's own last-played (Steam; Battle.net since 2.1)
         public List<Game> Alts = new List<Game>();   // the same game from another store (merged into one card)
         public Game Parent;                          // set on an alt: the card it belongs to

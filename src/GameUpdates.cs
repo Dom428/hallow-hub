@@ -74,10 +74,21 @@ namespace HallowHub
             switch (c.Source)
             {
                 case "steam":
-                    p.Target = "steam://open/downloads"; p.Where = "Steam's Downloads"; p.Detects = true;
-                    p.Says = "Opens Steam's Downloads - Steam updates it";
-                    p.Tip = "Steam has no link that starts an update for another app. Hub opens Steam's Downloads, where the update waits:\n" +
-                        "Steam starts it by itself (or when its download schedule allows - Steam > Settings > Downloads),\nor click its download button there to start it now. Hub never starts the game.";
+                    // v2.33: steam://open/downloads is the documented link for the Downloads page (the newer steam://nav/ form isn't on every
+                    // Steam build); a game that is out of date with nothing to download opens its own page in Steam instead, where Update is
+                    p.Detects = true;
+                    if (c.UpdKind == "nothing" && c.Id.StartsWith("steam:"))
+                    {
+                        p.Target = "steam://nav/games/details/" + c.Id.Substring(6); p.Where = "the game's page in Steam";
+                        p.Says = "Opens the game's page in Steam - press Update there";
+                    }
+                    else
+                    {
+                        p.Target = "steam://open/downloads"; p.Where = "Steam's Downloads";
+                        p.Says = c.UpdKind == "stopped" || c.UpdKind == "paused" ? "Opens Steam's Downloads - press Resume there" : "Opens Steam's Downloads - Steam updates it";
+                    }
+                    p.Tip = "Steam decides when it downloads - Hub can't start, force or patch an update (Steam has no link for that).\nHub opens " + p.Where + ", where the update waits: " +
+                        "press its Update / Resume button there to start it now,\nor Steam starts it by itself when its download schedule allows (Steam > Settings > Downloads). Hub never starts the game.";
                     break;
                 case "epic":
                     p.Target = "com.epicgames.launcher://library"; p.Where = "your Epic library";
@@ -137,22 +148,158 @@ namespace HallowHub
         public static string Bytes(long done, long total)
         {
             if (total <= 0) return null;
-            Func<long, string> one = b => b >= (1L << 30) ? (b / (double)(1L << 30)).ToString("0.0") + " GB" : (b / (double)(1L << 20)).ToString("0") + " MB";
+            Func<long, string> one = One;
             var a = one(done); var t = one(total);
             if (a.EndsWith(" GB") && t.EndsWith(" GB")) a = a.Substring(0, a.Length - 3);
             return a + " of " + t;
         }
-        // the state in words, for the game page
+        public static string One(long b) { return b >= (1L << 30) ? (b / (double)(1L << 30)).ToString("0.0") + " GB" : (b / (double)(1L << 20)).ToString("0") + " MB"; }
+        // v2.33: a percentage that never says 100% before it's done or 0% once something came in (51%, not 50% for 50.6%)
+        public static int Pct(double p) { if (p <= 0) return 0; if (p >= 1) return 100; return Math.Max(1, Math.Min(99, (int)Math.Round(p * 100))); }
+        // what the update is doing: running, paused, stopped, waiting, nothing (v2.33; older data without a kind reads from the flags)
+        public static string Kind(Game c)
+        {
+            if (c == null) return null;
+            if (c.Updating) return "running";
+            if (c.UpdatePaused) return "paused";
+            if (!c.NeedsUpdate) return null;
+            return c.UpdKind ?? (c.BytesTotal > 0 && c.BytesDone > 0 ? "stopped" : "waiting");
+        }
+        // the state in words, for the game page (v2.33: honest about what Steam is - and isn't - doing)
         public static string State(Game c)
         {
             if (c == null) return null;
-            var pct = c.Progress >= 0 ? " " + (int)(c.Progress * 100) + "%" : "";
+            var pct = c.Progress >= 0 ? " " + Pct(c.Progress) + "%" : "";
             var by = Bytes(c.BytesDone, c.BytesTotal);
-            if (c.Updating) return "Updating" + pct + (by != null ? "  ·  " + by : "");
-            if (c.UpdatePaused) return "Update paused" + (c.Progress > 0 ? " at" + pct : "") + (by != null && c.Progress > 0 ? "  ·  " + by : "");
-            if (c.NeedsUpdate) return "Update waiting";
+            switch (Kind(c))
+            {
+                case "running": return "Updating" + pct + (by != null ? "  ·  " + by : "");
+                case "paused": return "Update paused" + (c.Progress > 0 ? " at" + pct : "") + (by != null && c.Progress > 0 ? "  ·  " + by : "");
+                case "stopped": return "Update stopped" + (c.Progress >= 0 ? " at" + pct : "") + (by != null ? "  ·  " + by : "");
+                case "nothing": return c.Source == "steam" ? "Needs update - nothing to download; open it in Steam" : "Update waiting";
+                case "waiting":
+                    var left = c.BytesTotal > 0 ? One(c.BytesTotal - c.BytesDone) : null;
+                    return c.Source == "steam" ? "Update waiting - Steam hasn't started it" + (left != null ? "  ·  " + left + " to download" : "") : "Update waiting";
+            }
             return null;
         }
+        // the short badge on the card
+        public static string Badge(Game c, bool queued)
+        {
+            var k = Kind(c);
+            if (k == "running") return c.Progress >= 0 ? "UPDATING " + Pct(c.Progress) + "%" : "UPDATING";
+            if (queued) return "AFTER GAME";
+            return k == "paused" ? "UPDATE · PAUSED" : k == "stopped" ? "UPDATE · STOPPED" : k == "nothing" && c.Source == "steam" ? "UPDATE · IN STEAM" : "UPDATE";
+        }
+
+        // ---- v2.33: why a Steam update may be waiting - Steam's own settings (read only) and the game's manifest, in plain words,
+        // each with the exact Steam setting to change. Hub never changes any of them.
+        public static int NoProgressMinutes = 5;
+        public static Func<SteamDownloads> SteamSettings = SteamDownloads.ReadCached;   // tests swap this for made-up settings
+        public static Func<string, long> FreeSpace = RealFreeSpace;                      // drive ("D:") -> free bytes, -1 = unknown
+        static long RealFreeSpace(string drive)
+        {
+            if (TestLibrary.On || string.IsNullOrEmpty(drive)) return -1;
+            try { var d = new DriveInfo(drive.TrimEnd('\\') + "\\"); return d.IsReady ? d.AvailableFreeSpace : -1; } catch { return -1; }
+        }
+        static string Hour(int h) { return ((h % 24 + 24) % 24).ToString("00") + ":00"; }
+        public static List<string> Reasons(Game c, SteamDownloads d, string runningGame, DateTime now)
+        {
+            var r = new List<string>(); if (c == null || c.Source != "steam") return r;
+            var k = Kind(c); if (k == null) return r;
+            if (c.UpdateResult != 0 && k != "running")
+                r.Add("Steam's last try ended with error " + c.UpdateResult + " - Steam's Downloads shows what went wrong.");
+            if (k == "stopped")
+                r.Add("Steam started this update, then stopped - it hasn't written any progress for a while. Press Resume in Steam's Downloads to carry on.");
+            if (k == "paused")
+                r.Add("It's paused in Steam's Downloads - press Resume there.");
+            if (k == "nothing")
+                r.Add("Steam marks it out of date but has nothing queued to download. Open it in Steam and press Update (or start it from Steam once) - it may be waiting on a beta branch or a Steam restart.");
+            if ((k == "waiting" || k == "nothing") && c.AutoUpdate == 1)
+                r.Add("This game is set to update only when you launch it. To change it: in Steam, right-click the game > Properties > Updates > Automatic updates.");
+            if (k == "waiting" && c.ScheduledAt != null && c.ScheduledAt.Value > now)
+                r.Add("Steam has scheduled it for " + c.ScheduledAt.Value.ToString(c.ScheduledAt.Value.Date == now.Date ? "HH:mm" : "ddd HH:mm") + ".");
+            if (d != null)
+            {
+                if ((k == "waiting" || k == "stopped") && d.WindowOn)
+                    r.Add("Steam only auto-updates between " + Hour(d.WindowStart) + " and " + Hour(d.WindowEnd) + (d.InWindow(now) ? "" : " - it's outside that now") +
+                        ". To change it: Steam > Settings > Downloads > Schedule auto-updates. Pressing Update in Steam starts it at any time.");
+                if (k != "nothing" && d.DuringGameplay == false && runningGame != null)   // only says so while a game runs
+                    r.Add(runningGame + " is running and Steam holds downloads while a game runs. To change it: Steam > Settings > Downloads > Allow downloads during gameplay.");
+                if (k == "running" && d.Throttled)
+                    r.Add("Steam has a download speed limit on. To change it: Steam > Settings > Downloads > Limit download speed.");
+            }
+            if ((k == "stopped" || k == "waiting" || k == "paused") && c.BytesTotal > 0)
+            {
+                long need = c.BytesTotal - c.BytesDone, free = FreeSpace(c.Drive);
+                if (free >= 0 && need > 0 && free < need)
+                    r.Add("Only " + One(free) + " free on " + c.Drive + " - Steam needs about " + One(need) + " more. Free some space, then press Resume.");
+            }
+            return r;
+        }
+        // "No progress in 12 minutes since you pressed Update" - pressed = when Hub opened Steam, moved = the last time the bytes changed
+        public static string NoProgress(DateTime pressed, DateTime moved, DateTime now)
+        {
+            var since = moved > pressed ? moved : pressed; var mins = (int)(now - since).TotalMinutes;
+            if (mins < NoProgressMinutes) return null;
+            var t = mins >= 120 ? (mins / 60) + " hours" : mins + " minutes";
+            return moved > pressed ? "No progress for " + t + " - Steam stopped downloading it." : "No progress in " + t + " since you pressed Update - Steam hasn't started it.";
+        }
+    }
+
+    // v2.33: Steam's own download settings, read only from Steam's config (config\config.vdf, and the account's localconfig.vdf).
+    // Keys are looked up anywhere in those files (Steam has moved them between versions); a key that isn't there stays "unknown".
+    public class SteamDownloads
+    {
+        public bool WindowOn; public int WindowStart, WindowEnd;   // "Schedule auto-updates": only between these hours
+        public bool? DuringGameplay;                               // "Allow downloads during gameplay" (null = not found)
+        public bool Throttled;                                     // "Limit download speed" set
+        public bool InWindow(DateTime now)
+        {
+            if (!WindowOn) return true; int h = now.Hour;
+            return WindowStart <= WindowEnd ? h >= WindowStart && h < WindowEnd : h >= WindowStart || h < WindowEnd;
+        }
+        public static SteamDownloads Parse(params string[] vdfs)
+        {
+            var d = new SteamDownloads(); var all = new List<Dictionary<string, object>>();
+            foreach (var t in vdfs) if (!string.IsNullOrEmpty(t)) try { all.Add(Vdf.Parse(t)); } catch { }
+            Func<string, string> find = key => all.Select(x => Find(x, key)).FirstOrDefault(v => v != null);
+            int i;
+            d.WindowOn = find("AutoUpdateWindowEnabled") == "1";
+            if (int.TryParse(find("AutoUpdateWindowStart") ?? "", out i)) d.WindowStart = i;
+            if (int.TryParse(find("AutoUpdateWindowEnd") ?? "", out i)) d.WindowEnd = i;
+            if (d.WindowOn && d.WindowStart == d.WindowEnd) d.WindowOn = false;   // a zero-length window isn't a limit Steam applies
+            var g = find("AllowDownloadsDuringGameplay"); if (g != null) d.DuringGameplay = g == "1";
+            long k; d.Throttled = long.TryParse(find("DownloadThrottleKbps") ?? "", out k) && k > 0;
+            return d;
+        }
+        static string Find(Dictionary<string, object> d, string key)
+        {
+            object o; if (d.TryGetValue(key, out o) && o is string) return (string)o;
+            foreach (var v in d.Values) { var sub = v as Dictionary<string, object>; if (sub == null) continue; var f = Find(sub, key); if (f != null) return f; }
+            return null;
+        }
+        static SteamDownloads cached; static DateTime cachedAt;
+        public static SteamDownloads ReadCached()
+        {
+            if (TestLibrary.On || Snap.On) return null;   // tests and --snap never read Steam
+            if (cached != null && (DateTime.Now - cachedAt).TotalSeconds < 60) return cached;
+            try
+            {
+                var steam = Library.SteamPath(); if (steam == null) return null;
+                var texts = new List<string>();
+                var cfg = Path.Combine(steam, @"config\config.vdf"); if (File.Exists(cfg)) texts.Add(ReadShared(cfg));
+                var ud = Path.Combine(steam, "userdata");
+                if (Directory.Exists(ud))
+                {
+                    var lc = Directory.GetDirectories(ud).Select(x => Path.Combine(x, @"config\localconfig.vdf")).Where(File.Exists).OrderByDescending(File.GetLastWriteTime).FirstOrDefault();
+                    if (lc != null) texts.Add(ReadShared(lc));
+                }
+                cached = Parse(texts.ToArray()); cachedAt = DateTime.Now; return cached;
+            }
+            catch { return null; }
+        }
+        static string ReadShared(string f) { using (var fs = new FileStream(f, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete)) using (var r = new StreamReader(fs, System.Text.Encoding.UTF8)) return r.ReadToEnd(); }
     }
 
     public partial class HubWindow
@@ -254,7 +401,7 @@ namespace HallowHub
             var plan = GameUpdates.Plan(c);
             var dp = new DockPanel();
             var text = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
-            var head = new TextBlock { FontSize = 13, FontWeight = FontWeights.SemiBold, TextTrimming = TextTrimming.CharacterEllipsis };
+            var head = new TextBlock { FontSize = 13, FontWeight = FontWeights.SemiBold, TextWrapping = TextWrapping.Wrap };   // v2.33: the longer states wrap on a narrow window
             var sub = new TextBlock { FontSize = 11.5, Foreground = (Brush)FindResource("Muted"), Margin = new Thickness(0, 2, 0, 0), TextWrapping = TextWrapping.Wrap };
             text.Children.Add(head); text.Children.Add(sub);
             var copyNote = g.Alts.Count > 0 ? " (" + c.SourceName + " copy)" : "";
@@ -284,7 +431,7 @@ namespace HallowHub
             else
             {
                 var run = RunningGameName();
-                var btn = new Button { Content = Icons.WithText("download", run != null ? "Update after " + run : "Update", 12, (Brush)FindResource("Text")), Style = (Style)FindResource("Btn"), Padding = new Thickness(14, 7, 16, 7), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 14, 0),
+                var btn = new Button { Content = Icons.WithText("download", run != null ? "Update after " + run : "Update", 12, (Brush)FindResource("Text")), Style = (Style)FindResource("Btn"), Padding = new Thickness(14, 7, 16, 7), VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(0, 2, 14, 0),
                     ToolTip = plan.Tip, IsEnabled = plan.Target != null };
                 btn.Click += (s, e) => RequestUpdate(new[] { g }, false);
                 DockPanel.SetDock(btn, Dock.Left); dp.Children.Add(btn);
@@ -293,7 +440,34 @@ namespace HallowHub
                 sub.ToolTip = plan.Tip;
             }
             dp.Children.Add(text);
+            AddWhy(text, c);   // v2.33: why Steam may be holding it, and "no progress since you pressed Update"
             updBox.Child = dp; updBox.Visibility = Visibility.Visible;
+        }
+        // v2.33: the reasons under the state - Steam's own settings and the manifest, each with the setting to change - and the honest line
+        DateTime? snapNow;   // checks: a made-up "now"
+        DateTime NowT() { return snapNow ?? DateTime.Now; }
+        readonly Dictionary<string, DateTime> lastMoved = new Dictionary<string, DateTime>();   // game copy -> when its bytes last changed
+        public string NoProgressNote(Game c)
+        {
+            DateTime when; if (c == null || !handedOff.TryGetValue(c.Id, out when) || c.Source != "steam") return null;
+            DateTime moved; if (!lastMoved.TryGetValue(c.Id, out moved)) moved = DateTime.MinValue;
+            return GameUpdates.NoProgress(when, moved, NowT());
+        }
+        public List<string> WhyLines(Game c)
+        {
+            var lines = new List<string>();
+            var np = NoProgressNote(c); if (np != null) lines.Add(np);
+            lines.AddRange(GameUpdates.Reasons(c, GameUpdates.SteamSettings(), RunningGameName(), NowT()));
+            if (c != null && c.Source == "steam") lines.Add("Steam decides when it downloads - Hub only opens Steam, it never starts or patches an update itself.");
+            return lines;
+        }
+        void AddWhy(StackPanel text, Game c)
+        {
+            var lines = WhyLines(c); if (lines.Count == 0) return;
+            var np = NoProgressNote(c);
+            foreach (var l in lines)
+                text.Children.Add(new TextBlock { Text = l, FontSize = 11.5, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, l == lines[0] ? 6 : 2, 0, 0), LineHeight = 16,
+                    Foreground = l == np ? (Brush)FindResource("Text") : (Brush)FindResource("Muted"), FontWeight = l == np ? FontWeights.SemiBold : FontWeights.Normal });
         }
 
         // ---- the Needs update filter: Update all
@@ -334,14 +508,14 @@ namespace HallowHub
         {
             var c = UpdateCopy(g); if (c == null) return null;
             bool q = Queued(g);
-            string text = c.Updating ? (c.Progress >= 0 ? "UPDATING " + (int)(c.Progress * 100) + "%" : "UPDATING") : q ? "AFTER GAME" : c.UpdatePaused ? "UPDATE · PAUSED" : "UPDATE";
+            string text = GameUpdates.Badge(c, q);   // v2.33: UPDATE, UPDATE · STOPPED, UPDATE · IN STEAM, UPDATING 42% ...
             var sp = new StackPanel { Orientation = Orientation.Horizontal };
             if (!c.Updating) { var ic = Icons.Make(q ? "hourglass-half" : "download", 9, B("#241A04")); ic.Margin = new Thickness(0, 0, 5, 0); ic.VerticalAlignment = VerticalAlignment.Center; sp.Children.Add(ic); }
             sp.Children.Add(new TextBlock { Text = text, FontSize = 10, FontWeight = FontWeights.Bold, Foreground = B("#241A04"), VerticalAlignment = VerticalAlignment.Center });
             var plan = GameUpdates.Plan(c);
             var up = new Border { CornerRadius = new CornerRadius(9), Background = B(c.Updating ? "#5AB4F0" : "#F0BE5A"), Padding = new Thickness(8, 2, 8, 3), HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(8, 8, 0, 0), Child = sp,
                 ToolTip = c.Updating ? c.SourceName + " is updating it" + (GameUpdates.Bytes(c.BytesDone, c.BytesTotal) != null ? " - " + GameUpdates.Bytes(c.BytesDone, c.BytesTotal) : "") :
-                    q ? "Updates after you close " + (updateAfterGame ?? "your game") : "Update: " + plan.Says + ".\nClick to update (Play also downloads it first)." };
+                    q ? "Updates after you close " + (updateAfterGame ?? "your game") : (GameUpdates.State(c) ?? "Update waiting") + ".\nUpdate: " + plan.Says + ".\nClick to update (Play also downloads it first)." + (c.Source == "steam" ? " Steam decides when it downloads." : "") };
             if (!c.Updating && !q && plan.Target != null)
             {
                 up.Cursor = Cursors.Hand;
@@ -381,15 +555,18 @@ namespace HallowHub
                     var apps = Path.GetDirectoryName(Path.GetDirectoryName(c.InstallDir.TrimEnd('\\')));   // <library>\steamapps
                     var acf = Path.Combine(apps, "appmanifest_" + c.Id.Substring(6) + ".acf"); if (!File.Exists(acf)) continue;
                     string t; using (var fs = new FileStream(acf, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete)) using (var r = new StreamReader(fs, System.Text.Encoding.UTF8)) t = r.ReadToEnd();
-                    var was = Tuple.Create(c.Updating, c.NeedsUpdate, c.UpdatePaused, c.BytesDone);
-                    Library.SteamState(c, t);
-                    if (Tuple.Create(c.Updating, c.NeedsUpdate, c.UpdatePaused, c.BytesDone).Equals(was)) continue;
+                    var was = Tuple.Create(c.Updating, c.NeedsUpdate, c.UpdKind, c.BytesDone);
+                    DateTime wrote = File.GetLastWriteTime(acf);
+                    Library.SteamState(c, t, wrote, DateTime.Now);   // v2.33: a manifest Steam stopped writing reads as a stopped update
+                    if (c.BytesDone != was.Item4) lastMoved[c.Id] = DateTime.Now;
+                    if (Tuple.Create(c.Updating, c.NeedsUpdate, c.UpdKind, c.BytesDone).Equals(was)) continue;
                     if (!c.Updating && !c.NeedsUpdate && (was.Item1 || was.Item2)) { handedOff.Remove(c.Id); Status(Main(c).Name + " is up to date."); RebuildChips(); RebuildGrid(); }
                     else RefreshCard(Main(c));
                     if (sel == Main(c)) ShowHero(); UpdateStatus();
                 }
                 catch { }
             }
+            var sc = UpdateCopy(sel); if (sc != null && handedOff.ContainsKey(sc.Id)) ShowUpdateBox(sel);   // v2.33: "no progress for N minutes" appears by itself
         }
         // after a rescan: a game that had an update and now has none says so once
         void NoteUpdatesDone(Dictionary<string, bool> before)

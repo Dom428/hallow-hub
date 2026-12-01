@@ -283,8 +283,8 @@ namespace HallowHub
         // Settings: the sale alerts block
         void AddSaleSettings(StackPanel sp)
         {
-            var on = new CheckBox { Content = new TextBlock { Text = "Sale alerts for my Steam wishlist (Hub checks once a day)", TextWrapping = TextWrapping.Wrap }, IsChecked = S.SaleAlerts, Style = (Style)FindResource("Switch") };
-            var row = new DockPanel { Margin = new Thickness(52, 0, 0, 4) };
+            var on = SetSwitch("Sale alerts for my Steam wishlist", "Hub checks once a day, and tells you when a game is on sale or below the price you set.", S.SaleAlerts);   // v2.33: a Settings row
+            var row = new DockPanel { Margin = new Thickness(12, 2, 12, 4) };
             var show = new Button { Content = "Wishlist", Style = (Style)FindResource("Btn"), Margin = new Thickness(8, 0, 0, 0), Padding = new Thickness(10, 4, 10, 4) };
             show.Click += (s, e) => OpenWishlist();
             DockPanel.SetDock(show, Dock.Right); row.Children.Add(show);
@@ -292,7 +292,7 @@ namespace HallowHub
             prof.LostFocus += (s, e) => { var v = prof.Text.Trim(); if (v != S.SteamProfile) { S.SteamProfile = v; S.LastSaleCheck = ""; S.Save(); if (S.SaleAlerts && v.Length > 0) CheckSales(true); } };
             row.Children.Add(prof);
             row.Visibility = S.SaleAlerts ? Visibility.Visible : Visibility.Collapsed;
-            var note = new TextBlock { Text = "Your SteamID64 or profile link - your wishlist has to be public. Only Steam's public pages are used; nothing is signed in.", Foreground = (Brush)FindResource("Muted"), FontSize = 11, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(52, 0, 0, 6), Visibility = row.Visibility };
+            var note = new TextBlock { Text = "Your SteamID64 or profile link - your wishlist has to be public. Only Steam's public pages are used; nothing is signed in.", Foreground = (Brush)FindResource("Muted"), FontSize = 11, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(12, 2, 12, 10), Visibility = row.Visibility };
             on.Click += (s, e) =>
             {
                 S.SaleAlerts = on.IsChecked == true; S.Save(); UpdateWishButton();

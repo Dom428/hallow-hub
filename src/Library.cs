@@ -98,9 +98,9 @@ namespace HallowHub
                     if (NotAGameIds.Contains(id) || NotAGame.IsMatch(name)) continue;
                     var g = new Game { Id = "steam:" + id, Name = Clean(name), Source = "steam", InstallDir = Path.Combine(apps, "common", dir), Launch = "steam://rungameid/" + id };
                     long size; long.TryParse(Field(t, "SizeOnDisk") ?? "0", out size); g.SizeBytes = size;
-                    SteamState(g, t);
-                    g.Drive = Path.GetPathRoot(lib).TrimEnd('\\');
                     try { g.UpdatedAt = File.GetLastWriteTime(acf); } catch { }
+                    SteamState(g, t, g.UpdatedAt, DateTime.Now);   // v2.33: when Steam last wrote the manifest tells a running download from a stopped one
+                    g.Drive = Path.GetPathRoot(lib).TrimEnd('\\');
                     var cache = Path.Combine(steam, @"appcache\librarycache", id);
                     if (Directory.Exists(cache))
                     {
@@ -113,19 +113,48 @@ namespace HallowHub
                 }
             }
         }
-        // an update from the appmanifest: StateFlags 2 = update required, 1024 = update started, 512 = update paused (v2.32),
-        // and the download's bytes while it runs. A paused update isn't "updating" - it waits in Steam's Downloads.
-        public static void SteamState(Game g, string acf)
+        // ---- v2.33: Steam's StateFlags in full (Steam's own EAppState bits). 2.32 read 1024 (UpdateStarted) as "updating now", and any
+        // bytes left as a download in progress - so an update that was never started (0 of 1.8 GB) or one that stopped halfway showed
+        // "Updating" for ever. Now only the running bits, or a manifest Steam is still writing, count as updating.
+        public const int UpdateRequired = 2, FullyInstalled = 4, FilesMissing = 32, AppRunning = 64, FilesCorrupt = 128, UpdateRunning = 256, UpdatePausedFlag = 512, UpdateStarted = 1024,
+            Uninstalling = 2048, Reconfiguring = 65536, Validating = 131072, AddingFiles = 262144, Preallocating = 524288, Downloading = 1048576, Staging = 2097152, Committing = 4194304, UpdateStopping = 8388608;
+        const int Busy = UpdateRunning | Reconfiguring | AddingFiles | Preallocating | Downloading | Staging | Committing;
+        public static int StallMinutes = 10;   // a started download whose manifest Steam hasn't touched for this long has stopped
+        // the flags in words (checks, the tooltip): "UpdateRequired, UpdateStarted"
+        public static string FlagNames(int f)
         {
-            int flags; int.TryParse(Field(acf, "StateFlags") ?? "4", out flags);
-            g.UpdatePaused = (flags & 512) != 0;
-            g.Updating = !g.UpdatePaused && (flags & 1024) != 0; g.NeedsUpdate = !g.Updating && ((flags & 2) != 0 || g.UpdatePaused);
-            long todo, done;
-            if (long.TryParse(Field(acf, "BytesToDownload") ?? "0", out todo) && todo > 0 && long.TryParse(Field(acf, "BytesDownloaded") ?? "0", out done))
-            {
-                g.Progress = Math.Min(1.0, done / (double)todo); g.BytesTotal = todo; g.BytesDone = Math.Min(done, todo);
-                if (done < todo && !g.UpdatePaused) { g.Updating = true; g.NeedsUpdate = false; }
-            }
+            var names = new[] { Tuple.Create(UpdateRequired, "UpdateRequired"), Tuple.Create(FullyInstalled, "FullyInstalled"), Tuple.Create(FilesMissing, "FilesMissing"), Tuple.Create(AppRunning, "AppRunning"),
+                Tuple.Create(FilesCorrupt, "FilesCorrupt"), Tuple.Create(UpdateRunning, "UpdateRunning"), Tuple.Create(UpdatePausedFlag, "UpdatePaused"), Tuple.Create(UpdateStarted, "UpdateStarted"),
+                Tuple.Create(Uninstalling, "Uninstalling"), Tuple.Create(Reconfiguring, "Reconfiguring"), Tuple.Create(Validating, "Validating"), Tuple.Create(AddingFiles, "AddingFiles"),
+                Tuple.Create(Preallocating, "Preallocating"), Tuple.Create(Downloading, "Downloading"), Tuple.Create(Staging, "Staging"), Tuple.Create(Committing, "Committing"), Tuple.Create(UpdateStopping, "UpdateStopping") };
+            var on = names.Where(n => (f & n.Item1) != 0).Select(n => n.Item2).ToList();
+            return on.Count == 0 ? "none" : string.Join(", ", on);
+        }
+        public static void SteamState(Game g, string acf) { SteamState(g, acf, DateTime.MinValue, DateTime.Now); }
+        // written = when Steam last wrote this appmanifest (MinValue = unknown: a started, half-done download then counts as stopped)
+        public static void SteamState(Game g, string acf, DateTime written, DateTime now)
+        {
+            int flags; if (!int.TryParse(Field(acf, "StateFlags") ?? "4", out flags)) flags = 4;
+            int au; int.TryParse(Field(acf, "AutoUpdateBehavior") ?? "0", out au);
+            int res; int.TryParse(Field(acf, "UpdateResult") ?? "0", out res);
+            long sched; long.TryParse(Field(acf, "ScheduledAutoUpdate") ?? "0", out sched);
+            long todo, done; long.TryParse(Field(acf, "BytesToDownload") ?? "0", out todo); long.TryParse(Field(acf, "BytesDownloaded") ?? "0", out done);
+            g.SteamFlags = flags; g.AutoUpdate = au; g.UpdateResult = res; g.ManifestAt = written;
+            g.ScheduledAt = sched > 0 ? new DateTime(1970, 1, 1, 0, 0, 0, DateTimeKind.Utc).AddSeconds(sched).ToLocalTime() : (DateTime?)null;
+            g.Progress = -1; g.BytesTotal = 0; g.BytesDone = 0;
+            if (todo > 0) { done = Math.Max(0, Math.Min(done, todo)); g.Progress = done / (double)todo; g.BytesTotal = todo; g.BytesDone = done; }
+            bool required = (flags & UpdateRequired) != 0, started = (flags & UpdateStarted) != 0, paused = (flags & UpdatePausedFlag) != 0, busy = (flags & Busy) != 0;
+            bool partial = todo > 0 && done < todo;
+            bool fresh = written != DateTime.MinValue && (now - written).TotalMinutes < StallMinutes;   // Steam writes the manifest as the download goes
+            string kind = null;
+            if (paused) kind = "paused";
+            else if (busy) kind = "running";
+            else if ((started || required) && partial && (started || done > 0)) kind = fresh ? "running" : "stopped";   // begun: still being written, or stopped
+            else if (required || started) kind = partial ? "waiting" : todo > 0 && fresh ? "running" : "nothing";   // all bytes in and just written: Steam is installing them
+            g.UpdKind = kind;
+            g.UpdatePaused = kind == "paused";
+            g.Updating = kind == "running";
+            g.NeedsUpdate = kind != null && kind != "running";
         }
         static string Field(string acf, string key) { var m = Regex.Match(acf, "\"" + key + "\"\\s+\"([^\"]*)\"", RegexOptions.IgnoreCase); return m.Success ? m.Groups[1].Value : null; }
         static string Clean(string n) { return n.Replace("\u00AE", "").Replace("\u2122", "").Trim(); }   // drop (R) and TM
@@ -374,7 +403,9 @@ namespace HallowHub
                     if (aumid == null) continue;   // leftover files, not installed
                     var content = Path.Combine(dir, "Content");
                     var exe = Directory.GetFiles(content, "*.exe").OrderByDescending(f => new FileInfo(f).Length).FirstOrDefault();
-                    yield return new Game { Id = "xbox:" + idName, Name = Clean(display ?? Path.GetFileName(dir)), Source = "xbox", InstallDir = dir, Launch = "shell:AppsFolder\\" + aumid, IconExe = exe };
+                    var xg = new Game { Id = "xbox:" + idName, Name = Clean(display ?? Path.GetFileName(dir)), Source = "xbox", InstallDir = dir, Launch = "shell:AppsFolder\\" + aumid, IconExe = exe };
+                    StoreArt.Find(xg, idName, content, dir);   // v2.33: the package's own tiles (read only) - Hub draws the cover from them
+                    yield return xg;
                 }
             }
         }
