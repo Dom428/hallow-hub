@@ -6,6 +6,11 @@ HOW TO INSTALL
 3. Double-click INSTALL.bat (no admin needed - it installs to your user folder)
 4. Hallow Hub opens. It's in your Start menu and on your Desktop.
 
+WHAT'S NEW IN 2.31
+- The Hallow apps page reads more from Hallow Updates: "Restart Windows to finish 2 updates", "Updating while you're away" and, in the tooltip, whether it starts with Windows and updates while idle - next to the update count, Updating after your game closes, agreements needed and Check now.
+- Hallow Clock's card counts the next timer down from when it really ends and names the next alarm's time ("Next alarm tomorrow 07:00"), shows paused timers and "Time's up", and offers +5 min on a running timer (Clock 1.2) - numbers only, never a label.
+- The family checkup knows Hallow Updates 1.3 has its own Start with Windows switch (Settings > Tray) and points there.
+
 WHAT'S NEW IN 2.30
 - Hallow Photos joins the Hallow apps page (Everyday): how many photos and videos are backed up and how much space they take, "Backing up 12 of 340" while a phone sends, the last backup and whether the NAS copy is up to date, with Scan library and Copy to NAS.
 - Counts and states only - never a file name, a folder, a phone's name, a place or the NAS path. It has a fixed place in the Hallow icon, starts in the tray from Start a Hallow app, and launch checklists never close it.

@@ -639,6 +639,14 @@ namespace HallowHub
         // ---- 8. Start with Windows for the apps you run every day (Hub, Gear and the usual ones)
         // v2.23: apps whose Start with Windows is only Hallow Setup's switch (no Settings switch of their own)
         static readonly string[] NoOwnStartup = { "Capture", "Display", "Find", "Net", "Updates", "Switch", "Clock" };   // v2.24: Find; v2.26: Net (Hallow Setup writes its "--tray" start); v2.27: Updates, Switch, Clock (the same - Setup's switch)
+        // v2.31: Hallow Updates 1.3 has its own switch (Settings > Tray - the same Run value as Setup's); older ones only Setup's
+        public static bool SetupOnlyStartup(string app, string version)
+        {
+            if (!NoOwnStartup.Contains(app, StringComparer.OrdinalIgnoreCase)) return false;
+            if (string.Equals(app, "Updates", StringComparison.OrdinalIgnoreCase)) { var v = Setup13(version); return v == null || v < new Version(1, 3); }
+            return true;
+        }
+        static Version Setup13(string v) { var m = System.Text.RegularExpressions.Regex.Match(v ?? "", @"^\d+(\.\d+){1,3}"); Version x; return m.Success && Version.TryParse(m.Value, out x) ? x : null; }
         public static List<CheckItem> StartupCheck(CheckEnv env, List<KeyValuePair<string, string>> inst)
         {
             var r = new List<CheckItem>();
@@ -653,9 +661,12 @@ namespace HallowHub
                 bool? on = null; try { on = env.StartsWithWindows(a); } catch { }
                 if (on != false) continue;
                 off.Add(a);
-                bool setupOnly = NoOwnStartup.Contains(a, StringComparer.OrdinalIgnoreCase);   // v2.23
+                string ver = null; try { ver = env.VersionOf(env.Exe(a)); } catch { }
+                bool setupOnly = SetupOnlyStartup(a, ver);   // v2.23 (v2.31: Updates 1.3+ has its own switch)
                 var it = new CheckItem("startup-" + a.ToLowerInvariant(), "Start with Windows", 1, "Hallow " + a + " doesn't start with Windows", a == "Hub" ? "Hub's own setting - turn it on here." :
-                    setupOnly ? "Hallow Setup > Hallow " + a + " > Start with Windows (Task Manager > Startup apps can switch it off too)." : "Hallow " + a + " > Settings > Start with Windows (Task Manager > Startup apps can switch it off too).");
+                    setupOnly ? "Hallow Setup > Hallow " + a + " > Start with Windows (Task Manager > Startup apps can switch it off too)." :
+                    a == "Updates" ? "Hallow Updates > Settings > Tray > Start Hallow Updates in the tray with Windows, or the same switch in Hallow Setup." :
+                    "Hallow " + a + " > Settings > Start with Windows (Task Manager > Startup apps can switch it off too).");
                 if (a == "Hub") it.Fix("Turn on", "hub-startup", "Hub", null, "Hallow Hub starts in the tray when you sign in");
                 else if (!setupOnly) it.Fix("Open its settings", "open", a, "open settings", "Opens Hallow " + a + "'s settings - turn on Start with Windows there");
                 r.Add(it);

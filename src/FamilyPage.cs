@@ -104,6 +104,7 @@ namespace HallowHub
         // v = a version, t = a time, e:a|b = one of these words, r:<regex> = a short word that matches, c = how many in a list,
         // p = a name turned into true/false (a game being played, VPN home mode), accounts / browsers = counts and browser names only,
         // s = a short display name (v2.23: Display's game - letters, digits and a little punctuation, no path, no address, 40 at most).
+        // u = a moment as UTC Unix milliseconds (v2.31: Clock 1.2's next timer / alarm - a plain number from 1973 to 5138, else dropped).
         static readonly Regex ShortName = new Regex(@"^[\p{L}\p{N}][\p{L}\p{N} &'()._:+!,-]{0,39}$");
         static readonly string[] Common = { "version v", "updated t", "lastCrash t" };
         static readonly Dictionary<string, string[]> Allowed = new Dictionary<string, string[]>(StringComparer.OrdinalIgnoreCase) {
@@ -139,14 +140,16 @@ namespace HallowHub
                 "verdict e:windows-own|same-driver|hardware|power|recent|none", "confidence e:likely|possible|weak-hint|none", "wheaErrors n", "memTest e:pass|fail|unknown|none", "healthWarnings n", "openSteps n", "loading b", "busy b" } },
             // v2.27: Hallow Updates - counts and states only, never an app name, id, version or path
             { "Updates", new[] { "running b", "wingetFound b", "updatesAvailable n", "wingetUpdates n", "storeUpdates n", "hallowUpdates n", "ignored n", "pinned n", "agreementsNeeded b", "checking b",
-                "lastCheck t", "updating b", "queued n", "doneThisRun n", "failedThisRun n", "paused b", "waitingForGame b", "gameRunning b", "historyEntries n", "trayMode b" } },
+                "lastCheck t", "updating b", "queued n", "doneThisRun n", "failedThisRun n", "paused b", "waitingForGame b", "gameRunning b", "historyEntries n", "trayMode b",
+                "idleUpdate b", "updatingWhileIdle b", "restartNeeded n", "startWithWindows b" } },   // v2.31: Updates 1.2's idle / restart and 1.3's start with Windows
             // v2.27: Hallow Switch - counts and states only (window titles and app names never leave it; its pipe has no list command).
             // hotkey is a key name like "Alt+`" - the short-name rule (s) doesn't allow the backtick, so it has its own pattern
             { "Switch", new[] { "running b", "windows n", "monitors n", "switches n", "hotkey r:^[A-Za-z0-9+`]{1,24}$", "hotkeyFallback b", "replaceAltTab b", "altTabHook b", "altTabPausedForGame b",
                 "altTabGaveUp b", "altTabFallbacks n", "gameRunning b" } },
             // v2.27: Hallow Clock - numbers only, never a timer / alarm label, a reminder's words or a game's name (Hub never asks for its "list")
             { "Clock", new[] { "running b", "timers n", "timersRunning n", "nextTimerSeconds n", "alarms n", "alarmsOn n", "nextAlarmMinutes n", "reminders n", "ringing n", "stopwatchRunning b", "laps n",
-                "worldClocks n", "gaming b", "overlay b" } },
+                "worldClocks n", "gaming b", "overlay b",
+                "nextTimerEndsUnixMs u", "nextTimerTotalSeconds n", "timersPaused n", "ringingTimers n", "nextAlarmUnixMs u", "trayHosted b" } },   // v2.31: Clock 1.2's times (UTC Unix ms) and counts
             // v2.27: Hallow Fonts - counts only, never a font name, a file name or a path
             { "Fonts", new[] { "running b", "families n", "styles n", "files n", "systemFiles n", "userFiles n", "variableFamilies n", "recentlyInstalled n", "duplicateGroups n", "favourites n", "collections n",
                 "comparing n", "installedThisSession n", "uninstalledThisSession n", "loading b", "busy b" } },
@@ -200,6 +203,7 @@ namespace HallowHub
                         if (v == null) d[key] = null;
                         else if (!(v is string) && !(v is bool) && double.TryParse(Convert.ToString(v, CultureInfo.InvariantCulture), NumberStyles.Float, CultureInfo.InvariantCulture, out x) && x >= 0 && x < 1e12) d[key] = x;
                     }
+                    else if (kind == "u") { double x; if (v != null && !(v is string) && !(v is bool) && double.TryParse(Convert.ToString(v, CultureInfo.InvariantCulture), NumberStyles.Float, CultureInfo.InvariantCulture, out x) && x >= 1e11 && x < 1e14) d[key] = x; }   // v2.31
                     else if (kind == "v") { if (s != null && Regex.IsMatch(s, @"^\d{1,4}(\.\d{1,5}){0,3}$")) d[key] = s; }
                     else if (kind == "t") { DateTime t; if (s != null && s.Length <= 40 && DateTime.TryParse(s, CultureInfo.InvariantCulture, DateTimeStyles.AssumeLocal, out t)) d[key] = t; }
                     else if (kind.StartsWith("e:")) { if (s != null && kind.Substring(2).Split('|').Contains(s)) d[key] = s; }
@@ -893,10 +897,13 @@ namespace HallowHub
             else if (!Has(st, "updatesAvailable")) c.Line = checking ? "Looking for updates..." : "Running";
             else if (n == 0) { c.Line = "Everything is up to date"; c.LineLevel = 1; }
             else { c.Line = Count(n, "update", "updates") + " available"; c.LineLevel = 2; }
+            int restart = Int(st, "restartNeeded");   // v2.31: Updates 1.2+
             if (updating && Is(st, "waitingForGame")) c.Sub = "Updating after your game closes";
             else if (updating && Is(st, "paused")) c.Sub = "Updates paused" + (q > 0 ? " - " + q + " left" : "");
+            else if (updating && Is(st, "updatingWhileIdle")) c.Sub = "Updating while you're away" + (q > 0 ? " - " + q + " left" : "...");   // v2.31
             else if (updating) c.Sub = "Updating" + (q > 0 ? " - " + q + " left" : "...");
             else if (Is(st, "agreementsNeeded")) { c.Sub = "A source agreement needs your OK"; c.SubLevel = 2; }
+            else if (restart > 0) { c.Sub = "Restart Windows to finish " + Count(restart, "update", "updates"); c.SubLevel = 2; }   // v2.31: Hub never restarts Windows either
             else if (checking) c.Sub = "Checking...";
             else if (bad > 0) { c.Sub = Count(bad, "update", "updates") + " failed this time"; c.SubLevel = 2; }
             else { var last = When(st, "lastCheck"); if (last != null) c.Sub = "Checked " + Ago(last.Value, DateTime.Now); }
@@ -906,6 +913,9 @@ namespace HallowHub
             int ign = Int(st, "ignored"), pin = Int(st, "pinned"); if (ign > 0 || pin > 0) tip.Add("Hidden: " + ign + " ignored, " + pin + " pinned");
             int hist = Int(st, "historyEntries"); if (hist > 0) tip.Add(Count(hist, "update", "updates") + " in its History");
             tip.Add("Never during a game - it waits until the game closes" + (Is(st, "trayMode") ? "; in the tray it checks once a day" : ""));
+            if (restart > 0) tip.Add("Some updates finish when Windows restarts - Hallow Updates and Hub never restart it for you");   // v2.31
+            if (Is(st, "idleUpdate")) tip.Add("Update while idle is on: apps that updated fine before update when nobody uses the PC (never during a game)");
+            if (Has(st, "startWithWindows")) tip.Add(Is(st, "startWithWindows") ? "Starts in the tray with Windows" : "Doesn't start with Windows (its Settings > Tray, or Hallow Setup)");
             tip.Add("App names stay in Hallow Updates - Hub only sees counts");
             c.Tip = string.Join("\n", tip);
             c.Actions.Add(new CardAction { Label = "Check now", Kind = "pipe", Line = "check", Enabled = !checking && !updating && !noWinget,
@@ -948,19 +958,36 @@ namespace HallowHub
             if (minutes < 1440) return (minutes / 60) + " h" + (minutes % 60 > 0 ? " " + (minutes % 60) + " min" : "");
             return (minutes / 1440) + " d" + (minutes % 1440 / 60 > 0 ? " " + (minutes % 1440 / 60) + " h" : "");
         }
+        // v2.31: tests set the clock Hub reads Clock 1.2's Unix times against (null = now)
+        public static DateTime? ClockNowUtc;
+        static readonly DateTime Epoch = new DateTime(1970, 1, 1, 0, 0, 0, DateTimeKind.Utc);
         static void ClockCard(AppCard c, Dictionary<string, object> st)
         {
             int ringing = Int(st, "ringing"), tr = Int(st, "timersRunning"), alarmsOn = Int(st, "alarmsOn"), rem = Int(st, "reminders"), laps = Int(st, "laps");
-            if (ringing > 0) { c.Line = ringing == 1 ? "Ringing now" : ringing + " ringing now"; c.LineLevel = 2; }
-            else if (tr > 0) c.Line = Count(tr, "timer", "timers") + " running" + (Has(st, "nextTimerSeconds") ? " - " + ClockLeft(Int(st, "nextTimerSeconds")) + " left" : "");
+            int paused = Int(st, "timersPaused"), ringingTimers = Int(st, "ringingTimers");   // v2.31: Clock 1.2
+            bool v12 = Has(st, "timersPaused");
+            var now = ClockNowUtc ?? DateTime.UtcNow;
+            // v2.31: Clock 1.2 writes when the next timer ends and when the next alarm rings (UTC Unix ms) - counted from now, so the card
+            // doesn't lag behind by the age of the file; older Clocks give seconds / minutes at the moment they wrote
+            int? left = Has(st, "nextTimerEndsUnixMs") ? (int?)Math.Max(0, (int)Math.Ceiling((Epoch.AddMilliseconds(Num(st, "nextTimerEndsUnixMs")) - now).TotalSeconds)) : Has(st, "nextTimerSeconds") ? (int?)Int(st, "nextTimerSeconds") : null;
+            DateTime? alarmAt = Has(st, "nextAlarmUnixMs") ? (DateTime?)Epoch.AddMilliseconds(Num(st, "nextAlarmUnixMs")) : null;
+            int? alarmIn = alarmAt != null ? (int?)Math.Max(0, (int)Math.Ceiling((alarmAt.Value - now).TotalMinutes)) : Has(st, "nextAlarmMinutes") ? (int?)Int(st, "nextAlarmMinutes") : null;
+            if (ringing > 0) { c.Line = ringingTimers > 0 && ringingTimers == ringing ? "Time's up" + (ringing > 1 ? " - " + ringing + " timers" : "") : ringing == 1 ? "Ringing now" : ringing + " ringing now"; c.LineLevel = 2; }
+            else if (tr > 0) c.Line = Count(tr, "timer", "timers") + " running" + (left != null ? " - " + ClockLeft(left.Value) + " left" : "");
+            else if (paused > 0) c.Line = Count(paused, "timer", "timers") + " paused";
             else if (Is(st, "stopwatchRunning")) c.Line = "Stopwatch running" + (laps > 0 ? " - " + Count(laps, "lap", "laps") : "");
             else c.Line = Has(st, "timers") ? "No timer running" : "Running";
             var parts = new List<string>();
-            if (alarmsOn > 0) parts.Add(Has(st, "nextAlarmMinutes") ? "Next alarm in " + ClockIn(Int(st, "nextAlarmMinutes")) : Count(alarmsOn, "alarm on", "alarms on"));
+            // v2.31: the alarm's time when Clock gives it ("Next alarm tomorrow 07:00"; today's also says how long until it) - the paused timers
+            // and the countdown go in the tooltip, so the line fits a card
+            string at = alarmAt != null ? ClockAt(alarmAt.Value.ToLocalTime(), now.ToLocalTime()) : null;
+            if (alarmsOn > 0) parts.Add(alarmIn != null ? "Next alarm " + (at != null ? at + (at.Length <= 5 ? " (in " + ClockIn(alarmIn.Value) + ")" : "") : "in " + ClockIn(alarmIn.Value)) : Count(alarmsOn, "alarm on", "alarms on"));
             if (rem > 0) parts.Add(Count(rem, "reminder", "reminders"));
             if (parts.Count > 0) c.Sub = string.Join(" · ", parts);
             var tip = new List<string>();
-            if (Has(st, "timers")) tip.Add("Timers: " + Int(st, "timers") + " (" + tr + " running), alarms: " + Int(st, "alarms") + " (" + alarmsOn + " on), reminders: " + rem);
+            if (Has(st, "timers")) tip.Add("Timers: " + Int(st, "timers") + " (" + tr + " running" + (paused > 0 ? ", " + paused + " paused" : "") + "), alarms: " + Int(st, "alarms") + " (" + alarmsOn + " on), reminders: " + rem);
+            if (alarmsOn > 0 && alarmIn != null && at != null) tip.Add("Next alarm in " + ClockIn(alarmIn.Value));
+            if (tr > 0 && left != null && Has(st, "nextTimerTotalSeconds") && Int(st, "nextTimerTotalSeconds") > 0) tip.Add("The next timer is a " + ClockLength(Int(st, "nextTimerTotalSeconds")) + " one");
             if (Is(st, "stopwatchRunning") && (ringing > 0 || tr > 0)) tip.Add("The stopwatch is running too");
             if (Is(st, "gaming")) tip.Add("A game is running: alerts never pop up over it" + (Is(st, "overlay") ? " - they show in the mini timer overlay" : ""));
             else if (Is(st, "overlay")) tip.Add("Mini timer overlay on");
@@ -971,8 +998,38 @@ namespace HallowHub
                 c.Actions.Add(new CardAction { Label = "Dismiss", Kind = "pipe", Line = "dismiss", Tip = "Dismiss - stop everything that's ringing", OkText = "Hallow Clock: dismissed.", FailText = "Hallow Clock didn't dismiss" });
                 c.Actions.Add(new CardAction { Label = "Snooze", Kind = "pipe", Line = "snooze", IconOnly = true, Tip = "Snooze everything that's ringing", OkText = "Hallow Clock: snoozed.", FailText = "Hallow Clock didn't snooze", OkFrom = ClockSnoozeText });
             }
+            else if (v12 && tr > 0)   // v2.31: Clock 1.2's "quick 5" - five more minutes on the timer that ends next
+                c.Actions.Add(new CardAction { Label = "+5 min", Kind = "pipe", Line = "quick 5", Tip = "Five more minutes on the timer that ends next (Hallow Clock's quick +5)",
+                    OkText = "Hallow Clock: 5 more minutes.", FailText = "Hallow Clock didn't add the time", OkFrom = ClockQuickText });
             else c.Actions.Add(new CardAction { Label = "5-min timer", Kind = "pipe", Line = "timer 5", Tip = "Start a 5-minute timer in Hallow Clock (it rings even while you play - never over the game)",
                 OkText = "Hallow Clock started a 5-minute timer.", FailText = "Hallow Clock didn't start a timer" });
+        }
+        // v2.31: "07:00" today, "tomorrow 07:00", "Fri 07:00" within a week, else "12 Dec 07:00" (local time)
+        public static string ClockAt(DateTime at, DateTime now)
+        {
+            var hm = at.ToString("HH:mm", CultureInfo.InvariantCulture); var days = (at.Date - now.Date).TotalDays;
+            if (days <= 0) return hm;
+            if (days == 1) return "tomorrow " + hm;
+            if (days < 7) return at.ToString("ddd", CultureInfo.InvariantCulture) + " " + hm;
+            return at.ToString("d MMM", CultureInfo.InvariantCulture) + " " + hm;
+        }
+        // v2.31: a timer's full length in words ("25-minute", "1 h 30 min")
+        public static string ClockLength(int secs)
+        {
+            if (secs < 60) return secs + "-second";
+            if (secs < 3600) return (secs / 60) + (secs % 60 > 0 ? " min " + (secs % 60) + " s" : "-minute");
+            return (secs / 3600) + " h" + (secs % 3600 / 60 > 0 ? " " + (secs % 3600 / 60) + " min" : "");
+        }
+        // v2.31: Clock's "ok {"id":"t3","extended":true,"seconds":540}" for quick 5
+        public static string ClockQuickText(string reply)
+        {
+            try
+            {
+                var j = new JavaScriptSerializer().Deserialize<Dictionary<string, object>>(reply.Substring(3)); var s = (int)Family.Num(j, "seconds");
+                if (s > 0 && s < 360000) return Family.Bool(j, "extended") ? "Hallow Clock: 5 more minutes - " + ClockLeft(s) + " left." : "Hallow Clock started a 5-minute timer.";
+            }
+            catch { }
+            return null;
         }
         public static string ClockSnoozeText(string reply)
         {
