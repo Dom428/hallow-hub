@@ -107,6 +107,10 @@ namespace HallowHub
         // u = a moment as UTC Unix milliseconds (v2.31: Clock 1.2's next timer / alarm - a plain number from 1973 to 5138, else dropped).
         static readonly Regex ShortName = new Regex(@"^[\p{L}\p{N}][\p{L}\p{N} &'()._:+!,-]{0,39}$");
         static readonly string[] Common = { "version v", "updated t", "lastCrash t" };
+        // v2.37: Keys 2.26 / Financials 1.4's "offsite" - on/off, one of three kinds, a time, one of five states (offsiteOn ... offsiteSyncOnly);
+        // never a path, share, drive label or file name (a kind or state that isn't one of these words is dropped)
+        const string Offsite237 = "offsite o:on b;kind e:nas|usb|folder;last t;state e:ok|due|failed|waiting|off;syncOnly b";
+        public static DateTime? OffsiteNow;   // v2.37: a fixed "now" for the checks
         static readonly Dictionary<string, string[]> Allowed = new Dictionary<string, string[]>(StringComparer.OrdinalIgnoreCase) {
             { "VPN", new[] { "running b", "connected b", "connecting b", "server r:^[a-z]{2}(-[a-z]{2})?[0-9]{1,5}$", "country r:^[A-Za-z][A-Za-z .'()-]{1,39}$", "protocol e:IKEv2|NordLynx", "killSwitch b", "paused b", "game p", "home p", "account b",
                 "nextProtocol e:IKEv2|NordLynx", "needsUac uac", "target r:^(?i:fastest|gaming|p2p|[a-z]{2}(-[a-z]{2})?([0-9]{1,5})?)$", "windowsLogin b" } },   // v2.20: VPN 1.2.6
@@ -114,7 +118,7 @@ namespace HallowHub
             { "Browser", new[] { "running b", "tabs n", "asleep n", "windows n", "gameMode b", "shield e:extension|fallback|missing|starting", "downloadsRunning n" } },
             { "Email", new[] { "running b", "unread n", "outbox n", "accounts accounts" } },
             { "Tasks", new[] { "running b", "cpu n", "ram n", "gpu n", "processes n", "sampling b", "game p", "lowered n", "busyApps n", "busyPercent n", "notResponding n" } },   // v2.20: Tasks 1.2 / 1.4 counts (never names)
-            { "Financials", new[] { "running b", "vault b", "locked b" } },
+            { "Financials", new[] { "running b", "vault b", "locked b", Offsite237 } },   // v2.37: Financials 1.4's off-PC backup
             { "Home", new[] { "running b", "configured b", "connected b", "entities n", "cameras n", "camerasOnline n", "alerts n", "demo b" } },
             { "Shield", new[] { "blockedToday n", "blockedWeek n", "browsers browsers" } },
             { "Mixer", new[] { "spotifyAdMuted b", "adsMutedToday n" } },   // v2.20: Mixer 3.27 (counts only - never what played)
@@ -161,7 +165,7 @@ namespace HallowHub
             { "Clips", new[] { "recording b", "seconds n", "clips c" } },
             { "Overlay", new[] { "visible b" } },
             { "Remote", new[] { "running b", "listening b", "paused b" } },
-            { "Keys", new[] { "running b", "locked b" } },
+            { "Keys", new[] { "running b", "locked b", Offsite237 } },   // v2.37: Keys 2.26's off-PC backup
             { "Guard", new[] { "running b", "score n", "scoreLabel r:^[A-Za-z][A-Za-z ,.'!-]{0,29}$", "threats n" } },
             { "Assist", new[] { "running b", "session e:none|waiting|asking|connected", "helping b" } },
         };
@@ -353,6 +357,7 @@ namespace HallowHub
                 case "Photos": PhotosCard(c, st); break;
                 default: OlderCard(c, st); break;
             }
+            if (st != null && (app == "Keys" || app == "Financials")) Offsite.Card(c, st, OffsiteNow ?? DateTime.Now);   // v2.37: the off-PC backup
             if (app == "Find") { open.Line = "open settings"; open.Tip = "Open Hallow Find (its settings and index)"; }   // v2.24: Search already opens the search bar
             if (app == "Uninstall") open.Tip = "Open Hallow Uninstall (your installed apps)";   // v2.26: a bare "open" is its Installed page
             // v2.25: Files' New window already does what Open would (a new window on Home); v2.26: Paint and Notes have their own
@@ -1240,7 +1245,8 @@ namespace HallowHub
             familyBody = new StackPanel();
             checkupHost = new StackPanel();   // v2.21: the Family checkup, above the cards
             realHost = new StackPanel();   // v2.22: real-world checks
-            var both = new StackPanel(); both.Children.Add(checkupHost); both.Children.Add(realHost); both.Children.Add(familyBody);
+            backupsHost = new StackPanel();   // v2.37: the Backups summary (Keys, Financials, Vault's family backup)
+            var both = new StackPanel(); both.Children.Add(checkupHost); both.Children.Add(realHost); both.Children.Add(backupsHost); both.Children.Add(familyBody);
             familyScroll = new ScrollViewer { Content = both, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled, Margin = new Thickness(0, 0, -12, 0), Padding = new Thickness(0, 0, 12, 0) };
             SizeChanged += (s, e) => { if (familyScroll != null) familyScroll.MaxHeight = Math.Max(240, ActualHeight - 170); };
             familyScroll.MaxHeight = Math.Max(240, Height - 170);
@@ -1264,10 +1270,12 @@ namespace HallowHub
             if (familyBody == null || (placesEditing && !force)) return;
             UpdateUsualButton();   // v2.19
             var cards = FamilyCards();
-            var sig = string.Join("\n", cards.Select(c => c.State + "|" + c.AllText()));
+            var backups = BackupRows();   // v2.37
+            var sig = string.Join("\n", cards.Select(c => c.State + "|" + c.AllText()).Concat(backups.Select(b => b.App + "|" + b.Level + "|" + b.Text)));
             if (!force && sig == familyPageSig) return;
             familyPageSig = sig;
             var keep = familyScroll.VerticalOffset;
+            ShowBackups(backups);
             familyBody.Children.Clear();
             for (int g = 0; g < FamilyBoard.Groups.Length; g++)
             {
@@ -1343,6 +1351,7 @@ namespace HallowHub
                     new Thread(() =>
                     {
                         var r = Family.Send(c.App, a.Line);
+                        if (a.Line == "open backup" && Offsite.Unknown(r)) r = Family.Send(c.App, "open");   // v2.37: an app that doesn't know it yet
                         Dispatcher.BeginInvoke(new Action(() =>
                         {
                             Status(Family.Ok(r) ? (a.OkFrom != null ? a.OkFrom(r) ?? a.OkText : a.OkText) : (a.FailText ?? name + " didn't take that") + (r == null ? " (it isn't answering)" : r.StartsWith("error ") ? " (" + r.Substring(6) + ")" : ""));

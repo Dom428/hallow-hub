@@ -6,6 +6,11 @@ HOW TO INSTALL
 3. Double-click INSTALL.bat (no admin needed - it installs to your user folder)
 4. Hallow Hub opens. It's in your Start menu and on your Desktop.
 
+WHAT'S NEW IN 2.37
+- Off-PC backups in the family checkup: Hallow Keys 2.26 and Hallow Financials 1.4 tell Hub how their backup away from this PC is doing (never where it goes). The checkup - and the quiet weekly one - says when your only copy outside this PC is OneDrive (or your sync folder), when an off-PC backup is overdue, and when one has failed for a week or more. "Open" takes you straight to that app's backup settings.
+- A quiet note when it's just waiting for the USB drive or NAS. An older Keys or Financials gets one gentle "Update ... to set up an off-PC backup" line.
+- The Keys and Financials cards show their off-PC backup, and the Hallow apps page has a small Backups summary: one line each for Hallow Keys, Hallow Financials and Hallow Vault's family backup.
+
 WHAT'S NEW IN 2.36
 - Captures on every game's page: its Steam screenshots and its Hallow Clips clips, newest first. Click one to open it in your usual picture or video app; Screenshots folder and Clips folder open the folders. Hub only reads them - nothing is moved or uploaded.
 - Up next: "Add to Up next" in any game's menu (or for many games at once on the bulk bar). The Up next shelf on the Library home shows your queue - drag to reorder, or right-click to move a game. When you set a game to Beaten or Completed it leaves Up next and its page offers the next one.

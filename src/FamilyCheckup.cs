@@ -233,6 +233,7 @@ namespace HallowHub
                     new Thread(() =>
                     {
                         var r = Family.Send(f.App, f.Arg);
+                        if (f.Arg == "open backup" && Offsite.Unknown(r)) r = Family.Send(f.App, "open");   // v2.37: an app that doesn't know "open backup" yet
                         Dispatcher.BeginInvoke(new Action(() =>
                         {
                             bt.IsEnabled = true;

@@ -26,14 +26,14 @@ using WF = System.Windows.Forms;
 [assembly: AssemblyTitle("Hallow Hub")]
 [assembly: AssemblyProduct("Hallow Hub")]
 [assembly: AssemblyDescription("All your games in one place, with playtime, Hallow Mixer presets and Hallow Toolkit game sessions")]
-[assembly: AssemblyVersion("2.36.0.0")]
-[assembly: AssemblyFileVersion("2.36.0.0")]
+[assembly: AssemblyVersion("2.37.0.0")]
+[assembly: AssemblyFileVersion("2.37.0.0")]
 
 namespace HallowHub
 {
     public static class Program
     {
-        public const string Version = "2.36";
+        public const string Version = "2.37";
         [STAThread]
         public static void Main(string[] args)
         {
@@ -1785,6 +1785,9 @@ namespace HallowHub
             // v2.21: the Family checkup (test family only)
             try { SnapCheckup(dir); } catch (Exception ex) { File.WriteAllText(System.IO.Path.Combine(dir, "checkup.err.txt"), ex.ToString()); }
             try { SnapRealChecks(dir); } catch (Exception ex) { File.WriteAllText(System.IO.Path.Combine(dir, "realchecks.err.txt"), ex.ToString()); }
+            // v2.37: off-PC backups (Keys 2.26, Financials 1.4) - checks against made-up status files, the Backups summary, the checkup's lines, every card state
+            try { File.WriteAllText(System.IO.Path.Combine(dir, "family-237-checks.txt"), Offsite.Run237()); SnapOffsite(dir); }
+            catch (Exception ex) { File.WriteAllText(System.IO.Path.Combine(dir, "offsite.err.txt"), ex.ToString()); }
             // v2.32: updating games from Hub - Update on the page, paused and progress, Update all, "after you close" (the launcher only recorded)
             try
             {

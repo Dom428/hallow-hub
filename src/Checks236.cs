@@ -427,7 +427,7 @@ namespace HallowHub
                 BigCardsKey("back"); ok(!BigCardsFocused, "B / Down: back to the covers");
                 big = null; bigCards = null; bigJump = null;
 
-                ok(typeof(Program).Assembly.GetName().Version.ToString() == "2.36.0.0" && Program.Version == "2.36", "version 2.36 (" + typeof(Program).Assembly.GetName().Version + ")");
+                ok(new Version(typeof(Program).Assembly.GetName().Version.ToString()) >= new Version(2, 36) && string.CompareOrdinal(Program.Version, "2.36") >= 0, "version 2.36 or later (" + typeof(Program).Assembly.GetName().Version + ")");   // v2.37: family-237-checks has the exact version
             }
             catch (Exception e) { fail++; lines.Add("FAIL exception: " + e); }
             finally

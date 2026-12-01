@@ -265,7 +265,7 @@ namespace HallowHub
             foreach (var s in v.Split('.')) { long n; if (!long.TryParse(s, NumberStyles.None, CultureInfo.InvariantCulture, out n)) return null; r.Add(n); }
             return r;
         }
-        static string Ago(DateTime t, DateTime now)
+        public static string Ago(DateTime t, DateTime now)   // v2.37: public (the off-PC backup lines)
         {
             var d = now - t;
             if (d.TotalMinutes < 2) return "just now";
@@ -593,6 +593,16 @@ namespace HallowHub
                     if (of > 0 && done < of) r.Add(new CheckItem("keys-safety", "Backups", 1, "Hallow Keys' safety checklist: " + done + " of " + of + " done", "Open Hallow Keys > Safety to finish it (emergency kit, backups).").Fix("Open Hallow Keys", "open", "Keys", "open", null));
                     else if (of > 0) r.Add(new CheckItem("keys-safety", "Backups", 0, "Hallow Keys' safety checklist is done", null));
                 }
+            }
+            // v2.37: Keys 2.26 / Financials 1.4's off-PC backup ("offsite", through the privacy filter); older ones only a gentle
+            // "Update ..." when their version is known to be older
+            foreach (var app in Offsite.Apps)
+            {
+                if (!Has(inst, app)) continue;
+                var st = FamilyBoard.Safe(app, env.Status(app)); object vo = null;
+                string ver = st != null && st.TryGetValue("version", out vo) ? vo as string : null;
+                if (ver == null) try { ver = env.VersionOf(env.Exe(app)); } catch { }
+                r.AddRange(Offsite.CheckItems(app, st, ver, now));
             }
             var auth = Path.Combine(env.Roaming, "HallowAuthenticator");
             var files = new List<FileInfo>();
