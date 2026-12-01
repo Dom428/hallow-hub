@@ -1,4 +1,4 @@
-﻿// Hallow Hub - finds installed games: Steam, Battle.net, Epic Games, plus games you add yourself.
+﻿// Hallow Hub - finds installed games: Steam, Battle.net, Epic Games, plus games you add yourself (v2.35: itch.io, Amazon Games, Rockstar).
 // Only reads launcher files and the registry; artwork comes from Steam's own on-disk cache (nothing is downloaded).
 using System;
 using System.Collections.Generic;
@@ -11,7 +11,7 @@ using Microsoft.Win32;
 
 namespace HallowHub
 {
-    public static class Library
+    public static partial class Library
     {
         // Steam tools that aren't games
         static readonly Regex NotAGame = new Regex(@"Redistributable|Steamworks|Proton|SteamVR|Steam Linux Runtime|Wallpaper Engine|Soundtrack|Dedicated Server|\bSDK\b", RegexOptions.IgnoreCase);
@@ -36,6 +36,9 @@ namespace HallowHub
             try { list.AddRange(Gog()); } catch { }
             try { list.AddRange(Riot()); } catch { }
             try { list.AddRange(Xbox()); } catch { }
+            try { list.AddRange(ItchFrom(ItchRoots())); } catch { }   // v2.35: itch.io, Amazon Games, Rockstar
+            try { list.AddRange(AmazonFrom(Uninstall())); } catch { }
+            try { list.AddRange(RockstarFrom(Uninstall(), RockstarLauncher())); } catch { }
             foreach (var c in custom) if (c != null && !string.IsNullOrEmpty(c.Launch)) { c.IconExe = c.Launch; c.Alts = new List<Game>(); c.Parent = null; list.Add(c); }
             foreach (var g in list.Where(x => x.Source != "steam"))
             {
@@ -254,7 +257,7 @@ namespace HallowHub
             catch { }
             return r;
         }
-        class Entry { public string Name, Publisher, Location, Icon, Uninstall; }
+        public class Entry { public string Name, Publisher, Location, Icon, Uninstall; }   // v2.35: public - the checks hand made-up entries to AmazonFrom / RockstarFrom
         static IEnumerable<Entry> Uninstall()
         {
             var roots = new[] { Tuple.Create(Registry.LocalMachine, @"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall"),

@@ -237,7 +237,7 @@ namespace HallowHub
                 var missing = want.Where(w => !st.Contains(w)).ToList();
                 ok(missing.Count == 0, "every setting is still there (" + (missing.Count == 0 ? want.Length + " items" : "missing: " + string.Join(", ", missing)) + ")");
                 var boxes = Find<CheckBox>(setBody).ToList();
-                ok(boxes.Count == 14 && boxes.All(c => c.Style == FindResource("SwitchRow")), "14 switches (2.34: two in Game progress), all the same full-width row (label left, switch right)");
+                ok(boxes.Count == 15 && boxes.All(c => c.Style == FindResource("SwitchRow")), "15 switches (2.34: two in Game progress; 2.35: Compact rows in Look), all the same full-width row (label left, switch right)");
                 var btns = Find<Button>(setBody).Select(x => x.Content as string).ToList();
                 ok(new[] { "Check for updates", "Emulators...", "Back up library...", "Import library...", "Wishlist" }.All(btns.Contains) && lookBox != null && lookBox.Items.Count == 3 && startupBox != null && linkInfo != null,
                     "buttons kept: " + string.Join(", ", btns.Where(x => x != null)));

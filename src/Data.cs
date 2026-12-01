@@ -19,6 +19,7 @@ namespace HallowHub
         [DataMember] public string Launch;      // URI or exe path
         [DataMember] public string Args = "";
         public string Cover, Hero, Logo, Header, IconExe; public string OriginalName;
+        public string LauncherHero;   // v2.35: the store's own banner, before your own picture replaced it (the background picker offers both)
         public string Platform, RomPath;   // v2.9: ROMs - the emulator profile's name and the ROM file
         // v1.1
         public DateTime UpdatedAt;              // when the install last changed (picks the main copy of a duplicate)
@@ -32,7 +33,7 @@ namespace HallowHub
         public double SteamMinutes, Steam2Weeks; public DateTime? LauncherLast;   // the launcher's own last-played (Steam; Battle.net since 2.1)
         public List<Game> Alts = new List<Game>();   // the same game from another store (merged into one card)
         public Game Parent;                          // set on an alt: the card it belongs to
-        public string SourceName { get { return Source == "steam" ? "Steam" : Source == "battlenet" ? "Battle.net" : Source == "epic" ? "Epic Games" : Source == "ea" ? "EA app" : Source == "ubisoft" ? "Ubisoft Connect" : Source == "gog" ? "GOG" : Source == "riot" ? "Riot" : Source == "xbox" ? "Xbox" : Source == "rom" ? "Emulators" : "Added by you"; } }
+        public string SourceName { get { return Source == "steam" ? "Steam" : Source == "battlenet" ? "Battle.net" : Source == "epic" ? "Epic Games" : Source == "ea" ? "EA app" : Source == "ubisoft" ? "Ubisoft Connect" : Source == "gog" ? "GOG" : Source == "riot" ? "Riot" : Source == "xbox" ? "Xbox" : Source == "itch" ? "itch.io" : Source == "amazon" ? "Amazon Games" : Source == "rockstar" ? "Rockstar" : Source == "rom" ? "Emulators" : "Added by you"; } }
     }
 
     [DataContract]
@@ -65,7 +66,9 @@ namespace HallowHub
         [DataMember] public List<string> CloseFirst = new List<string>(); // v2.12: apps to close when the game starts (exe paths)
         [DataMember] public bool NoReopen;                                 // v2.12: don't open them again when the game closes
         [DataMember] public string PowerPlan = "";                         // v2.14: power plan while it runs (a GUID; "" = the all-games choice, "none" = leave it)
-        [OnDeserializing] void D(StreamingContext c) { LastPlayed = ""; Preset = ""; Days = new List<string>(); PlayOn = ""; LaunchArgs = ""; Tags = new List<string>(); CustomName = ""; CustomCover = ""; CustomHero = ""; OpenWith = new List<string>(); SessionLog = new List<string>(); LimitTold = ""; Notes = ""; LastCopy = ""; LastCopyAt = ""; Status = ""; Links = new List<string>(); CloseFirst = new List<string>(); PowerPlan = ""; }
+        [DataMember] public string Backdrop = "";                          // v2.35: the page's background - "" as before, or banner / header / cover (the store's art) / mine (your picture)
+        [DataMember] public bool NoLogo;                                   // v2.35: don't draw the game's logo over the background (its name instead)
+        [OnDeserializing] void D(StreamingContext c) { LastPlayed = ""; Preset = ""; Days = new List<string>(); PlayOn = ""; LaunchArgs = ""; Tags = new List<string>(); CustomName = ""; CustomCover = ""; CustomHero = ""; OpenWith = new List<string>(); SessionLog = new List<string>(); LimitTold = ""; Notes = ""; LastCopy = ""; LastCopyAt = ""; Status = ""; Links = new List<string>(); CloseFirst = new List<string>(); PowerPlan = ""; Backdrop = ""; }
 
         public DateTime? Last { get { DateTime d; return DateTime.TryParse(LastPlayed, null, System.Globalization.DateTimeStyles.RoundtripKind, out d) ? d : (DateTime?)null; } }
         public void AddMinutes(double m, DateTime when)
@@ -145,9 +148,14 @@ namespace HallowHub
         [DataMember] public string HltbProblem = "";                     // v2.34: why the last lookup didn't work ("" = it worked, or never tried)
         [DataMember] public bool CoverTrophies = true;                   // v2.34: a Steam game's achievement % on its cover (under the mouse, next to the playtime)
         [DataMember] public int CheckupProblems, CheckupWarnings;        // v2.21: what it found
+        [DataMember] public bool Compact;                                // v2.35: smaller rows in the list view and the game list on the left
+        [DataMember] public string CollageFrom = "fav";                  // v2.35: Share my library - fav, year or col:<name>
+        [DataMember] public int CollageGrid = 4;                         // v2.35: ... 3, 4 or 5 covers a row
+        [DataMember] public bool CollageTime = true;                     // v2.35: ... with the playtime under each cover
         [OnDeserializing] void D(StreamingContext c)
         {
             HltbProblem = ""; CoverTrophies = true;   // v2.34
+            CollageFrom = "fav"; CollageGrid = 4; CollageTime = true;   // v2.35
             PlacesUrl = ""; RestartAfterUpdates = true; RestartOptOut = new List<string>(); CheckupWeekly = true; CheckupLast = "";
             Games = new Dictionary<string, GameData>(); Custom = new List<Game>(); Sort = "recent"; Filter = "all"; Selected = ""; TrayOnClose = true; WinW = -1; WinH = -1; LastSeenVersion = ""; LastUpdateCheck = ""; Collections = new List<string>(); View = "grid"; CardScale = 1; WeeklyRecap = true; LastRecap = "";
             FStores = new List<string>(); FSize = ""; FLast = ""; FTime = ""; OneIcon = true; UseHallowAccent = true; Look = "hallow"; LastCrashShown = ""; SteamProfile = ""; SaleTargets = new Dictionary<string, double>(); LastSaleCheck = ""; SaleTold = new List<string>(); FTags = new List<string>(); Emulators = new List<Emulator>(); FStatus = ""; PowerPlanAll = ""; PowerRestore = "";

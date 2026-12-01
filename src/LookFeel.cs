@@ -1,4 +1,4 @@
-﻿// Hallow Hub v1.7 - look and feel: cover size, list view, slowly moving banner, notes per game, pins.
+﻿// Hallow Hub v1.7 - look and feel: cover size, list view, slowly moving banner, notes per game, pins (v2.35: compact rows).
 using System;
 using System.Globalization;
 using System.Linq;
@@ -28,15 +28,17 @@ namespace HallowHub
         // ---- list view: one row per game
         Border ListRow(Game g)
         {
-            var d = S.For(g.Id);
-            var row = new Border { Height = 64, Margin = new Thickness(8, 0, 8, 8), CornerRadius = new CornerRadius(8), BorderThickness = new Thickness(2), BorderBrush = Brushes.Transparent,
+            var d = S.For(g.Id); bool tight = S.Compact;   // v2.35: compact rows - smaller art and type, less space between
+            var row = new Border { Height = tight ? 42 : 64, Margin = new Thickness(8, 0, 8, tight ? 4 : 8), CornerRadius = new CornerRadius(tight ? 6 : 8), BorderThickness = new Thickness(2), BorderBrush = Brushes.Transparent,
                 Background = (Brush)FindResource("Panel"), Cursor = Cursors.Hand, Tag = g, RenderTransformOrigin = new Point(0.5, 0.5), RenderTransform = new ScaleTransform(1, 1) };
             row.SetBinding(FrameworkElement.WidthProperty, new Binding("ViewportWidth") { Source = gridScroll, Converter = new Minus { By = 2 * PadX + 16 } });
-            var dp = new DockPanel { Margin = new Thickness(6, 0, 14, 0) };
+            var dp = new DockPanel { Margin = new Thickness(tight ? 4 : 6, 0, 14, 0) };
             var art = Img(g.Header, 260) ?? Img(g.Cover, 160);
-            var thumb = new Border { Width = 116, Height = 50, CornerRadius = new CornerRadius(8), Margin = new Thickness(0, 0, 14, 0), VerticalAlignment = VerticalAlignment.Center,
+            var thumb = new Border { Width = tight ? 64 : 116, Height = tight ? 30 : 50, CornerRadius = new CornerRadius(tight ? 5 : 8),
                 Background = art != null ? (Brush)new ImageBrush(art) { Stretch = Stretch.UniformToFill } : B("#2E2639") };
-            DockPanel.SetDock(thumb, Dock.Left); dp.Children.Add(thumb);
+            var thumbBox = new Grid { Margin = new Thickness(0, 0, tight ? 12 : 14, 0), VerticalAlignment = VerticalAlignment.Center };
+            thumbBox.Children.Add(thumb); thumbBox.Children.Add(PickBadge(row, tight ? 3 : 6));   // v2.35: a tick when it's picked for a bulk change
+            DockPanel.SetDock(thumbBox, Dock.Left); dp.Children.Add(thumbBox);
             Func<string, double, TextBlock> col = (text, w) => new TextBlock { Text = text, Width = w, Foreground = (Brush)FindResource("Muted"), VerticalAlignment = VerticalAlignment.Center, TextAlignment = TextAlignment.Right, TextTrimming = TextTrimming.CharacterEllipsis };
             var size = col(Size(g.SizeBytes + g.Alts.Sum(a => a.SizeBytes)) ?? "", 80); DockPanel.SetDock(size, Dock.Right); dp.Children.Add(size);
             var last = col(IsRunning(g) ? "Playing now" : HubSettings.Ago(LastOf(g)), 120); if (IsRunning(g)) last.Foreground = B("#6ED28C"); DockPanel.SetDock(last, Dock.Right); dp.Children.Add(last);
@@ -51,21 +53,21 @@ namespace HallowHub
             var top = new StackPanel { Orientation = Orientation.Horizontal };
             if (d.Pinned) { var pi = Icons.Make("thumbtack", 11, B("#F07820")); pi.Margin = new Thickness(0, 0, 7, 0); top.Children.Add(pi); }
             if (d.Favorite) { var fi = Icons.Make("star", 11, BI("#F0BE5A")); fi.Margin = new Thickness(0, 0, 7, 0); top.Children.Add(fi); }
-            top.Children.Add(new TextBlock { Text = g.Name, FontSize = 14, FontWeight = FontWeights.SemiBold, TextTrimming = TextTrimming.CharacterEllipsis });
+            top.Children.Add(new TextBlock { Text = g.Name, FontSize = tight ? 13 : 14, FontWeight = FontWeights.SemiBold, TextTrimming = TextTrimming.CharacterEllipsis });
             names.Children.Add(top);
             var sub = g.SourceName + (g.Alts.Count > 0 ? " + " + string.Join(" + ", g.Alts.Select(a => a.SourceName)) : "") +
                 (g.Updating ? "   ·   updating" + (g.Progress >= 0 ? " " + GameUpdates.Pct(g.Progress) + "%" : "") : Queued(g) ? "   ·   updates after your game" : g.UpdatePaused ? "   ·   update paused" : GameUpdates.Kind(g) == "stopped" ? "   ·   update stopped" : GameUpdates.Kind(g) == "nothing" && g.Source == "steam" ? "   ·   needs update in Steam" : g.NeedsUpdate ? "   ·   update waiting" : "") +
                 (d.Tags.Count > 0 ? "   ·   " + string.Join(", ", d.Tags) : "") +
                 ((d.Status ?? "") != "" ? "   ·   " + StatusName(d.Status) : "") + (d.Rating > 0 ? "   ·   " + new string('\u2605', d.Rating) : "");
-            names.Children.Add(new TextBlock { Text = sub, Foreground = (Brush)FindResource("Muted"), FontSize = 11.5, TextTrimming = TextTrimming.CharacterEllipsis });
+            names.Children.Add(new TextBlock { Text = sub, Foreground = (Brush)FindResource("Muted"), FontSize = tight ? 11 : 11.5, TextTrimming = TextTrimming.CharacterEllipsis });
             dp.Children.Add(names);
             row.Child = dp;
             if (d.Hidden) row.Opacity = 0.5;
             Paint(row, false);
             row.MouseEnter += (s, e) => Paint(row, true);
             row.MouseLeave += (s, e) => Paint(row, false);
-            row.MouseLeftButtonUp += (s, e) => Open(g);
-            row.MouseLeftButtonDown += (s, e) => { if (e.ClickCount == 2) { Select(g); Play(g); } };
+            row.MouseLeftButtonUp += (s, e) => ClickGame(g, Keyboard.Modifiers);   // v2.35: Ctrl / Shift pick games for a bulk change
+            row.MouseLeftButtonDown += (s, e) => { if (e.ClickCount == 2 && Keyboard.Modifiers == ModifierKeys.None) { Select(g); Play(g); } };
             row.ContextMenu = Menu(g);
             return row;
         }

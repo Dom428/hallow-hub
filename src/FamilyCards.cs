@@ -111,8 +111,8 @@ namespace HallowHub
                 Dispatcher.BeginInvoke(new Action(() =>
                 {
                     Status(Family.Ok(r) ? okText : failText + (r != null && r.StartsWith("error ") ? " (" + r.Substring(6) + ")" : ""));
-                    ShowFamily(true);
-                    var t = new DispatcherTimer { Interval = TimeSpan.FromSeconds(2) }; t.Tick += (s, e) => { t.Stop(); ShowFamily(true); }; t.Start();
+                    ShowFamily(true); ShowSavesButton(sel);   // v2.35: Back up saves on the page follows Vault too
+                    var t = new DispatcherTimer { Interval = TimeSpan.FromSeconds(2) }; t.Tick += (s, e) => { t.Stop(); ShowFamily(true); ShowSavesButton(sel); }; t.Start();
                 }));
             }) { IsBackground = true }.Start();
         }

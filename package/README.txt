@@ -6,6 +6,14 @@ HOW TO INSTALL
 3. Double-click INSTALL.bat (no admin needed - it installs to your user folder)
 4. Hallow Hub opens. It's in your Start menu and on your Desktop.
 
+WHAT'S NEW IN 2.35
+- More stores: itch.io, Amazon Games and Rockstar Games Launcher games show up by themselves, with playtime, their own filter and Uninstall through their own app. Hub only reads what they leave on your PC: itch.io games installed in the itch app's usual folder (games in other install locations you added in the itch app aren't found - that list is in a database Hub can't read), Amazon Games and Rockstar games from what their apps register with Windows.
+- Logos and backgrounds: a game's logo is drawn over its page's banner when it has one (Steam's logo, or a Store game's own tile). "Background and logo..." (the game's More menu, or the corner of its banner) picks the background from the pictures Hub already has - the banner, the header, the cover - or a picture of yours, and turns the logo on or off. Reset look puts it back.
+- Change many games at once: Ctrl+click or Shift+click covers or rows (Ctrl+A for every game the filter shows), then add them to a collection, take them out of one, set their play status, make them favorites or hide them - with Undo (or Ctrl+Z) for the last change. Esc lets them go.
+- Back up saves on a game's page hands the game to Hallow Vault. It's greyed, with the reason, when Vault isn't installed or running or doesn't back up that game yet.
+- Share my library (More menu): a picture of your covers - your favorites, this year's most played or a collection, 3 x 3 to 5 x 5, with or without playtime. Save picture puts it in Pictures\Hallow; Copy copies it - only when you click it.
+- Compact rows (Settings > Look, or the list view's row size): smaller rows in the list view and the game list on the left.
+
 WHAT'S NEW IN 2.34
 - Steam achievements on each game's page: "12 of 40", your newest unlocks and the whole list (locked ones dimmed, hidden ones stay hidden). Hub reads them from the files Steam keeps on this PC - no key, no sign-in. If Steam hasn't kept them yet, open the game's achievements in Steam once. A "Close to 100%" filter, and the % on a cover next to its playtime (switch in Settings > Game progress).
 - How long to beat: main story, main + extras and completionist next to your own playtime ("about 60% through the main story"). Type the times in yourself, or turn on lookups on howlongtobeat.com in Settings > Game progress - off unless you turn it on, and it only sends game names. If the site changes and lookups stop working, Hub shows no site times and says so in Settings.

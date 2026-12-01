@@ -309,7 +309,7 @@ namespace HallowHub
                 ok(pkgState() == pkgBefore, "packages are only read - their files are unchanged");
                 Apply(keepGames.ToList());
 
-                ok(typeof(Program).Assembly.GetName().Version.ToString() == "2.34.0.0" && Program.Version == "2.34", "version 2.34 (" + typeof(Program).Assembly.GetName().Version + ")");
+                ok(new Version(typeof(Program).Assembly.GetName().Version.ToString()) >= new Version(2, 34) && string.CompareOrdinal(Program.Version, "2.34") >= 0, "version 2.34 or later (" + typeof(Program).Assembly.GetName().Version + ")");   // v2.35: games-235-checks has the exact version
             }
             catch (Exception e) { fail++; lines.Add("FAIL exception: " + e); }
             finally

@@ -13,6 +13,8 @@ namespace HallowHub
     {
         // Newest first. One or two short lines per version.
         public static readonly Tuple<string, string[]>[] Notes = {
+            Tuple.Create("2.35", new[] { "itch.io, Amazon Games and Rockstar games show up by themselves; a game's logo over its banner, and Background and logo... to pick its page's background (or your own picture)",
+                "Ctrl / Shift click (or Ctrl+A) to change many games at once, with Undo; Back up saves hands a game to Hallow Vault; Share my library makes a picture of your covers; Compact rows in Settings > Look" }),
             Tuple.Create("2.34", new[] { "Steam achievements on each game's page (read from Steam's own files on this PC), a Close to 100% filter, and how long to beat next to your playtime - your own times, or howlongtobeat.com lookups if you turn them on in Settings",
                 "Playtime by day on each game's page, Your week in games on Stats, and Xbox / Store games with their real names, playtime, size and Uninstall through Windows Settings" }),
             Tuple.Create("2.33", new[] { "Steam updates say what's really happening - \"Update waiting - Steam hasn't started it\", \"Update stopped at 51%\", \"Needs update - nothing to download; open it in Steam\" - and why Steam may be holding them, with the Steam setting to change. Steam still decides when it downloads",

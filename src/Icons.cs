@@ -34,6 +34,9 @@ namespace HallowHub
             { "Diagnose", "stethoscope" }, { "New image", "image" }, { "Open a picture...", "folder-open" }, { "New tab", "plus" }, { "Open a file...", "folder-open" }, { "Orphans", "broom" },   // v2.26: Net, Paint, Notes and Uninstall's cards
             { "Crashes", "triangle-exclamation" }, { "PC health", "heart-pulse" }, { "Switch windows", "window-restore" }, { "5-min timer", "hourglass-half" }, { "Dismiss", "bell" }, { "Snooze", "moon" }, { "Duplicates", "layer-group" },   // v2.27: Doctor, Switch, Clock and Fonts' cards (Updates' "Check now" is above)
             { "Scan library", "arrows-rotate" }, { "Copy to NAS", "hard-drive" },                                                                     // v2.30: Hallow Photos' card
+            { "Back up saves", "floppy-disk" }, { "Background and logo...", "image" }, { "A picture file...", "folder-open" },                          // v2.35: the game page
+            { "Add to collection", "tag" }, { "Remove from collection", "tags" }, { "Set status", "flag-checkered" }, { "Undo", "rotate-left" }, { "Clear selection", "xmark" },   // v2.35: bulk editing
+            { "Save picture", "floppy-disk" }, { "Copy", "share-nodes" },                                                                             // v2.35: Share my library
         };
         // label starts with -> icon
         static readonly string[][] Prefixes = {

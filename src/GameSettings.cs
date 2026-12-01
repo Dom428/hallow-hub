@@ -54,8 +54,9 @@ namespace HallowHub
             coverBtn.Click += (o, e) => { var f = pick("cover"); if (f != null) { cover = f; note(); } };
             var heroBtn = new Button { Content = "Banner picture...", Style = (Style)FindResource("Btn"), Margin = new Thickness(0, 0, 6, 6) };
             heroBtn.Click += (o, e) => { var f = pick("banner"); if (f != null) { hero = f; note(); } };
-            var resetBtn = new Button { Content = "Reset look", Style = (Style)FindResource("Btn"), Margin = new Thickness(0, 0, 6, 6), ToolTip = "Back to the launcher's name and pictures" };
-            resetBtn.Click += (o, e) => { cover = ""; hero = ""; nameBox.Text = g.OriginalName ?? g.Name; note(); };
+            var resetBtn = new Button { Content = "Reset look", Style = (Style)FindResource("Btn"), Margin = new Thickness(0, 0, 6, 6), ToolTip = "Back to the launcher's name and pictures, the usual background and the logo" };
+            bool resetLook = false;
+            resetBtn.Click += (o, e) => { cover = ""; hero = ""; resetLook = true; nameBox.Text = g.OriginalName ?? g.Name; note(); };   // v2.35: the background choice and the logo too
             pics.Children.Add(coverBtn); pics.Children.Add(heroBtn); pics.Children.Add(resetBtn);
             sp.Children.Add(pics); note(); sp.Children.Add(picNote);
             Closing += (o, e) =>
@@ -64,6 +65,7 @@ namespace HallowHub
                 var n = (nameBox.Text ?? "").Trim();
                 d.CustomName = n.Length == 0 || n == (g.OriginalName ?? g.Name) ? "" : n;
                 d.CustomCover = cover; d.CustomHero = hero;
+                if (resetLook) { d.Backdrop = ""; d.NoLogo = false; }
             };
             // launch options
             sp.Children.Add(label("Launch options", "terminal"));

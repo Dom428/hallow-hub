@@ -195,6 +195,9 @@ namespace HallowHub
                 c.Source == "battlenet" ? "Battle.net's uninstaller opens - follow it to remove this copy." :
                 c.Source == "epic" ? "Epic Games doesn't let other apps uninstall. Hub opens your Epic library so you can do it there." :
                 c.Source == "xbox" ? "Windows Settings opens this game's page - press Uninstall there. Hub doesn't remove packages itself." :   // v2.34
+                c.Source == "amazon" ? "Amazon Games' own remover opens - follow it to remove the game." :   // v2.35
+                c.Source == "rockstar" ? "The Rockstar Games Launcher's uninstaller opens - follow it to remove the game." :
+                c.Source == "itch" ? "Uninstall it in the itch app (the game's menu > Manage > Uninstall) - Hub doesn't delete game folders." :
                 "Hub only removes it from your library and opens its folder - delete the folder yourself if you want the space back.";
         }
         // v2.34: Windows Settings' page for a Store package (its Advanced options, with Uninstall); the app list when the family isn't known
@@ -230,10 +233,25 @@ namespace HallowHub
                     Status(err == null ? "Opened " + main.Name + " in Windows Settings - press Uninstall there. Your library updates by itself when it's gone." : "Couldn't open Windows Settings: " + err);
                     return;
                 }
+                else if (c.Source == "amazon" || c.Source == "rockstar")   // v2.35: the store's own uninstaller (it asks before it removes anything)
+                {
+                    string exe, args; SplitCommand(c.Uninstall, out exe, out args);
+                    if (exe.Length == 0 || !(TestLibrary.On || File.Exists(exe))) { Status("Couldn't find " + c.SourceName + "'s uninstaller - uninstall " + main.Name + " in " + (c.Source == "amazon" ? "the Amazon Games app." : "the Rockstar Games Launcher.")); return; }
+                    var err = GameUpdates.Open(exe, args);
+                    if (err != null) { Status("Couldn't start the uninstall: " + err); return; }
+                }
+                else if (c.Source == "itch") { Status("Uninstall " + main.Name + " in the itch app: the game's menu > Manage > Uninstall. Hub doesn't delete game folders."); return; }
                 else { S.Custom.RemoveAll(x => x.Id == c.Id); S.Save(); OpenFolder(c); Rescan(); }
                 Status("Uninstall of " + main.Name + " started in " + c.SourceName + " - your library updates by itself when it's done.");
             }
             catch (Exception ex) { Status("Couldn't start the uninstall: " + ex.Message); }
+        }
+        // v2.35: an uninstall command line -> its exe and its arguments ("C:\x\remover.exe" -m Game -p id)
+        static void SplitCommand(string cmd, out string exe, out string args)
+        {
+            var u = (cmd ?? "").Trim();
+            if (u.StartsWith("\"")) { int q = u.IndexOf('"', 1); if (q < 0) q = u.Length; exe = u.Substring(1, Math.Max(0, q - 1)); args = q < u.Length ? u.Substring(q + 1).Trim() : ""; }
+            else { int x = u.IndexOf(".exe", StringComparison.OrdinalIgnoreCase); exe = x > 0 ? u.Substring(0, x + 4) : u; args = x > 0 ? u.Substring(x + 4).Trim() : ""; }
         }
     }
 }

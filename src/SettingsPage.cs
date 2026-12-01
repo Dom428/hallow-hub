@@ -152,6 +152,7 @@ namespace HallowHub
             SettingRow(look, "Look", "Follow Hallow: " + (HallowLook.FamilyMode == "system" ? "same as Windows" : HallowLook.FamilyMode) + " (set in Hallow Toolkit).", lookBox);
             Sw(look, "Use the Hallow accent", "The colour picked in Hallow Toolkit, instead of Hub's orange.", S.UseHallowAccent, v => { S.UseHallowAccent = v; HallowLook.UseShared = v; S.Save(); Dispatcher.BeginInvoke(new Action(() => ApplyAccent(false))); });
             Sw(look, "Moving banner", "The art behind a game drifts slowly.", !S.StillBanner, v => { S.StillBanner = !v; if (v) StartBannerMotion(); else StopBannerMotion(); });
+            compactBox = Sw(look, "Compact rows", "Smaller rows with less space between, in the list view and the game list on the left.", S.Compact, v => SetCompact(v));   // v2.35
 
             // ---- Library
             var libr = Section("Library", "Which games show, where they come from, and keeping them safe.");
@@ -199,7 +200,7 @@ namespace HallowHub
 
             // ---- Shortcuts
             var keys = Section("Shortcuts", "Keyboard, controller and the tray icon.");
-            SettingRow(keys, "Keyboard", "Arrows move, Enter plays, Ctrl+F search, Ctrl+R surprise me (Ctrl+Shift+R from your backlog), F5 refresh, F11 Big Picture, Esc back.", null);
+            SettingRow(keys, "Keyboard", "Arrows move, Enter plays, Ctrl+F search, Ctrl+R surprise me (Ctrl+Shift+R from your backlog), F5 refresh, F11 Big Picture, Esc back. Ctrl+click / Shift+click pick games, Ctrl+A picks every game shown, Ctrl+Z undoes the last bulk change.", null);
             SettingRow(keys, "Controller", "D-pad or stick, A play, X surprise me, Y favorite, LB/RB filters, B back, Start stats, View Big Picture.", null);
             SettingRow(keys, "Tray icon", "Click for the quick launcher, double-click to open Hub.", null);
 

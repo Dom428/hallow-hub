@@ -180,6 +180,7 @@ namespace HallowHub
                 if (to.CustomName == "") to.CustomName = from.CustomName ?? "";
                 if (to.CustomCover == "") to.CustomCover = artPath(from.CustomCover);
                 if (to.CustomHero == "") to.CustomHero = artPath(from.CustomHero);
+                if ((to.Backdrop ?? "") == "") to.Backdrop = from.Backdrop ?? ""; to.NoLogo |= from.NoLogo;   // v2.35: the background choice and the logo switch
                 var fn = (from.Notes ?? "").Trim(); var tn = (to.Notes ?? "").Trim();
                 if (fn.Length > 0 && !tn.Contains(fn)) to.Notes = tn.Length == 0 ? fn : tn + "\n\n" + fn;
                 // day by day: the bigger of the two counts for each day

@@ -124,6 +124,18 @@ namespace HallowHub
                     p.Says = "The Riot Client updates its games by itself before they start";
                     p.Tip = "Hub can't hand a Riot update over without starting the game, so it leaves it to the Riot Client.";
                     break;
+                case "itch":   // v2.35
+                    p.Says = "The itch app updates its games - open it to get the update";
+                    p.Tip = "The itch app shows Update on a game when its creator uploads a new version. Hub can't see it from here.";
+                    break;
+                case "amazon":
+                    p.Says = "The Amazon Games app updates its games by itself";
+                    p.Tip = "Amazon Games updates a game when you start it from the app (or in its library). Hub can't see its updates.";
+                    break;
+                case "rockstar":
+                    p.Says = "The Rockstar Games Launcher updates its games before they start";
+                    p.Tip = "Hub can't hand a Rockstar update over without starting the game, so it leaves it to the launcher.";
+                    break;
                 default:
                     p.Says = "Hub doesn't know where this game's updates come from";
                     p.Tip = "Games you added yourself (and ROMs) update however their own installer does.";

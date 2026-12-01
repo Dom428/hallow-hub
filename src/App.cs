@@ -26,14 +26,14 @@ using WF = System.Windows.Forms;
 [assembly: AssemblyTitle("Hallow Hub")]
 [assembly: AssemblyProduct("Hallow Hub")]
 [assembly: AssemblyDescription("All your games in one place, with playtime, Hallow Mixer presets and Hallow Toolkit game sessions")]
-[assembly: AssemblyVersion("2.34.0.0")]
-[assembly: AssemblyFileVersion("2.34.0.0")]
+[assembly: AssemblyVersion("2.35.0.0")]
+[assembly: AssemblyFileVersion("2.35.0.0")]
 
 namespace HallowHub
 {
     public static class Program
     {
-        public const string Version = "2.34";
+        public const string Version = "2.35";
         [STAThread]
         public static void Main(string[] args)
         {
@@ -123,7 +123,7 @@ namespace HallowHub
         static SolidColorBrush BF(string hex) { return HallowLook.Brush(hex, 'f'); }      // v2.15: a filled accent area (v2.16: the light fill in light mode)
         static SolidColorBrush BD(string hex) { return HallowLook.Brush(hex, 'd'); }   // v2.15: drawn on game art - the same in both modes
         static readonly Dictionary<string, string> SourceColor = new Dictionary<string, string> {
-            { "steam", "#5AB4F0" }, { "battlenet", "#4AA8FF" }, { "epic", "#ECE8F4" }, { "custom", "#A98BE0" }, { "rom", "#E0A050" }, { "ea", "#F05A5A" }, { "ubisoft", "#5A8CF0" }, { "gog", "#B48BF0" }, { "riot", "#F0505A" }, { "xbox", "#6ED28C" } };
+            { "steam", "#5AB4F0" }, { "battlenet", "#4AA8FF" }, { "epic", "#ECE8F4" }, { "custom", "#A98BE0" }, { "rom", "#E0A050" }, { "ea", "#F05A5A" }, { "ubisoft", "#5A8CF0" }, { "gog", "#B48BF0" }, { "riot", "#F0505A" }, { "xbox", "#6ED28C" }, { "itch", "#FA5C5C" }, { "amazon", "#F0A030" }, { "rockstar", "#F0BE5A" } };
 
         readonly HubSettings S = HubSettings.Load();
         List<Game> games = new List<Game>();
@@ -289,6 +289,13 @@ namespace HallowHub
             heroPills = new WrapPanel { Margin = new Thickness(0, 12, 0, 0) };
             info.Children.Add(heroLogo); info.Children.Add(heroName); info.Children.Add(heroStats); info.Children.Add(heroPills);
             heroGrid.Children.Add(info);
+            // v2.35: the background and logo picker, on the banner's corner under the mouse
+            var lookBtn = new Button { Content = "Background and logo...", Tag = "icon", Width = 34, Height = 34, Padding = new Thickness(0), Style = (Style)FindResource("Ghost"), Foreground = BD("#ECE8F4"),
+                HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(0, 12, PadX, 0), Opacity = 0, ToolTip = "Background and logo",
+                Background = new SolidColorBrush(Color.FromArgb(120, 0x16, 0x12, 0x1C)) };
+            lookBtn.Click += (s, e) => ShowLook(lookBtn);
+            hero.MouseEnter += (s, e) => lookBtn.Opacity = 1; hero.MouseLeave += (s, e) => lookBtn.Opacity = 0;
+            heroGrid.Children.Add(lookBtn);
             hero.Child = heroGrid;
             lib.Children.Add(hero);
 
@@ -308,7 +315,9 @@ namespace HallowHub
             notesBtn.Click += (s, e) => ShowNotes(notesBtn); acts.Children.Add(notesBtn);
             linksBtn = ghost("Links", "Links: store page, guides, PCGamingWiki, HowLongToBeat and your own");
             linksBtn.Click += (s, e) => ShowLinks(linksBtn); acts.Children.Add(linksBtn);   // v2.12
-            var gmore = ghost("More", "More: open folder, news, about, pin, hide, shortcut, uninstall...");
+            savesBtn = ghost("Back up saves", "Back up this game's saves with Hallow Vault");   // v2.35
+            ToolTipService.SetShowOnDisabled(savesBtn, true); savesBtn.Click += (s, e) => BackUpSaves(sel); acts.Children.Add(savesBtn);
+            var gmore = ghost("More", "More: open folder, news, about, back up saves, background, pin, hide, shortcut, uninstall..."); moreAnchor = gmore;
             gmore.Click += (s, e) => { if (sel == null) return; var m = GameMenu(sel); m.PlacementTarget = gmore; m.Placement = PlacementMode.Bottom; m.IsOpen = true; };
             acts.Children.Add(gmore);
             // still made (their state follows the game), reached from the "more" menu now
@@ -400,10 +409,15 @@ namespace HallowHub
             sizeBox.SelectionChanged += (s, e) => { var it = sizeBox.SelectedItem as ComboBoxItem; if (it == null || loading) return; S.CardScale = (double)it.Tag; S.Save(); RebuildGrid(); };
             var gridV = new ToggleButton { Content = "Grid view", Tag = "icon", Width = 32, Height = 30, Padding = new Thickness(0), Style = (Style)FindResource("Ghost"), ToolTip = "Covers", IsChecked = S.View != "list" };
             var listV = new ToggleButton { Content = "List view", Tag = "icon", Width = 32, Height = 30, Padding = new Thickness(0), Style = (Style)FindResource("Ghost"), ToolTip = "List", IsChecked = S.View == "list" };
-            gridV.Click += (s, e) => { S.View = "grid"; S.Save(); gridV.IsChecked = true; listV.IsChecked = false; sizeBox.Visibility = Visibility.Visible; RebuildGrid(); };
-            listV.Click += (s, e) => { S.View = "list"; S.Save(); gridV.IsChecked = false; listV.IsChecked = true; sizeBox.Visibility = Visibility.Collapsed; RebuildGrid(); };
+            densityBox = new ComboBox { Style = (Style)FindResource("Combo"), Width = 120, Margin = new Thickness(0, 0, 4, 0), ToolTip = "Row size (also the game list on the left)" };   // v2.35
+            foreach (var o in new[] { Tuple.Create(false, "Comfortable"), Tuple.Create(true, "Compact") }) densityBox.Items.Add(new ComboBoxItem { Content = o.Item2, Tag = o.Item1 });
+            densityBox.SelectedIndex = S.Compact ? 1 : 0;
+            densityBox.SelectionChanged += (s, e) => { var it = densityBox.SelectedItem as ComboBoxItem; if (it == null || loading) return; SetCompact((bool)it.Tag); };
+            gridV.Click += (s, e) => { S.View = "grid"; S.Save(); gridV.IsChecked = true; listV.IsChecked = false; sizeBox.Visibility = Visibility.Visible; densityBox.Visibility = Visibility.Collapsed; RebuildGrid(); };
+            listV.Click += (s, e) => { S.View = "list"; S.Save(); gridV.IsChecked = false; listV.IsChecked = true; sizeBox.Visibility = Visibility.Collapsed; densityBox.Visibility = Visibility.Visible; RebuildGrid(); };
             sizeBox.Visibility = S.View == "list" ? Visibility.Collapsed : Visibility.Visible;
-            viewBar.Children.Add(sizeBox); viewBar.Children.Add(gridV); viewBar.Children.Add(listV);
+            densityBox.Visibility = S.View == "list" ? Visibility.Visible : Visibility.Collapsed;
+            viewBar.Children.Add(sizeBox); viewBar.Children.Add(densityBox); viewBar.Children.Add(gridV); viewBar.Children.Add(listV);
             DockPanel.SetDock(viewBar, Dock.Right); bar.Children.Add(viewBar);
             var fbtn = BuildFilterButton(); filterBtn.Style = (Style)FindResource("Pill"); filterBtn.Margin = new Thickness(0, 0, 4, 0); DockPanel.SetDock(fbtn, Dock.Right); bar.Children.Add(fbtn);
             var dice = new Button { Content = "Surprise me", Tag = "icon", Width = 32, Height = 30, Padding = new Thickness(0), Style = (Style)FindResource("Ghost"), Margin = new Thickness(0, 0, 4, 0), ToolTip = "What should I play? (Ctrl+R, or X on a controller)\nRight-click: from your backlog, a favorite, or one you haven't played in a while" };
@@ -425,6 +439,7 @@ namespace HallowHub
             lib.Children.Add(grid);
             gridScroll = new ScrollViewer { Content = lib, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled };
             Grid.SetColumn(gridScroll, 1); body.Children.Add(gridScroll);
+            var bb = BuildBulkBar(); Grid.SetColumn(bb, 1); body.Children.Add(bb);   // v2.35: what to do with the games you picked (Ctrl / Shift click, Ctrl+A)
             Grid.SetRow(body, 1); root.Children.Add(body);
             root.SizeChanged += (s, e) => FitWidth(e.NewSize.Width);
 
@@ -743,19 +758,21 @@ namespace HallowHub
                 var d = S.For(Main(g).Id);
                 if (!string.IsNullOrEmpty(d.CustomName)) g.Name = d.CustomName;
                 if (!string.IsNullOrEmpty(d.CustomCover) && File.Exists(d.CustomCover)) g.Cover = d.CustomCover;
+                if (g.LauncherHero == null) g.LauncherHero = g.Hero;   // v2.35: the store's banner, kept for the background picker
                 if (!string.IsNullOrEmpty(d.CustomHero) && File.Exists(d.CustomHero)) g.Hero = d.CustomHero;
+                else if (g.LauncherHero != null) g.Hero = g.LauncherHero;   // v2.35: your picture gone (Reset look): the store's again
             }
             // games without art (Battle.net, Epic, added) borrow Steam's artwork when the same game is on Steam
             foreach (var g in games.Where(x => x.Cover == null))
             {
                 var twin = AllCopies().FirstOrDefault(x => x.Source == "steam" && x.Cover != null && Library.Norm(x.Name) == Library.Norm(g.Name));
-                if (twin != null) { g.Cover = twin.Cover; g.Hero = twin.Hero; g.Logo = twin.Logo; g.Header = twin.Header; }
+                if (twin != null) { g.Cover = twin.Cover; g.Hero = twin.Hero; g.Logo = twin.Logo; g.Header = twin.Header; if (g.LauncherHero == null) g.LauncherHero = twin.LauncherHero ?? twin.Hero; }
             }
             // v2.33: Store / Xbox games get a cover drawn from their package's own tiles (or their name on the tile colour)
             foreach (var g in AllCopies().Where(x => x.Source == "xbox").ToList())
             {
                 if (g.Cover == null) g.Cover = StoreArt.Cover(g);
-                if (g.Header == null && g.Hero == null) { g.Header = StoreArt.Banner(g); g.Hero = StoreArt.Hero(g); }   // and a sharp page banner
+                if (g.Header == null && g.Hero == null) { g.Header = StoreArt.Banner(g); g.Hero = StoreArt.Hero(g); g.LauncherHero = g.Hero; }   // and a sharp page banner
             }
             ApplyKnownSizes(); SizeMergedCopies();
             if (sel != null) sel = games.FirstOrDefault(x => x.Id == sel.Id);
@@ -784,7 +801,7 @@ namespace HallowHub
             if (games.Any(g => g.NeedsUpdate || g.Updating)) opts.Add(Tuple.Create("upd", "Needs update"));
             if (games.Any(Stale)) opts.Add(Tuple.Create("stale", "Not played lately"));
             if (games.Any(NearDone)) opts.Add(Tuple.Create("near", "Close to 100%"));   // v2.34: 75% of the achievements or more
-            foreach (var src in new[] { "steam", "battlenet", "epic", "ea", "ubisoft", "gog", "riot", "xbox", "custom", "rom" })
+            foreach (var src in new[] { "steam", "battlenet", "epic", "ea", "ubisoft", "gog", "riot", "xbox", "itch", "amazon", "rockstar", "custom", "rom" })
                 if (games.Any(g => g.Source == src)) opts.Add(Tuple.Create(src, games.First(g => g.Source == src).SourceName));
             foreach (var c in S.Collections) if (games.Any(g => S.For(g.Id).Tags.Contains(c))) opts.Add(Tuple.Create("col:" + c, c));
             int hiddenN = HiddenCount(); if (hiddenN > 0) opts.Add(Tuple.Create("hidden", "Hidden (" + hiddenN + ")"));   // v2.3: where hidden games are, to bring them back
@@ -821,7 +838,7 @@ namespace HallowHub
         void RebuildGrid()
         {
             if (grid == null) return;
-            grid.Children.Clear(); cards.Clear();
+            grid.Children.Clear(); cards.Clear(); pickBadges.Clear();
             var list = Visible();
             foreach (var g in list) { var c = CardFor(g); cards[g.Id] = c; grid.Children.Add(c); }
             if (list.Count == 0)
@@ -836,6 +853,9 @@ namespace HallowHub
             contLabel.Visibility = show; contRow.Visibility = show; libLabel.Visibility = show;
             RebuildSide();   // v2.28: the game list on the left
             ShowUpdateAll();   // v2.32
+            if (sizeBox != null) sizeBox.Visibility = S.View == "list" ? Visibility.Collapsed : Visibility.Visible;   // v2.35: cover size in the grid, row size in the list
+            if (densityBox != null) { densityBox.Visibility = S.View == "list" ? Visibility.Visible : Visibility.Collapsed; var wasLoading = loading; loading = true; densityBox.SelectedIndex = S.Compact ? 1 : 0; loading = wasLoading; }
+            KeepPicks(list);   // v2.35: the selection keeps only games still shown, and its bar follows
         }
 
         static readonly Dictionary<string, ImageSource> imgCache = new Dictionary<string, ImageSource>();
@@ -919,12 +939,13 @@ namespace HallowHub
                 inner.Children.Add(pill);
             }
             if (d.Hidden) inner.Opacity = 0.45;
+            inner.Children.Add(PickBadge(card, 8));   // v2.35: a tick when it's picked for a bulk change
             card.Child = inner;
             Paint(card, false);
             card.MouseEnter += (s, e) => { Zoom(card, 1.03); Paint(card, true); };
             card.MouseLeave += (s, e) => { Zoom(card, 1.0); Paint(card, false); };
-            card.MouseLeftButtonUp += (s, e) => Open(g);
-            card.MouseLeftButtonDown += (s, e) => { if (e.ClickCount == 2) { Select(g); Play(g); } };
+            card.MouseLeftButtonUp += (s, e) => ClickGame(g, Keyboard.Modifiers);   // v2.35: Ctrl / Shift pick games for a bulk change
+            card.MouseLeftButtonDown += (s, e) => { if (e.ClickCount == 2 && Keyboard.Modifiers == ModifierKeys.None) { Select(g); Play(g); } };
             card.ContextMenu = Menu(g);
             return card;
         }
@@ -979,6 +1000,9 @@ namespace HallowHub
             bool capsule = false;
             if (inner != null) foreach (var c in inner.Children.OfType<FrameworkElement>()) if ((c.Tag as string) == "hover") { c.Opacity = hot || g == sel ? 1 : 0; capsule = true; }
             if (!capsule && hot && g != sel) card.BorderBrush = B("#3A3248");   // list rows
+            bool picked1 = g != null && picked.Contains(g.Id);   // v2.35: picked for a bulk change - the accent outline and a tick
+            if (picked1) card.BorderBrush = B("#F07820");
+            UIElement badge; if (pickBadges.TryGetValue(card, out badge)) badge.Visibility = picked1 ? Visibility.Visible : Visibility.Collapsed;
         }
         static void Zoom(Border card, double to)
         {
@@ -1039,16 +1063,20 @@ namespace HallowHub
                 if (g == null)
                 {
                     heroImg.Source = null; heroLogo.Source = null; heroName.Text = "Your games show up here"; heroStats.Text = "Hallow Hub finds Steam, Battle.net and Epic Games games by itself. Add anything else with Add game."; heroStats.Visibility = Visibility.Visible;
-                    playBtn.Visibility = Visibility.Collapsed; favBtn.Visibility = Visibility.Collapsed; heroPills.Children.Clear(); playOn.Children.Clear(); heroFacts.Children.Clear(); ShowUpdateBox(null); return;
+                    playBtn.Visibility = Visibility.Collapsed; favBtn.Visibility = Visibility.Collapsed; ShowSavesButton(null); heroPills.Children.Clear(); playOn.Children.Clear(); heroFacts.Children.Clear(); ShowUpdateBox(null); return;
                 }
                 playBtn.Visibility = Visibility.Visible; favBtn.Visibility = Visibility.Visible; heroStats.Visibility = Visibility.Collapsed;
                 var d = S.For(g.Id);
-                heroImg.Source = Img(g.Hero, 1600) ?? Img(g.Header, 0) ?? Img(g.Cover, 0);
-                heroImg.Effect = g.Hero == null && heroImg.Source != null ? new System.Windows.Media.Effects.BlurEffect { Radius = 30 } : null;
-                heroLogo.Source = Img(g.Logo, 0);
-                if (HallowLook.Light && heroLogo.Source != null && BrightLogo(g.Logo, heroLogo.Source as BitmapSource)) heroLogo.Source = null;   // v2.15: a white logo on the light banner - the name instead
+                var bd = BackdropOf(g);   // v2.35: the background you picked (or as before: the banner, else the header or cover, blurred)
+                heroImg.Source = bd == null ? null : Img(bd.Item1, bd.Item2 ? 0 : 1600);
+                heroImg.Effect = bd != null && bd.Item2 && heroImg.Source != null ? new System.Windows.Media.Effects.BlurEffect { Radius = 30 } : null;
+                bool logoAndName; var logo = LogoOf(g, out logoAndName);   // v2.35: Steam's logo, or a Store game's own tile next to its name
+                heroLogo.Source = Img(logo, 0);
+                if (HallowLook.Light && !logoAndName && heroLogo.Source != null && BrightLogo(logo, heroLogo.Source as BitmapSource)) heroLogo.Source = null;   // v2.15: a white logo on the light banner - the name instead
                 heroLogo.Visibility = heroLogo.Source != null ? Visibility.Visible : Visibility.Collapsed;
-                heroName.Text = g.Name; heroName.Visibility = heroLogo.Source != null ? Visibility.Collapsed : Visibility.Visible;
+                heroLogo.MaxHeight = logoAndName ? 64 : 110; heroLogo.Margin = new Thickness(0, 0, 0, logoAndName ? 10 : 4);
+                heroName.Text = g.Name; heroName.Visibility = heroLogo.Source != null && !logoAndName ? Visibility.Collapsed : Visibility.Visible;
+                ShowSavesButton(g);   // v2.35: Back up saves (Hallow Vault), greyed with the reason when it can't
                 var total = Total(g); var recent = Recent(g);
                 heroStats.Text = (total < 1 ? "Not played yet" : HubSettings.Duration(total) + " played") +
                     (recent >= 1 ? "   \u00B7   " + HubSettings.Duration(recent) + " in the last 2 weeks" : "") +
@@ -1271,6 +1299,7 @@ namespace HallowHub
             if (storageBtn.IsChecked == true) { storageBtn.IsChecked = false; return true; }
             if (familyBtn.IsChecked == true) { familyBtn.IsChecked = false; return true; }
             if (gearBtn.IsChecked == true) { gearBtn.IsChecked = false; return true; }
+            if (picked.Count > 0 || bulkShown) { ClearPicks(); return true; }   // v2.35: Esc lets go of the picked games
             if (search.Text.Length > 0) { search.Text = ""; return true; }
             return false;
         }
@@ -1293,6 +1322,8 @@ namespace HallowHub
             if (inCombo) return;
             if (typing && e.Key == Key.Down) { Keyboard.Focus(this); Move(0, 0); e.Handled = true; return; }
             if (typing) { if (e.Key == Key.Enter && sel != null) { Play(sel); e.Handled = true; } return; }
+            if (ctrl && e.Key == Key.A && !AnyPage()) { PickAll(); e.Handled = true; return; }   // v2.35: every game the filter shows
+            if (ctrl && e.Key == Key.Z && lastBulk != null) { UndoBulk(); e.Handled = true; return; }   // v2.35: the last bulk change back
             switch (e.Key)
             {
                 case Key.Left: Move(-1, 0); e.Handled = true; break;
@@ -1774,6 +1805,9 @@ namespace HallowHub
             // v2.34: Steam achievements, how long to beat, playtime by day, your week in games, Store / Xbox games done properly
             try { File.WriteAllText(System.IO.Path.Combine(dir, "games-234-checks.txt"), Checks234(dir)); SnapAll234(dir); }
             catch (Exception ex) { File.WriteAllText(System.IO.Path.Combine(dir, "v234.err.txt"), ex.ToString()); }
+            // v2.35: itch.io / Amazon Games / Rockstar, logo and background picker, bulk editing, Back up saves, Share my library, compact rows
+            try { File.WriteAllText(System.IO.Path.Combine(dir, "games-235-checks.txt"), Checks235(dir)); SnapAll235(dir); }
+            catch (Exception ex) { File.WriteAllText(System.IO.Path.Combine(dir, "v235.err.txt"), ex.ToString()); }
             // v2.32.1: menus with submenus (the More menu open, Steam account and Pick one from... open, a game's Links) and the Overlay card's switch
             try { SnapMenus2321(dir); File.WriteAllText(System.IO.Path.Combine(dir, "menus-2321-checks.txt"), Checks2321()); }
             catch (Exception ex) { File.WriteAllText(System.IO.Path.Combine(dir, "menus2321.err.txt"), ex.ToString()); }

@@ -82,6 +82,8 @@ namespace HallowHub
             if (pick.Items.Count > 0) m.Items.Add(pick);
             m.Items.Add(new Separator());
             m.Items.Add(MI("Storage", "hard-drive", () => storageBtn.IsChecked = true));
+            m.Items.Add(MI("Share my library...", "images", OpenCollage));   // v2.35: a picture of your covers
+            if (lastBulk != null) m.Items.Add(MI("Undo: " + lastBulk.What + "  (Ctrl+Z)", "rotate-left", UndoBulk));   // v2.35
             if (S.SaleAlerts) m.Items.Add(MI("Sales and wishlist", "cart-shopping", OpenWishlist));
             m.Items.Add(MI("Emulators...", "compact-disc", OpenEmulators));
             if (SteamAccounts.Available)   // v2.32.1: a test run shows its made-up accounts
@@ -103,7 +105,13 @@ namespace HallowHub
             int at = 1;
             if (newsBtn != null && newsBtn.Visibility == Visibility.Visible) m.Items.Insert(at++, MI("News", "newspaper", OpenNews));
             if (aboutBtn != null && aboutBtn.Visibility == Visibility.Visible) m.Items.Insert(at++, MI("About this game", "circle-info", OpenAbout));
-            m.Items.Insert(at, MI("Notes", "note-sticky", () => ShowNotes(notesBtn)));
+            m.Items.Insert(at++, MI("Notes", "note-sticky", () => ShowNotes(notesBtn)));
+            // v2.35: Back up saves (Hallow Vault) - greyed, with the reason, when Vault can't do it now; the background and logo picker
+            string vname; var why = SavesBlock(g, out vname);
+            var sv = MI(why == null ? "Back up saves" : "Back up saves - " + SavesShort(why), "floppy-disk", () => BackUpSaves(g));
+            sv.IsEnabled = why == null; sv.ToolTip = why ?? "Hallow Vault backs up " + vname + "'s saves now"; ToolTipService.SetShowOnDisabled(sv, true);
+            m.Items.Insert(at++, sv);
+            m.Items.Insert(at, MI("Background and logo...", "image", () => ShowLook(moreAnchor ?? (UIElement)heroBorder)));
             return m;
         }
         void OpenEmulators()
@@ -149,7 +157,7 @@ namespace HallowHub
         {
             if (list.Count == 0) return;
             bool folded = sideFolded.Contains(key);
-            var head = new DockPanel { Margin = new Thickness(18, 12, 16, 4), Background = Brushes.Transparent, Cursor = Cursors.Hand, ToolTip = folded ? "Show" : "Fold away" };
+            var head = new DockPanel { Margin = new Thickness(18, S.Compact ? 8 : 12, 16, S.Compact ? 2 : 4), Background = Brushes.Transparent, Cursor = Cursors.Hand, ToolTip = folded ? "Show" : "Fold away" };
             if (count) { var n = new TextBlock { Text = list.Count.ToString(), FontSize = 10.5, Foreground = (Brush)FindResource("Muted"), VerticalAlignment = VerticalAlignment.Center }; DockPanel.SetDock(n, Dock.Right); head.Children.Add(n); }
             var ch = Icons.Make(folded ? "plus" : "minus", 8, (Brush)FindResource("Muted")); ch.Margin = new Thickness(0, 0, 8, 0); DockPanel.SetDock(ch, Dock.Left); head.Children.Add(ch);
             head.Children.Add(new TextBlock { Text = title, FontSize = 10.5, FontWeight = FontWeights.Bold, Foreground = (Brush)FindResource("Muted"), TextTrimming = TextTrimming.CharacterEllipsis, VerticalAlignment = VerticalAlignment.Center });
@@ -160,19 +168,20 @@ namespace HallowHub
         }
         Border SideRow(Game g)
         {
-            var d = S.For(g.Id);
-            var row = new Border { Height = 30, Margin = new Thickness(8, 0, 8, 1), CornerRadius = new CornerRadius(6), Padding = new Thickness(8, 0, 8, 0), Background = Brushes.Transparent, Cursor = Cursors.Hand, Tag = g, ToolTip = g.Name };
+            var d = S.For(g.Id); bool tight = S.Compact;   // v2.35: compact rows
+            double ts = tight ? 16 : 20;
+            var row = new Border { Height = tight ? 24 : 30, Margin = new Thickness(8, 0, 8, tight ? 0 : 1), CornerRadius = new CornerRadius(tight ? 5 : 6), Padding = new Thickness(8, 0, 8, 0), Background = Brushes.Transparent, Cursor = Cursors.Hand, Tag = g, ToolTip = g.Name };
             var dp = new DockPanel();
             var art = Img(g.Cover, 64) ?? Img(g.Header, 96);
             FrameworkElement thumb;
-            if (art != null) thumb = new Border { Width = 20, Height = 20, CornerRadius = new CornerRadius(4), Background = new ImageBrush(art) { Stretch = Stretch.UniformToFill } };
+            if (art != null) thumb = new Border { Width = ts, Height = ts, CornerRadius = new CornerRadius(tight ? 3 : 4), Background = new ImageBrush(art) { Stretch = Stretch.UniformToFill } };
             else
             {
                 var ic = ExeIcon(g.IconExe);
-                thumb = ic != null ? (FrameworkElement)new Image { Source = ic, Width = 18, Height = 18, Margin = new Thickness(1) } :
-                    new Border { Width = 20, Height = 20, CornerRadius = new CornerRadius(4), Background = B("#2E2639"), Child = Icons.Make(SrcIcon(g), 10, (Brush)FindResource("Muted")) };
+                thumb = ic != null ? (FrameworkElement)new Image { Source = ic, Width = ts - 2, Height = ts - 2, Margin = new Thickness(1) } :
+                    new Border { Width = ts, Height = ts, CornerRadius = new CornerRadius(tight ? 3 : 4), Background = B("#2E2639"), Child = Icons.Make(SrcIcon(g), tight ? 8 : 10, (Brush)FindResource("Muted")) };
             }
-            thumb.Margin = new Thickness(0, 0, 10, 0); thumb.VerticalAlignment = VerticalAlignment.Center;
+            thumb.Margin = new Thickness(0, 0, tight ? 8 : 10, 0); thumb.VerticalAlignment = VerticalAlignment.Center;
             DockPanel.SetDock(thumb, Dock.Left); dp.Children.Add(thumb);
             // what's going on with it: playing, updating, an update waiting
             FrameworkElement state = null;
@@ -180,7 +189,7 @@ namespace HallowHub
             else if (g.Updating) state = Dot("#5AB4F0", g.Progress >= 0 ? (int)(g.Progress * 100) + "%" : "Updating", "#5AB4F0");
             else if (g.NeedsUpdate) state = Dot("#F0BE5A", null, null);
             if (state != null) { state.Margin = new Thickness(6, 0, 0, 0); DockPanel.SetDock(state, Dock.Right); dp.Children.Add(state); }
-            var name = new TextBlock { Text = g.Name, FontSize = 12.5, VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis, Tag = "name" };
+            var name = new TextBlock { Text = g.Name, FontSize = tight ? 12 : 12.5, VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis, Tag = "name" };
             dp.Children.Add(name);
             row.Child = dp;
             if (d.Hidden) row.Opacity = 0.5;
