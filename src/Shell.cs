@@ -84,7 +84,7 @@ namespace HallowHub
             m.Items.Add(MI("Storage", "hard-drive", () => storageBtn.IsChecked = true));
             if (S.SaleAlerts) m.Items.Add(MI("Sales and wishlist", "cart-shopping", OpenWishlist));
             m.Items.Add(MI("Emulators...", "compact-disc", OpenEmulators));
-            if (Library.SteamPath() != null)
+            if (SteamAccounts.Available)   // v2.32.1: a test run shows its made-up accounts
             {
                 var sa = MI("Steam account", "steam", null);
                 foreach (var it in SteamAccountChoices()) sa.Items.Add(it);

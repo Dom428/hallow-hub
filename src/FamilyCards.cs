@@ -64,10 +64,16 @@ namespace HallowHub
             compactCards = (vi ? 1 : 0) + (ci ? 1 : 0) + (oi ? 1 : 0) + (gw != null ? 1 : 0) + (shield != null ? 1 : 0) + (pcs != null ? 1 : 0) > 4;   // v2.14: many cards - app names go to the tooltip
             if (vi) cards.Add(Tuple.Create(SavesCard(g, vault, vg, vr), 1.0));
             if (ci) cards.Add(Tuple.Create(ClipsCard(g, ci ? Family.Status("Clips") : null, aliases, cr), 1.5));
-            if (oi) cards.Add(Tuple.Create(OverlayCard(g, Family.Status("Overlay"), aliases, orr), 0.9));
+            if (oi) cards.Add(Tuple.Create(OverlayCard(g, Family.Status("Overlay"), aliases, orr), OverlayShare));
             if (gw != null) try { cards.Add(Tuple.Create(GuardTile(gw), 0.85)); } catch { }
             if (shield != null) try { cards.Add(Tuple.Create(ShieldTile(shield), 0.85)); } catch { }
             if (pcs != null) try { cards.Add(Tuple.Create(AssistTile(pcs), 0.95)); } catch { }
+            LayFamilyRow(cards);
+        }
+        // the cards side by side, each column as wide as its share (v2.32.1: on its own, so --snap can lay out made-up cards)
+        void LayFamilyRow(List<Tuple<FrameworkElement, double>> cards)
+        {
+            familyRow.Children.Clear(); familyRow.ColumnDefinitions.Clear();
             for (int i = 0; i < cards.Count; i++)
             {
                 familyRow.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(cards[i].Item2, GridUnitType.Star) });
@@ -180,6 +186,8 @@ namespace HallowHub
         }
 
         // ---- Overlay (Hallow Overlay): on or off in this game
+        // v2.32.1: a bit wider with every card showing, so the switch's label has room next to it
+        double OverlayShare { get { return compactCards ? 1.15 : 0.9; } }
         FrameworkElement OverlayCard(Game g, Dictionary<string, object> ov, List<string> aliases, bool running)
         {
             StackPanel body; var card = FamilyCard("layer-group", "OVERLAY", "Hallow Overlay", out body);
@@ -187,7 +195,11 @@ namespace HallowHub
             if (ov != null && ov.TryGetValue("offGames", out o) && o is System.Collections.ArrayList) foreach (var x in (System.Collections.ArrayList)o) if (x != null) off.Add(x.ToString());
             var offName = off.FirstOrDefault(n => aliases.Any(a => string.Equals(a, n, StringComparison.OrdinalIgnoreCase)));
             var name = offName ?? g.OriginalName ?? g.Name;
-            var sw = new CheckBox { Content = new TextBlock { Text = "Show the overlay in this game", TextWrapping = TextWrapping.Wrap }, Style = (Style)FindResource("Switch"), IsChecked = offName == null, Margin = new Thickness(0, -2, 0, 2) };
+            // v2.32.1: the label is one line in the room next to the switch (it used to wrap word by word into a sliver of a column):
+            // shorter words, cut with ... if it still doesn't fit, and the whole sentence in the tooltip
+            var label = new TextBlock { Text = compactCards ? "This game" : "Show in this game", TextWrapping = TextWrapping.NoWrap, TextTrimming = TextTrimming.CharacterEllipsis };
+            var sw = new CheckBox { Content = label, Style = (Style)FindResource("Switch"), IsChecked = offName == null, Margin = new Thickness(0, -2, 0, 2), ToolTip = "Show Hallow Overlay in " + g.Name };
+            ToolTipService.SetShowOnDisabled(sw, true);
             sw.IsEnabled = running;
             sw.Click += (s, e) =>
             {

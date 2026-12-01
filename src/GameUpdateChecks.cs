@@ -110,7 +110,7 @@ namespace HallowHub
                 // the real hand-off records only in --snap / tests
                 GameUpdates.Open = realOpen; int n0 = GameUpdates.Opened.Count; var err = GameUpdates.Open("steam://open/downloads", "");
                 ok(err == null && GameUpdates.Opened.Count == n0 + 1, "in --snap the launcher is never opened - the link is only recorded");
-                ok(Program.Version == "2.32" && typeof(Program).Assembly.GetName().Version.ToString() == "2.32.0.0", "version 2.32 (2.32.0.0)");
+                ok(Program.Version.StartsWith("2.32") && typeof(Program).Assembly.GetName().Version.ToString().StartsWith("2.32."), "version 2.32.x (" + typeof(Program).Assembly.GetName().Version + ")");   // v2.32.1: any 2.32 release
             }
             catch (Exception e) { fail++; lines.Add("FAIL exception: " + e); }
             finally

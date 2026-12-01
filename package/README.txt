@@ -6,6 +6,10 @@ HOW TO INSTALL
 3. Double-click INSTALL.bat (no admin needed - it installs to your user folder)
 4. Hallow Hub opens. It's in your Start menu and on your Desktop.
 
+WHAT'S NEW IN 2.32.1
+- More > Steam account opens again: your Steam accounts, with a check mark on the one signed in. Pick one from... and a game's Links open their lists too.
+- The Overlay card's switch on a game's page reads on one line instead of a thin column of words.
+
 WHAT'S NEW IN 2.32
 - Update games from Hub: a game with an update waiting has Update on its page, its cover's UPDATE badge, its list row and its right-click menu, and the Needs update filter has Update all. Hub hands the update to the game's own launcher and says what will happen - for Steam it opens Steam's Downloads, where Steam updates it (Steam has no link that starts an update itself, so it may wait for Steam's download schedule; click its download button there to start it now).
 - Games from Epic, Battle.net, the EA app, Ubisoft Connect, GOG Galaxy and the Xbox app get Check for updates in their menu - it opens that launcher (or the Microsoft Store's Downloads) without starting the game. Hub can only see Steam's updates waiting.

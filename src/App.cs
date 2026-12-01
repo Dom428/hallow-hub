@@ -26,14 +26,14 @@ using WF = System.Windows.Forms;
 [assembly: AssemblyTitle("Hallow Hub")]
 [assembly: AssemblyProduct("Hallow Hub")]
 [assembly: AssemblyDescription("All your games in one place, with playtime, Hallow Mixer presets and Hallow Toolkit game sessions")]
-[assembly: AssemblyVersion("2.32.0.0")]
-[assembly: AssemblyFileVersion("2.32.0.0")]
+[assembly: AssemblyVersion("2.32.1.0")]
+[assembly: AssemblyFileVersion("2.32.1.0")]
 
 namespace HallowHub
 {
     public static class Program
     {
-        public const string Version = "2.32";
+        public const string Version = "2.32.1";
         [STAThread]
         public static void Main(string[] args)
         {
@@ -229,7 +229,7 @@ namespace HallowHub
             right.Children.Add(searchBox);
             var add = new Button { Content = "Add game", Style = (Style)FindResource("Btn"), Height = 34, Margin = new Thickness(0, 0, 4, 0), ToolTip = "Add any game or app by its .exe" };
             add.Click += (s, e) => AddGame(); right.Children.Add(add);
-            var more = new Button { Content = "More", Tag = "icon", Width = 36, Height = 36, Padding = new Thickness(0), Style = (Style)FindResource("Ghost"), ToolTip = "More: Big Picture, Surprise me, Storage, emulators, Steam account, refresh" };
+            var more = moreBtn = new Button { Content = "More", Tag = "icon", Width = 36, Height = 36, Padding = new Thickness(0), Style = (Style)FindResource("Ghost"), ToolTip = "More: Big Picture, Surprise me, Storage, emulators, Steam account, refresh" };
             more.Click += (s, e) => { var m = MoreMenu(); m.PlacementTarget = more; m.Placement = PlacementMode.Bottom; m.IsOpen = true; };
             right.Children.Add(more);
             gearBtn = new ToggleButton { Content = "Settings", Tag = "icon", Width = 36, Height = 36, Padding = new Thickness(0), Style = (Style)FindResource("Ghost"), ToolTip = "Settings" };
@@ -1835,6 +1835,9 @@ namespace HallowHub
                 if (keepSel != null) Select(keepSel);
             }
             catch (Exception ex) { File.WriteAllText(System.IO.Path.Combine(dir, "update.err.txt"), ex.ToString()); }
+            // v2.32.1: menus with submenus (the More menu open, Steam account and Pick one from... open, a game's Links) and the Overlay card's switch
+            try { SnapMenus2321(dir); File.WriteAllText(System.IO.Path.Combine(dir, "menus-2321-checks.txt"), Checks2321()); }
+            catch (Exception ex) { File.WriteAllText(System.IO.Path.Combine(dir, "menus2321.err.txt"), ex.ToString()); }
             // v2.15: more windows (What's new, Emulators, notes), and light / dark switched live - by the Look setting and by rewriting the TEST theme.json
             try
             {

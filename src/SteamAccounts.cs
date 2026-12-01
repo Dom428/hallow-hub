@@ -24,9 +24,19 @@ namespace HallowHub
 
         const ulong Base = 76561197960265728UL;
 
+        // v2.32.1: test runs (--snap, HALLOW_FAMILY_TEST) never read loginusers.vdf or the registry and never switch - they see these
+        // made-up accounts instead (Hollow is the one signed in; Ember's password isn't remembered).
+        public static readonly List<Account> TestAccounts = new List<Account> {
+            new Account { SteamId64 = "76561197960265731", AccountName = "hollow_player", Persona = "Hollow", Remembered = true, LastUsed = 1764000000 },
+            new Account { SteamId64 = "76561197960265732", AccountName = "pinecone_kid", Persona = "Pinecone", Remembered = true, LastUsed = 1763000000 },
+            new Account { SteamId64 = "76561197960265733", AccountName = "ember_road_fan", Persona = "Ember", Remembered = false, LastUsed = 1762000000 } };
+        /// <summary>Whether the More menu offers Steam accounts: Steam is installed (a test run: the made-up accounts).</summary>
+        public static bool Available { get { return TestLibrary.On || Library.SteamPath() != null; } }
+
         /// <summary>The accounts Steam remembers on this PC, most recently used first.</summary>
         public static List<Account> List()
         {
+            if (TestLibrary.On) return TestAccounts.ToList();
             var list = new List<Account>();
             var steam = Library.SteamPath(); if (steam == null) return list;
             var file = Path.Combine(steam, @"config\loginusers.vdf"); if (!File.Exists(file)) return list;
@@ -53,6 +63,7 @@ namespace HallowHub
         /// <summary>The account signed in now (Steam running), else the one Steam will sign in next.</summary>
         public static Account Current(List<Account> list)
         {
+            if (TestLibrary.On) return list.FirstOrDefault(x => x.SteamId64 == TestAccounts[0].SteamId64);
             try
             {
                 using (var k = Registry.CurrentUser.OpenSubKey(@"Software\Valve\Steam\ActiveProcess"))
@@ -95,6 +106,7 @@ namespace HallowHub
         /// Runs on a background thread; progress and the result go to report (on that thread).</summary>
         public static void Switch(Account to, Action<string> report, Action<bool> done)
         {
+            if (TestLibrary.On) { report("Test run - Steam accounts are never switched."); done(false); return; }
             var exe = SteamExe();
             if (exe == null) { report("Steam isn't installed on this PC."); done(false); return; }
             new Thread(() =>

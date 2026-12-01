@@ -81,7 +81,8 @@ namespace HallowHub
                 ok(u != null && u.Detail.Contains("Settings > Tray") && u.Fixes.Any(f => f.Label == "Open its settings"), "checkup: Updates 1.3 not starting with Windows - Open its settings");
                 env.VersionOf = e => "1.2.2.0"; u = Checkup.StartupCheck(env, env.Installed()).FirstOrDefault(i => i.Id == "startup-updates");
                 ok(u != null && u.Detail.StartsWith("Hallow Setup >") && u.Fixes.Count == 0, "checkup: an older Updates - Hallow Setup's switch");
-                ok(typeof(Program).Assembly.GetName().Version.ToString() == Program.Version + ".0.0", "version " + Program.Version + " (" + Program.Version + ".0.0)");   // v2.32: follows the version (2.32 checks its own)
+                var four = string.Join(".", (Program.Version + ".0.0.0").Split('.').Take(4));   // v2.32.1: 2.32.1 -> 2.32.1.0 (2.32 -> 2.32.0.0)
+                ok(typeof(Program).Assembly.GetName().Version.ToString() == four, "version " + Program.Version + " (" + four + ")");   // v2.32: follows the version (2.32 checks its own)
             }
             catch (Exception e) { fail++; lines.Add("FAIL exception: " + e); }
             finally { FamilyBoard.ClockNowUtc = null; }
