@@ -19,8 +19,8 @@ namespace HallowHub
         readonly HashSet<string> picked = new HashSet<string>(); string pickAnchor; bool bulkShown;
         readonly Dictionary<Border, UIElement> pickBadges = new Dictionary<Border, UIElement>();
         Border bulkBar; TextBlock bulkCount; WrapPanel bulkActs; Button bulkUndoBtn, bulkHideBtn, bulkRemoveBtn;
-        Button bulkAddBtn, bulkStatusBtn, bulkFavBtn;
-        class BulkUndo { public string What; public Dictionary<string, object[]> Was = new Dictionary<string, object[]>(); public List<string> Collections; }
+        Button bulkAddBtn, bulkStatusBtn, bulkFavBtn, bulkNextBtn;
+        class BulkUndo { public string What; public Dictionary<string, object[]> Was = new Dictionary<string, object[]>(); public List<string> Collections, UpNext; }   // v2.36: Up next too
         BulkUndo lastBulk;
         public Func<string, string> askName;   // tests: the name for a new collection without a dialog
 
@@ -91,6 +91,8 @@ namespace HallowHub
             bulkStatusBtn.Click += (s, e) => OpenAt(bulkStatusBtn, StatusMenu());
             bulkFavBtn = act("Favorite", "Make them favorites - or not");
             bulkFavBtn.Click += (s, e) => OpenAt(bulkFavBtn, FavMenu());
+            bulkNextBtn = act("Up next", "Add them to Up next, in this order - or take them off it");   // v2.36
+            bulkNextBtn.Click += (s, e) => OpenAt(bulkNextBtn, UpNextMenu());
             bulkHideBtn = act("Hide", "Hide them from the library (nothing is uninstalled) - or bring them back");
             bulkHideBtn.Click += (s, e) => { var all = Picked(); bool hide = !all.All(g => S.For(g.Id).Hidden); BulkChange((hide ? "Hid " : "Brought back ") + Count(all), d => d.Hidden = hide); };
             bulkUndoBtn = act("Undo", "Put the last bulk change back (Ctrl+Z)");
@@ -115,7 +117,7 @@ namespace HallowHub
             if (!show) return;
             var all = Picked(); bool any = all.Count > 0;
             bulkCount.Text = any ? all.Count + " picked" : lastBulk.What;
-            foreach (var b in new[] { bulkAddBtn, bulkRemoveBtn, bulkStatusBtn, bulkFavBtn, bulkHideBtn }) b.Visibility = any ? Visibility.Visible : Visibility.Collapsed;
+            foreach (var b in new[] { bulkAddBtn, bulkRemoveBtn, bulkStatusBtn, bulkFavBtn, bulkNextBtn, bulkHideBtn }) b.Visibility = any ? Visibility.Visible : Visibility.Collapsed;
             bulkRemoveBtn.IsEnabled = all.Any(g => S.For(g.Id).Tags.Count > 0);
             bulkHideBtn.Content = any && all.All(g => S.For(g.Id).Hidden) ? "Unhide" : "Hide";
             bulkUndoBtn.Visibility = lastBulk != null ? Visibility.Visible : Visibility.Collapsed;
@@ -147,9 +149,9 @@ namespace HallowHub
         ContextMenu StatusMenu()
         {
             var m = new ContextMenu();
-            foreach (var st in Statuses.Where(x => x[0] != "")) { var k = st[0]; var label = st[1]; m.Items.Add(MI(label, "flag-checkered", () => BulkChange("Set " + Count(Picked()) + " to " + label.ToLowerInvariant(), d => d.Status = k))); }
+            foreach (var st in Statuses.Where(x => x[0] != "")) { var k = st[0]; var label = st[1]; m.Items.Add(MI(label, "flag-checkered", () => BulkChange("Set " + Count(Picked()) + " to " + label.ToLowerInvariant(), d => SetStatusData(d, k)))); }
             m.Items.Add(new Separator());
-            m.Items.Add(MI("No status", "xmark", () => BulkChange("Cleared the status of " + Count(Picked()), d => d.Status = "")));
+            m.Items.Add(MI("No status", "xmark", () => BulkChange("Cleared the status of " + Count(Picked()), d => SetStatusData(d, ""))));
             return m;
         }
         ContextMenu FavMenu()
@@ -162,13 +164,16 @@ namespace HallowHub
 
         // ---- one bulk change, remembered so it can be undone (collections, status, favorite and hidden of each picked game)
         void BulkChange(string what, Action<GameData> change) { BulkChange(what, change, null); }
-        void BulkChange(string what, Action<GameData> change, string newCollection)
+        void BulkChange(string what, Action<GameData> change, string newCollection) { BulkChange(what, change, newCollection, null); }
+        void BulkChange(string what, Action<GameData> change, string newCollection, Action<List<Game>> also)   // v2.36: also = a change outside each game's data (Up next)
         {
             var all = Picked(); if (all.Count == 0) return;
-            var u = new BulkUndo { What = what, Collections = S.Collections.ToList() };
-            foreach (var g in all) { var d = S.For(g.Id); u.Was[g.Id] = new object[] { d.Tags.ToList(), d.Status ?? "", d.Favorite, d.Hidden }; }
+            var u = new BulkUndo { What = what, Collections = S.Collections.ToList(), UpNext = S.UpNext.ToList() };
+            foreach (var g in all) { var d = S.For(g.Id); u.Was[g.Id] = new object[] { d.Tags.ToList(), d.Status ?? "", d.Favorite, d.Hidden, d.StatusAt ?? "" }; }
             if (newCollection != null && !S.Collections.Contains(newCollection)) S.Collections.Add(newCollection);
             foreach (var g in all) change(S.For(g.Id));
+            if (also != null) also(all);
+            foreach (var g in all) if (Finished(S.For(g.Id).Status)) S.UpNext.Remove(g.Id);   // v2.36: beaten / completed games leave Up next
             lastBulk = u; bulkShown = true; S.Save();
             RebuildChips(); RebuildGrid(); ShowHero(); UpdateTrayMenu();
             Status(what + ". Undo puts it back (Ctrl+Z).");
@@ -180,8 +185,10 @@ namespace HallowHub
             {
                 var d = S.For(kv.Key);
                 d.Tags = ((List<string>)kv.Value[0]).ToList(); d.Status = (string)kv.Value[1]; d.Favorite = (bool)kv.Value[2]; d.Hidden = (bool)kv.Value[3];
+                if (kv.Value.Length > 4) d.StatusAt = (string)kv.Value[4];
             }
             S.Collections = u.Collections.ToList();
+            if (u.UpNext != null) S.UpNext = u.UpNext.ToList();   // v2.36
             lastBulk = null; S.Save();
             RebuildChips(); RebuildGrid(); ShowHero(); UpdateTrayMenu();
             Status("Undone: " + u.What + ".");

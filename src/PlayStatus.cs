@@ -28,9 +28,10 @@ namespace HallowHub
             statusBox.SelectionChanged += (o, e) =>
             {
                 if (loading || sel == null) return; var it = statusBox.SelectedItem as ComboBoxItem; if (it == null) return;
-                S.For(sel.Id).Status = (string)it.Tag; S.Save(); RefreshCard(sel);
+                var g0 = sel; SetStatusData(S.For(g0.Id), (string)it.Tag); S.Save(); RefreshCard(g0);
                 if (S.FStatus != "") RebuildGrid();
-                Status(S.For(sel.Id).Status == "" ? sel.Name + " has no play status." : sel.Name + ": " + StatusName(S.For(sel.Id).Status) + ".");
+                Status(S.For(g0.Id).Status == "" ? g0.Name + " has no play status." : g0.Name + ": " + StatusName(S.For(g0.Id).Status) + ".");
+                if (Finished(S.For(g0.Id).Status)) FinishedGame(g0);   // v2.36: off Up next, and the next one offered
             };
             statusRow.Children.Add(statusBox);
             starRow = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(14, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center, Background = Brushes.Transparent, ToolTip = "Your rating - click a star (click it again to clear)" };
@@ -55,7 +56,10 @@ namespace HallowHub
                 ((Border)starRow.Children[i]).Child = Icons.Make("star", 15, i < d.Rating ? BI("#F0BE5A") : B("#5A5268"));
         }
         // a game you planned to play counts as Playing once it starts
-        void StatusOnStart(Game g) { var d = S.For(g.Id); if (d.Status == "plan") d.Status = "playing"; }
+        void StatusOnStart(Game g) { var d = S.For(g.Id); if (d.Status == "plan") SetStatusData(d, "playing"); }
+        // v2.36: a status change remembers when it happened (the recap counts the games you beat in a month)
+        static void SetStatusData(GameData d, string k) { k = k ?? ""; if ((d.Status ?? "") == k) return; d.Status = k; d.StatusAt = DateTime.Now.ToString("o"); }
+        static bool Finished(string k) { return k == "beaten" || k == "completed"; }
 
         // ---- search: every word must match somewhere; genre: dev: status: col: note: store: narrow it to one place
         bool SearchMatch(Game g, string q)

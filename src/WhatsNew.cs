@@ -13,6 +13,8 @@ namespace HallowHub
     {
         // Newest first. One or two short lines per version.
         public static readonly Tuple<string, string[]>[] Notes = {
+            Tuple.Create("2.36", new[] { "Captures on each game's page (its Steam screenshots and Hallow Clips clips); Up next - a queue you drag to reorder, offered when you beat a game; your month and year in games on Stats, with a picture to share",
+                "Healthy play reminders (off unless you turn them on); Library cleanup on Storage finds broken installs and big games you haven't played in 6 months; Big Picture shows achievements, Up next and your week" }),
             Tuple.Create("2.35", new[] { "itch.io, Amazon Games and Rockstar games show up by themselves; a game's logo over its banner, and Background and logo... to pick its page's background (or your own picture)",
                 "Ctrl / Shift click (or Ctrl+A) to change many games at once, with Undo; Back up saves hands a game to Hallow Vault; Share my library makes a picture of your covers; Compact rows in Settings > Look" }),
             Tuple.Create("2.34", new[] { "Steam achievements on each game's page (read from Steam's own files on this PC), a Close to 100% filter, and how long to beat next to your playtime - your own times, or howlongtobeat.com lookups if you turn them on in Settings",

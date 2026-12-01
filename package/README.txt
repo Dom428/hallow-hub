@@ -6,6 +6,14 @@ HOW TO INSTALL
 3. Double-click INSTALL.bat (no admin needed - it installs to your user folder)
 4. Hallow Hub opens. It's in your Start menu and on your Desktop.
 
+WHAT'S NEW IN 2.36
+- Captures on every game's page: its Steam screenshots and its Hallow Clips clips, newest first. Click one to open it in your usual picture or video app; Screenshots folder and Clips folder open the folders. Hub only reads them - nothing is moved or uploaded.
+- Up next: "Add to Up next" in any game's menu (or for many games at once on the bulk bar). The Up next shelf on the Library home shows your queue - drag to reorder, or right-click to move a game. When you set a game to Beaten or Completed it leaves Up next and its page offers the next one.
+- Your month and your year in games on Stats: hours, top 5, longest session, most-played day, new games started, games beaten and achievements unlocked. "Share picture..." saves a picture of it to Pictures\Hallow (Copy only when you click it). In the first week of a month a small "Your November in games" note shows on the Library until you close it.
+- Healthy play (Settings > While you play, off unless you turn them on): a break reminder every 30 minutes to 3 hours, and a late-night nudge once a night if you're still playing after a time you pick. They show on Hallow Overlay in your game, or as a quiet Windows notification that never takes focus.
+- Library cleanup on Storage: two copies of the same game, broken installs (the game's .exe is missing - Steam games get Repair), big games you haven't played for 6+ months, and games not played lately. Remove always goes through the game's own launcher, which asks first - Hub never deletes game files.
+- Big Picture shows the game's achievements, your Up next queue and this week's playtime. Press Up to move into them, A on an Up next game to jump to it, B to go back.
+
 WHAT'S NEW IN 2.35
 - More stores: itch.io, Amazon Games and Rockstar Games Launcher games show up by themselves, with playtime, their own filter and Uninstall through their own app. Hub only reads what they leave on your PC: itch.io games installed in the itch app's usual folder (games in other install locations you added in the itch app aren't found - that list is in a database Hub can't read), Amazon Games and Rockstar games from what their apps register with Windows.
 - Logos and backgrounds: a game's logo is drawn over its page's banner when it has one (Steam's logo, or a Store game's own tile). "Background and logo..." (the game's More menu, or the corner of its banner) picks the background from the pictures Hub already has - the banner, the header, the cover - or a picture of yours, and turns the logo on or off. Reset look puts it back.

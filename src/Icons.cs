@@ -37,6 +37,8 @@ namespace HallowHub
             { "Back up saves", "floppy-disk" }, { "Background and logo...", "image" }, { "A picture file...", "folder-open" },                          // v2.35: the game page
             { "Add to collection", "tag" }, { "Remove from collection", "tags" }, { "Set status", "flag-checkered" }, { "Undo", "rotate-left" }, { "Clear selection", "xmark" },   // v2.35: bulk editing
             { "Save picture", "floppy-disk" }, { "Copy", "share-nodes" },                                                                             // v2.35: Share my library
+            { "Up next", "list" }, { "Share picture...", "images" }, { "See your recap", "calendar-days" }, { "Repair", "stethoscope" },               // v2.36: Up next, the recap, cleanup
+            { "Screenshots folder", "folder-open" }, { "Clips folder", "folder-open" },                                                                // v2.36: Captures
         };
         // label starts with -> icon
         static readonly string[][] Prefixes = {

@@ -56,17 +56,20 @@ namespace HallowHub
             var info = new StackPanel { VerticalAlignment = VerticalAlignment.Bottom, Margin = new Thickness(0, 0, 0, 26) };
             var logo = new Image { MaxHeight = 150, MaxWidth = 560, HorizontalAlignment = HorizontalAlignment.Left, Stretch = Stretch.Uniform };
             var name = new TextBlock { FontSize = 54, FontWeight = FontWeights.Bold, TextWrapping = TextWrapping.Wrap };
-            var stats = new TextBlock { FontSize = 18, Foreground = B("#D6D0E2"), Margin = new Thickness(0, 14, 0, 0) };
+            var stats = new TextBlock { FontSize = 18, Foreground = B("#D6D0E2"), Margin = new Thickness(0, 14, 0, 0), TextWrapping = TextWrapping.Wrap };
             var hint = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 22, 0, 0) };
             info.Children.Add(logo); info.Children.Add(name); info.Children.Add(stats); info.Children.Add(hint);
-            Grid.SetRow(info, 1); layout.Children.Add(info);
+            // v2.36: the game on the left, its achievements / Up next / your week on the right (Up moves into them)
+            var mid = new Grid(); mid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) }); mid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+            mid.Children.Add(info); var cardsEl = BuildBigCards(); Grid.SetColumn(cardsEl, 1); mid.Children.Add(cardsEl); bigCardIdx = -1;
+            Grid.SetRow(mid, 1); layout.Children.Add(mid);
             // the cover row
             var strip = new Canvas { ClipToBounds = false };
             var row = new StackPanel { Orientation = Orientation.Horizontal, RenderTransform = new TranslateTransform() };
             strip.Children.Add(row);
             Grid.SetRow(strip, 2); layout.Children.Add(strip);
             var help = new TextBlock { FontSize = 14, Foreground = B("#8F88A0"), HorizontalAlignment = HorizontalAlignment.Center,
-                Text = "A / Enter  play     X  surprise me     Y  favorite     LB / RB  filters and collections     Menu / S  storage     B / Esc  back to the desktop view" };
+                Text = "A / Enter  play     X  surprise me     Y  favorite     LB / RB  filters and collections     Up  achievements, Up next, your week     Menu / S  storage     B / Esc  back to the desktop view" };
             Grid.SetRow(help, 3); layout.Children.Add(help);
             root.Children.Add(layout);
             root.Children.Add(BuildBigStorage());   // v2.3: Storage with the controller (Menu)
@@ -114,7 +117,7 @@ namespace HallowHub
             };
             go = (i, animate) =>
             {
-                if (list.Count == 0) { name.Text = "No games here"; logo.Source = null; stats.Text = ""; bg.Source = null; return; }
+                if (list.Count == 0) { name.Text = "No games here"; logo.Source = null; stats.Text = ""; bg.Source = null; FillBigCards(null); return; }
                 index = Math.Max(0, Math.Min(list.Count - 1, i));
                 var g = list[index]; Select(g);
                 for (int k = 0; k < tiles.Count; k++)
@@ -142,7 +145,9 @@ namespace HallowHub
                 ps.Children.Add(new TextBlock { Text = IsRunning(g) ? "Playing" : "Play", FontSize = 22, FontWeight = FontWeights.Bold, Foreground = B("#1A0E04"), VerticalAlignment = VerticalAlignment.Center });
                 play.Child = ps; play.MouseLeftButtonUp += (s, e) => Play(g);
                 hint.Children.Add(play);
+                FillBigCards(g);   // v2.36
             };
+            bigJump = jg => { int ji = list.IndexOf(jg); if (ji < 0) { S.Filter = "all"; S.Save(); RebuildChips(); RebuildGrid(); list = Visible(); fill(); ji = list.IndexOf(jg); } if (ji >= 0) go(ji, true); };   // v2.36: an Up next game from the cards
             Action<int> filter = step =>
             {
                 var keys = BigFilters();
@@ -156,6 +161,9 @@ namespace HallowHub
             big.PreviewKeyDown += (s, e) =>
             {
                 if (BsOpen) { if (BsKey(e.Key)) e.Handled = true; return; }
+                // v2.36: Up moves into the cards; while they have the focus, the arrows, Enter and Esc work there
+                var ck = e.Key == Key.Up ? "up" : e.Key == Key.Down ? "down" : e.Key == Key.Left ? "left" : e.Key == Key.Right ? "right" : e.Key == Key.Enter ? "a" : e.Key == Key.Escape ? "back" : null;
+                if (ck != null && (ck == "up" || BigCardsFocused) && BigCardsKey(ck)) { e.Handled = true; return; }
                 switch (e.Key)
                 {
                     case Key.Left: go(index - 1, true); e.Handled = true; break;
@@ -175,6 +183,13 @@ namespace HallowHub
                 if (b == 0) return;
                 if (BsOpen) { BsPad(b); return; }
                 if ((b & Pad.Start) != 0) { BsShow(); return; }
+                if ((b & Pad.Up) != 0) { BigCardsKey("up"); return; }   // v2.36: the cards
+                if (BigCardsFocused)
+                {
+                    if ((b & Pad.Left) != 0) BigCardsKey("left"); if ((b & Pad.Right) != 0) BigCardsKey("right");
+                    if ((b & Pad.A) != 0) BigCardsKey("a"); if ((b & Pad.Down) != 0 || (b & Pad.B) != 0 || (b & Pad.Back) != 0) BigCardsKey("back");
+                    return;
+                }
                 if ((b & Pad.Left) != 0) go(index - 1, true);
                 if ((b & Pad.Right) != 0) go(index + 1, true);
                 if ((b & Pad.A) != 0 && list.Count > 0) Play(list[index]);
@@ -186,7 +201,7 @@ namespace HallowHub
             };
             big.Loaded += (s, e) => { fill(); go(index, false); timer.Start(); };
             big.SizeChanged += (s, e) => go(index, false);
-            big.Closed += (s, e) => { timer.Stop(); big = null; bsView = null; afterSizing = null; ShowFromTray(); };
+            big.Closed += (s, e) => { timer.Stop(); big = null; bsView = null; afterSizing = null; bigJump = null; bigCards = null; bigCardIdx = -1; ShowFromTray(); };
             HallowLook.Dress(big);
             big.WindowState = WindowState.Maximized;
             // snapshots: 1 = a collection, 2 = Storage, 3 = its "are you sure?" box
@@ -195,6 +210,7 @@ namespace HallowHub
                 if (step == 1) { var col = BigFilters().FirstOrDefault(x => x.StartsWith("col:")); if (col != null) { S.Filter = col; list = Visible(); fill(); go(0, false); } }
                 if (step == 2) BsShow();
                 if (step == 3) { BsFocus(0); BsAskNow(); }
+                if (step == 4) { if (BsOpen) BsHide(); S.Filter = "all"; list = Visible(); fill(); go(Math.Max(0, list.IndexOf(sel)), false); }   // v2.36: all games, the selected one (the cards)
             };
             if (Snap.On) { big.Width = 1600; big.Height = 900; fill(); go(index, false); return; }
             Hide(); big.Show(); big.Activate();

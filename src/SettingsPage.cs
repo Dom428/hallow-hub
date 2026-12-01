@@ -179,12 +179,20 @@ namespace HallowHub
             prog.Children.Add(hltbState); ShowHltbState();
 
             // ---- While you play
-            var play = Section("While you play", "Break reminders, your weekly recap and Discord.");
+            var play = Section("While you play", "Healthy play reminders, your weekly recap and Discord.");
+            // v2.36: healthy play - both off unless you pick them; they show quietly (Hallow Overlay in the game, else a Windows
+            // notification that never takes focus - Windows holds it while a full-screen game runs)
             var brBox = SetCombo();
-            foreach (var m in new[] { 0, 60, 90, 120, 180 }) brBox.Items.Add(new ComboBoxItem { Content = m == 0 ? "Off" : "After " + HubSettings.Duration(m).Replace("h 00m", "h"), Tag = m });
+            foreach (var m in new[] { 0, 30, 45, 60, 90, 120, 180 }) brBox.Items.Add(new ComboBoxItem { Content = m == 0 ? "Off" : "Every " + HubSettings.Duration(m).Replace("h 00m", "h"), Tag = m });
+            if (S.BreakMinutes > 0 && brBox.Items.Cast<ComboBoxItem>().All(i => (int)i.Tag != S.BreakMinutes)) brBox.Items.Add(new ComboBoxItem { Content = "Every " + HubSettings.Duration(S.BreakMinutes), Tag = S.BreakMinutes });
             brBox.SelectedItem = brBox.Items.Cast<ComboBoxItem>().FirstOrDefault(i => (int)i.Tag == S.BreakMinutes) ?? brBox.Items[0];
             brBox.SelectionChanged += (s, e) => { var it = brBox.SelectedItem as ComboBoxItem; if (it != null) { S.BreakMinutes = (int)it.Tag; S.Save(); } };
-            SettingRow(play, "Break reminder", "A reminder to take a break once you've played this long.", brBox);
+            SettingRow(play, "Break reminder", "A gentle reminder to take a break every so often while a game runs - on Hallow Overlay in the game, or a quiet Windows notification that never takes focus.", brBox);
+            var lateBox = SetCombo();
+            foreach (var t in new[] { "", "21:00", "22:00", "22:30", "23:00", "23:30", "00:00", "00:30", "01:00" }) lateBox.Items.Add(new ComboBoxItem { Content = t == "" ? "Off" : "After " + t, Tag = t });
+            lateBox.SelectedItem = lateBox.Items.Cast<ComboBoxItem>().FirstOrDefault(i => (string)i.Tag == S.LateNudge) ?? lateBox.Items[0];
+            lateBox.SelectionChanged += (s, e) => { var it = lateBox.SelectedItem as ComboBoxItem; if (it != null) { S.LateNudge = (string)it.Tag; S.Save(); } };
+            SettingRow(play, "Late-night nudge", "Once a night, if you're still playing after this time - the same quiet way. Nothing closes or stops.", lateBox);
             Sw(play, "Weekly recap on Mondays", "A pop-up with last week's playtime.", S.WeeklyRecap, v => S.WeeklyRecap = v);
             var dc = Discord.Connected;
             var d1 = Sw(play, "Post to Discord when I start a game", dc ? "Posted to the Discord channel you connected in Hallow Toolkit." : "Connect Discord in Hallow Toolkit first.", S.DiscordOnStart && dc, v => S.DiscordOnStart = v); d1.IsEnabled = dc;

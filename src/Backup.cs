@@ -174,7 +174,7 @@ namespace HallowHub
                 foreach (var o in from.CloseFirst ?? new List<string>()) if (CloseApps.Allowed(o) && !to.CloseFirst.Contains(o, StringComparer.OrdinalIgnoreCase)) to.CloseFirst.Add(o);
                 to.NoReopen |= from.NoReopen;
                 if (to.Preset == "") to.Preset = from.Preset ?? "";
-                if ((to.Status ?? "") == "") to.Status = from.Status ?? ""; if (to.Rating == 0) to.Rating = from.Rating;
+                if ((to.Status ?? "") == "") { to.Status = from.Status ?? ""; to.StatusAt = from.StatusAt ?? ""; } if (to.Rating == 0) to.Rating = from.Rating;   // v2.36: with when it changed
                 if (to.LaunchArgs == "") to.LaunchArgs = from.LaunchArgs ?? "";
                 if (to.DailyLimit == 0) to.DailyLimit = from.DailyLimit;
                 if (to.CustomName == "") to.CustomName = from.CustomName ?? "";
@@ -201,6 +201,7 @@ namespace HallowHub
                 S.DiscordOnStart = st.DiscordOnStart; S.DiscordRecap = st.DiscordRecap;
                 S.FStatus = st.FStatus ?? ""; S.FStores = st.FStores ?? new List<string>(); S.FSize = st.FSize ?? ""; S.FLast = st.FLast ?? ""; S.FTime = st.FTime ?? "";
                 S.SaleAlerts = st.SaleAlerts; if (string.IsNullOrEmpty(S.SteamProfile)) S.SteamProfile = st.SteamProfile ?? "";
+                if (string.IsNullOrEmpty(S.LateNudge)) S.LateNudge = st.LateNudge ?? ""; if (st.UpNext != null) foreach (var id in st.UpNext) if (!S.UpNext.Contains(id)) S.UpNext.Add(id);   // v2.36
                 if (st.SaleTargets != null) foreach (var t in st.SaleTargets) if (!S.SaleTargets.ContainsKey(t.Key)) S.SaleTargets[t.Key] = t.Value;
             }
             return n;

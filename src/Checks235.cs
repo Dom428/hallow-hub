@@ -352,7 +352,7 @@ namespace HallowHub
                 S.View = "grid"; RebuildGrid(); ok(densityBox.Visibility == Visibility.Collapsed && sizeBox.Visibility == Visibility.Visible, "the grid: cover size again");
                 SetCompact(false); S.View = keepView; RebuildGrid();
 
-                ok(typeof(Program).Assembly.GetName().Version.ToString() == "2.35.0.0" && Program.Version == "2.35", "version 2.35 (" + typeof(Program).Assembly.GetName().Version + ")");
+                ok(new Version(typeof(Program).Assembly.GetName().Version.ToString()) >= new Version(2, 35) && string.CompareOrdinal(Program.Version, "2.35") >= 0, "version 2.35 or later (" + typeof(Program).Assembly.GetName().Version + ")");   // v2.36: games-236-checks has the exact version
             }
             catch (Exception e) { fail++; lines.Add("FAIL exception: " + e); }
             finally

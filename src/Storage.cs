@@ -88,18 +88,27 @@ namespace HallowHub
             }
             if (sizing) storageBody.Children.Add(new TextBlock { Text = "Measuring games that their launcher doesn't size...", Foreground = (Brush)FindResource("Muted"), Margin = new Thickness(0, 0, 0, 10), FontSize = 11.5 });
 
-            // ---- clean-up suggestions: older duplicate copies, and games not played for a while
-            var tips = CleanupTips();
-            if (tips.Count > 0)
+            // ---- library cleanup (v2.36): two copies of a game, broken installs, big games not played for 6+ months, games not played lately
+            var all = CleanupList();
+            if (all.Count > 0)
             {
                 var box = new Border { Background = B("#2A2333"), CornerRadius = new CornerRadius(12), Padding = new Thickness(16, 12, 16, 8), Margin = new Thickness(0, 0, 0, 18),
                     BorderBrush = new SolidColorBrush(Color.FromArgb(90, CI("#F0BE5A").R, CI("#F0BE5A").G, CI("#F0BE5A").B)), BorderThickness = new Thickness(1) };
                 var bs = new StackPanel();
-                var hd = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 0, 0, 8) };
+                var hd = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 0, 0, 4) };
                 var bi = Icons.Make("broom", 13, BI("#F0BE5A")); bi.Margin = new Thickness(0, 0, 9, 0); hd.Children.Add(bi);
-                hd.Children.Add(new TextBlock { Text = "You could free up " + Size(tips.Sum(t => t.Item1.SizeBytes)), FontWeight = FontWeights.Bold, FontSize = 14, Foreground = B("#F0BE5A") });
+                var free = all.Where(t => t.Copy.SizeBytes > 0).Sum(t => t.Copy.SizeBytes);
+                hd.Children.Add(new TextBlock { Text = free > 0 ? "Library cleanup - you could free up " + Size(free) : "Library cleanup", FontWeight = FontWeights.Bold, FontSize = 14, Foreground = B("#F0BE5A") });
                 bs.Children.Add(hd);
-                foreach (var t in tips.Take(6)) bs.Children.Add(GameRow(t.Item1, t.Item2, true));
+                bs.Children.Add(new TextBlock { Text = "Remove hands a game to its own launcher, which asks again before it deletes anything. Hub never deletes game files itself.", Foreground = (Brush)FindResource("Muted"), FontSize = 11, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 6) });
+                foreach (var grp in new[] { Tuple.Create("copy", "TWO COPIES OF THE SAME GAME"), Tuple.Create("broken", "BROKEN INSTALLS"), Tuple.Create("old", "BIG, NOT PLAYED FOR 6+ MONTHS"), Tuple.Create("stale", "NOT PLAYED LATELY") })
+                {
+                    var rows = all.Where(t => t.Kind == grp.Item1).ToList(); if (rows.Count == 0) continue;
+                    var gl = new TextBlock { Text = grp.Item2 + "   " + rows.Count + (rows.Sum(t => t.Copy.SizeBytes) > 0 ? "  ·  " + Size(rows.Sum(t => Math.Max(0, t.Copy.SizeBytes))) : ""), FontSize = 10.5, FontWeight = FontWeights.Bold, Foreground = (Brush)FindResource("Muted"), Margin = new Thickness(0, 8, 0, 6) };
+                    bs.Children.Add(gl);
+                    foreach (var t in rows.Take(grp.Item1 == "stale" ? 4 : 6)) bs.Children.Add(GameRow(t.Copy, t.Why, true, t.Kind == "broken"));
+                    if (rows.Count > (grp.Item1 == "stale" ? 4 : 6)) bs.Children.Add(new TextBlock { Text = "+ " + (rows.Count - (grp.Item1 == "stale" ? 4 : 6)) + " more below, by drive", Foreground = (Brush)FindResource("Muted"), FontSize = 11, Margin = new Thickness(74, 0, 0, 6) });
+                }
                 box.Child = bs; storageBody.Children.Add(box);
             }
 
@@ -141,11 +150,18 @@ namespace HallowHub
         }
 
         // one game copy: cover thumb, name, size, last played, open folder, uninstall
-        FrameworkElement GameRow(Game c, string why, bool compact)
+        FrameworkElement GameRow(Game c, string why, bool compact) { return GameRow(c, why, compact, false); }
+        FrameworkElement GameRow(Game c, string why, bool compact, bool broken)
         {
             var main = Main(c);
             var row = new DockPanel { Margin = new Thickness(0, 0, 0, compact ? 6 : 4), Background = Brushes.Transparent };
             var btns = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
+            if (broken && c.Source == "steam")   // v2.36: Steam can put missing files back (Verify) - it checks and downloads only what's missing
+            {
+                var rep = new Button { Content = "Repair", Tag = "icon", Width = 30, Height = 28, Padding = new Thickness(0), Style = (Style)FindResource("Btn"), Margin = new Thickness(6, 0, 0, 0), ToolTip = "Repair in Steam (Verify files) - Steam puts back what's missing" };
+                rep.Click += (s, e) => RepairInSteam(c);
+                btns.Children.Add(rep);
+            }
             var open = new Button { Content = "Open folder", Tag = "icon", Width = 30, Height = 28, Padding = new Thickness(0), Style = (Style)FindResource("Btn"), Margin = new Thickness(6, 0, 0, 0), ToolTip = "Open its folder" };
             open.Click += (s, e) => OpenFolder(c);
             var un = new Button { Content = "Remove", Tag = "icon", Width = 30, Height = 28, Padding = new Thickness(0), Style = (Style)FindResource("Btn"), Margin = new Thickness(6, 0, 0, 0), ToolTip = "Uninstall through " + c.SourceName };
@@ -170,22 +186,81 @@ namespace HallowHub
         static string AgoLow(DateTime? d) { var s = HubSettings.Ago(d); return char.IsDigit(s[0]) ? s : s.ToLowerInvariant(); }
 
         // clean-up suggestions: a second copy you don't play, and games not played for a while (biggest first, 256 MB and up)
-        List<Tuple<Game, string>> CleanupTips()
+        // v2.36: plus broken installs (any size) and big games not played for 6+ months, each in its own group - Big Picture's
+        // Storage gets them all as one list
+        List<Tuple<Game, string>> CleanupTips() { return CleanupList().Select(t => Tuple.Create(t.Copy, t.Why)).ToList(); }
+        class CleanTip { public Game Copy; public string Why, Kind; }   // Kind: copy, broken, old, stale
+        const long OldBig = 5L << 30;   // "big": 5 GB and up
+        List<CleanTip> CleanupList()
         {
-            var tips = new List<Tuple<Game, string>>();
+            var tips = new List<CleanTip>();
             foreach (var g in games.Where(x => x.Alts.Count > 0))
                 foreach (var a in new[] { g }.Concat(g.Alts))
                 {
                     if (a == PlayCopy(g) || tracker.Now.ContainsKey(a.Id)) continue;
                     var al = CopyLast(a);
-                    tips.Add(Tuple.Create(a, "a second copy of " + g.Name + (a.Drive != null ? " on " + a.Drive : "") + " - " + (al == null ? "not played here that Hub knows of" : "last played here " + AgoLow(al)) + "; you play the " + PlayCopy(g).SourceName + " one"));
+                    tips.Add(new CleanTip { Copy = a, Kind = "copy", Why = "a second copy of " + g.Name + (a.Drive != null ? " on " + a.Drive : "") + " - " + (al == null ? "not played here that Hub knows of" : "last played here " + AgoLow(al)) + "; you play the " + PlayCopy(g).SourceName + " one" });
                 }
+            var broken = new HashSet<Game>();
+            foreach (var c in AllCopies())
+            {
+                if (S.For(Main(c).Id).Hidden || tips.Any(t => t.Copy == c)) continue;
+                var why = BrokenWhy(c); if (why == null) continue;
+                broken.Add(c);
+                tips.Add(new CleanTip { Copy = c, Kind = "broken", Why = why + (c.Source == "steam" ? " - Repair asks Steam to put it back, or remove it" : " - reinstall it in " + c.SourceName + ", or remove it") });
+            }
             foreach (var g in games.Where(Stale))
             {
+                var pc = PlayCopy(g); if (broken.Contains(pc) || tips.Any(t => t.Copy == pc)) continue;
                 var last = LastOf(g);
-                tips.Add(Tuple.Create(PlayCopy(g), last == null ? "no playtime recorded" : "last played " + HubSettings.Ago(last).ToLowerInvariant()));
+                bool old = last != null && (DateTime.UtcNow - last.Value).TotalDays >= 180 && pc.SizeBytes >= OldBig;
+                tips.Add(new CleanTip { Copy = pc, Kind = old ? "old" : "stale", Why = last == null ? "no playtime recorded" : "last played " + HubSettings.Ago(last).ToLowerInvariant() + (old ? " - " + (int)((DateTime.UtcNow - last.Value).TotalDays / 30) + " months ago" : "") });
             }
-            return tips.Where(t => t.Item1.SizeBytes >= (256L << 20)).OrderByDescending(t => t.Item1.SizeBytes).ToList();
+            return tips.Where(t => t.Kind == "broken" || t.Copy.SizeBytes >= (256L << 20)).OrderBy(t => t.Kind == "broken" ? 0 : 1).ThenByDescending(t => t.Copy.SizeBytes).ToList();
+        }
+
+        // ---- v2.36: a broken install - its folder is there, but the game's .exe isn't (or no .exe at all). Only looked at, never changed.
+        static readonly Dictionary<string, Tuple<DateTime, string>> brokenSeen = new Dictionary<string, Tuple<DateTime, string>>(StringComparer.OrdinalIgnoreCase);
+        string BrokenWhy(Game c)
+        {
+            if (c == null || c.Source == "rom" || c.Source == "xbox" || c.Updating || c.UpdatePaused || IsRunning(Main(c))) return null;   // Store packages can't be looked into; a download in progress isn't broken
+            var dir = c.InstallDir; if (string.IsNullOrEmpty(dir)) return null;
+            try
+            {
+                if (!Directory.Exists(dir)) return null;
+                var stamp = Directory.GetLastWriteTimeUtc(dir);
+                Tuple<DateTime, string> seen; lock (brokenSeen) if (brokenSeen.TryGetValue(dir + "|" + c.Launch + "|" + c.IconExe, out seen) && seen.Item1 == stamp) return seen.Item2;
+                string why = null;
+                var exe = !string.IsNullOrEmpty(c.Launch) && c.Launch.EndsWith(".exe", StringComparison.OrdinalIgnoreCase) && Path.IsPathRooted(c.Launch) ? c.Launch : c.IconExe;
+                if (!string.IsNullOrEmpty(exe) && exe.EndsWith(".exe", StringComparison.OrdinalIgnoreCase) && Path.IsPathRooted(exe) && !File.Exists(exe)) why = Path.GetFileName(exe) + " is missing from its folder";
+                else if (!HasExe(dir)) why = "no game files to start in its folder";
+                lock (brokenSeen) brokenSeen[dir + "|" + c.Launch + "|" + c.IconExe] = Tuple.Create(stamp, why);
+                return why;
+            }
+            catch { return null; }
+        }
+        // any .exe in the folder, 4 levels deep at most (a quick look - it stops at the first one, or after 4000 entries)
+        static bool HasExe(string dir)
+        {
+            var todo = new Queue<Tuple<string, int>>(); todo.Enqueue(Tuple.Create(dir, 0)); int seen = 0;
+            while (todo.Count > 0)
+            {
+                var d = todo.Dequeue();
+                try
+                {
+                    if (Directory.EnumerateFiles(d.Item1, "*.exe").Any()) return true;
+                    if (d.Item2 < 3) foreach (var sub in Directory.EnumerateDirectories(d.Item1)) { todo.Enqueue(Tuple.Create(sub, d.Item2 + 1)); if (++seen > 4000) return true; }
+                }
+                catch { return true; }   // can't look inside: don't call it broken
+            }
+            return false;
+        }
+        // Steam's Verify files: it checks the game and downloads only what's missing (it shows its own progress)
+        void RepairInSteam(Game c)
+        {
+            if (c == null || c.Source != "steam") return;
+            var err = GameUpdates.Open("steam://validate/" + c.Id.Substring(6), "");
+            Status(err == null ? "Steam is checking " + Main(c).Name + "'s files and puts back what's missing." : "Couldn't open Steam: " + err);
         }
 
         // uninstalling always goes through the game's own launcher, which asks again before it deletes anything

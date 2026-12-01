@@ -68,7 +68,8 @@ namespace HallowHub
         [DataMember] public string PowerPlan = "";                         // v2.14: power plan while it runs (a GUID; "" = the all-games choice, "none" = leave it)
         [DataMember] public string Backdrop = "";                          // v2.35: the page's background - "" as before, or banner / header / cover (the store's art) / mine (your picture)
         [DataMember] public bool NoLogo;                                   // v2.35: don't draw the game's logo over the background (its name instead)
-        [OnDeserializing] void D(StreamingContext c) { LastPlayed = ""; Preset = ""; Days = new List<string>(); PlayOn = ""; LaunchArgs = ""; Tags = new List<string>(); CustomName = ""; CustomCover = ""; CustomHero = ""; OpenWith = new List<string>(); SessionLog = new List<string>(); LimitTold = ""; Notes = ""; LastCopy = ""; LastCopyAt = ""; Status = ""; Links = new List<string>(); CloseFirst = new List<string>(); PowerPlan = ""; Backdrop = ""; }
+        [DataMember] public string StatusAt = "";                          // v2.36: when its play status last changed (ISO) - the recap counts games beaten in a month
+        [OnDeserializing] void D(StreamingContext c) { LastPlayed = ""; Preset = ""; Days = new List<string>(); PlayOn = ""; LaunchArgs = ""; Tags = new List<string>(); CustomName = ""; CustomCover = ""; CustomHero = ""; OpenWith = new List<string>(); SessionLog = new List<string>(); LimitTold = ""; Notes = ""; LastCopy = ""; LastCopyAt = ""; Status = ""; Links = new List<string>(); CloseFirst = new List<string>(); PowerPlan = ""; Backdrop = ""; StatusAt = ""; }
 
         public DateTime? Last { get { DateTime d; return DateTime.TryParse(LastPlayed, null, System.Globalization.DateTimeStyles.RoundtripKind, out d) ? d : (DateTime?)null; } }
         public void AddMinutes(double m, DateTime when)
@@ -152,8 +153,13 @@ namespace HallowHub
         [DataMember] public string CollageFrom = "fav";                  // v2.35: Share my library - fav, year or col:<name>
         [DataMember] public int CollageGrid = 4;                         // v2.35: ... 3, 4 or 5 covers a row
         [DataMember] public bool CollageTime = true;                     // v2.35: ... with the playtime under each cover
+        [DataMember] public List<string> UpNext = new List<string>();    // v2.36: Up next - the games you want to play next, in your order (game ids)
+        [DataMember] public string LateNudge = "";                       // v2.36: a gentle nudge when you're still playing after this time ("HH:mm"; "" = off)
+        [DataMember] public string LateTold = "";                        // v2.36: the night the nudge was already shown (yyyy-MM-dd of the evening)
+        [DataMember] public string RecapNoteSeen = "";                   // v2.36: the recap note on the Library you closed ("2026-11" or "2026")
         [OnDeserializing] void D(StreamingContext c)
         {
+            UpNext = new List<string>(); LateNudge = ""; LateTold = ""; RecapNoteSeen = "";   // v2.36
             HltbProblem = ""; CoverTrophies = true;   // v2.34
             CollageFrom = "fav"; CollageGrid = 4; CollageTime = true;   // v2.35
             PlacesUrl = ""; RestartAfterUpdates = true; RestartOptOut = new List<string>(); CheckupWeekly = true; CheckupLast = "";

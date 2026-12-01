@@ -26,14 +26,14 @@ using WF = System.Windows.Forms;
 [assembly: AssemblyTitle("Hallow Hub")]
 [assembly: AssemblyProduct("Hallow Hub")]
 [assembly: AssemblyDescription("All your games in one place, with playtime, Hallow Mixer presets and Hallow Toolkit game sessions")]
-[assembly: AssemblyVersion("2.35.0.0")]
-[assembly: AssemblyFileVersion("2.35.0.0")]
+[assembly: AssemblyVersion("2.36.0.0")]
+[assembly: AssemblyFileVersion("2.36.0.0")]
 
 namespace HallowHub
 {
     public static class Program
     {
-        public const string Version = "2.35";
+        public const string Version = "2.36";
         [STAThread]
         public static void Main(string[] args)
         {
@@ -335,6 +335,7 @@ namespace HallowHub
             playOn = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 0, 0, 6), VerticalAlignment = VerticalAlignment.Center };
             bar2.Children.Add(playOn);
             lib.Children.Add(bar2);
+            lib.Children.Add(BuildUpNextOffer());   // v2.36: beaten it? the next game from Up next
 
             // ---- "When this game starts" + "Your PC right now": one quiet section that opens below
             var startHead = new Border { Background = Brushes.Transparent, Cursor = Cursors.Hand, Margin = new Thickness(PadX, 10, PadX, 0), Padding = new Thickness(0, 6, 0, 6), ToolTip = "Hallow Mixer preset, Hallow Toolkit game session, apps to close and your PC" };
@@ -390,12 +391,15 @@ namespace HallowHub
             familyRow = new Grid { Margin = new Thickness(PadX, 16, PadX, 0), Visibility = Visibility.Collapsed };
             lib.Children.Add(familyRow);
             lib.Children.Add(BuildProgress());   // v2.34: achievements, how long to beat, playtime by day
+            lib.Children.Add(BuildCaptures());   // v2.36: the game's Steam screenshots and Hallow Clips clips
+            lib.Children.Add(BuildRecapNote());   // v2.36: "Your November in games" at the start of a month
 
             // ---- continue playing (the shelf), then the library with a slim toolbar: its title on the left; surprise, filters, size,
             // view and sort on the right; the quick filters under it
             contLabel = SectionLabel("CONTINUE PLAYING", "clock"); ((FrameworkElement)contLabel).Margin = new Thickness(PadX, 26, PadX, 10);
             contRow = new System.Windows.Controls.Primitives.UniformGrid { Rows = 1, Columns = 4, Margin = new Thickness(PadX - 8, 0, PadX - 8, 4) };
             lib.Children.Add(contLabel); lib.Children.Add(contRow);
+            lib.Children.Add(BuildUpNextShelf());   // v2.36: Up next, drag to reorder
             var bar = new DockPanel { Margin = new Thickness(PadX - 6, 22, PadX, 4) };
             sortBox = new ComboBox { Style = (Style)FindResource("Combo"), Width = 150, VerticalAlignment = VerticalAlignment.Center, ToolTip = "Sort" };
             foreach (var o in new[] { Tuple.Create("recent", "Recently played"), Tuple.Create("played", "Most played"), Tuple.Create("name", "A to Z"), Tuple.Create("size", "Biggest first"), Tuple.Create("store", "By store"), Tuple.Create("rating", "Your rating"), Tuple.Create("status", "Play status") })
@@ -517,6 +521,7 @@ namespace HallowHub
             tile("Last 2 weeks", two, "#6ED28C", "Steam + Hallow Hub"); tile("All time", all, "#5AB4F0", vis.Count(g => Total(g) >= 1) + " games played");
             statsBody.Children.Add(tiles);
             statsBody.Children.Add(WeekCard());   // v2.34: your week in games
+            statsBody.Children.Add(RecapCard());   // v2.36: this month / last month / this year - the recap, and a picture to share
             // v2.6: 14 days, hours per week or per month - all from Hub's own day-by-day history
             var mode = statsMode;
             var head = new DockPanel();
@@ -851,6 +856,7 @@ namespace HallowHub
             foreach (var g in recent) contRow.Children.Add(Wide(g));
             var show = recent.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
             contLabel.Visibility = show; contRow.Visibility = show; libLabel.Visibility = show;
+            RebuildUpNext(); ShowRecapNote();   // v2.36
             RebuildSide();   // v2.28: the game list on the left
             ShowUpdateAll();   // v2.32
             if (sizeBox != null) sizeBox.Visibility = S.View == "list" ? Visibility.Collapsed : Visibility.Visible;   // v2.35: cover size in the grid, row size in the list
@@ -1024,6 +1030,7 @@ namespace HallowHub
                     () => { S.For(g.Id).PlayOn = a.Id; S.Save(); Play(g); if (g == sel) ShowHero(); });
             }
             item(S.For(g.Id).Favorite ? "Remove from favorites" : "Add to favorites", "star", () => { var d = S.For(g.Id); d.Favorite = !d.Favorite; S.Save(); RefreshCard(g); if (g == sel) ShowHero(); });
+            item(InUpNext(g) ? "Remove from Up next" : "Add to Up next", "list", () => ToggleUpNext(g));   // v2.36
             item(S.For(g.Id).Pinned ? "Unpin" : "Pin to the top", "thumbtack", () => { var d = S.For(g.Id); d.Pinned = !d.Pinned; S.Save(); RebuildGrid(); Status(d.Pinned ? g.Name + " is pinned to the top." : g.Name + " is unpinned."); });
             item("Game settings and collections...", "sliders", () => { Select(g); GameSettings(g); });
             item("Open folder", "folder-open", () => OpenFolder(g));
@@ -1179,6 +1186,7 @@ namespace HallowHub
             ShowStartSection();   // v2.28
             ShowFamily(false);
             ShowProgress(sel);   // v2.34
+            ShowCaptures(sel); ShowUpNextOffer();   // v2.36
         }
 
         void CheckLinks()
@@ -1808,6 +1816,9 @@ namespace HallowHub
             // v2.35: itch.io / Amazon Games / Rockstar, logo and background picker, bulk editing, Back up saves, Share my library, compact rows
             try { File.WriteAllText(System.IO.Path.Combine(dir, "games-235-checks.txt"), Checks235(dir)); SnapAll235(dir); }
             catch (Exception ex) { File.WriteAllText(System.IO.Path.Combine(dir, "v235.err.txt"), ex.ToString()); }
+            // v2.36: Captures, Up next, the recap and Year in review, healthy play, Library cleanup, Big Picture's cards
+            try { File.WriteAllText(System.IO.Path.Combine(dir, "games-236-checks.txt"), Checks236(dir)); SnapAll236(dir); }
+            catch (Exception ex) { File.WriteAllText(System.IO.Path.Combine(dir, "v236.err.txt"), ex.ToString()); }
             // v2.32.1: menus with submenus (the More menu open, Steam account and Pick one from... open, a game's Links) and the Overlay card's switch
             try { SnapMenus2321(dir); File.WriteAllText(System.IO.Path.Combine(dir, "menus-2321-checks.txt"), Checks2321()); }
             catch (Exception ex) { File.WriteAllText(System.IO.Path.Combine(dir, "menus2321.err.txt"), ex.ToString()); }

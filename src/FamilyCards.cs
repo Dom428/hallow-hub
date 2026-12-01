@@ -239,10 +239,11 @@ namespace HallowHub
         }
 
         // break reminder / daily limit: on Hallow Overlay when it's running (remind), else the tray pop-up
+        public readonly List<string> notified = new List<string>();   // v2.36: what a test run would have shown (nothing is sent)
         void Notify(string title, string text)
         {
             Status(title + " - " + text);
-            if (Snap.On) return;
+            if (Snap.On) { notified.Add(title + " | " + text); return; }
             var line = title + " " + text;
             new Thread(() =>
             {
