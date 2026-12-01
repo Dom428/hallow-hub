@@ -30,6 +30,7 @@ namespace HallowHub
         void SizeMergedCopies()
         {
             var todo = games.Where(g => g.Alts.Count > 0).SelectMany(g => new[] { g }.Concat(g.Alts))
+                .Concat(AllCopies().Where(c => c.Source == "xbox")).Distinct()   // v2.34: Store / Xbox games show their install size on their page too
                 .Where(c => c.SizeBytes <= 0 && !string.IsNullOrEmpty(c.InstallDir) && Directory.Exists(c.InstallDir)).ToList();
             if (todo.Count == 0 || sizingCopies) return;
             Action<Game> measure = c => { var sz = Library.DirSize(c.InstallDir); c.SizeBytes = sz; lock (dirSizes) dirSizes[c.InstallDir.ToLowerInvariant()] = sz; };
@@ -193,8 +194,11 @@ namespace HallowHub
             return c.Source == "steam" ? "Steam opens its own uninstall box - confirm there to remove it." :
                 c.Source == "battlenet" ? "Battle.net's uninstaller opens - follow it to remove this copy." :
                 c.Source == "epic" ? "Epic Games doesn't let other apps uninstall. Hub opens your Epic library so you can do it there." :
+                c.Source == "xbox" ? "Windows Settings opens this game's page - press Uninstall there. Hub doesn't remove packages itself." :   // v2.34
                 "Hub only removes it from your library and opens its folder - delete the folder yourself if you want the space back.";
         }
+        // v2.34: Windows Settings' page for a Store package (its Advanced options, with Uninstall); the app list when the family isn't known
+        public static string StoreUninstallLink(Game c) { return string.IsNullOrEmpty(c.PackageFamily) ? "ms-settings:appsfeatures" : "ms-settings:appsfeatures-app?" + c.PackageFamily; }
         string UninstallTitle(Game c) { var main = Main(c); return main.Name + (main.Alts.Count > 0 ? " (" + c.SourceName + " copy)" : "") + (c.SizeBytes > 0 ? " - " + Size(c.SizeBytes) : ""); }
         void Uninstall(Game c)
         {
@@ -220,6 +224,12 @@ namespace HallowHub
                     else { Status("Couldn't find Battle.net's uninstaller - uninstall " + main.Name + " in Battle.net (gear next to Play > Uninstall)."); return; }
                 }
                 else if (c.Source == "epic") Process.Start(new ProcessStartInfo("com.epicgames.launcher://library") { UseShellExecute = true });
+                else if (c.Source == "xbox")   // v2.34: the package's own page in Windows Settings (Uninstall is there) - 2.33 only dropped it from the list
+                {
+                    var err = GameUpdates.Open(StoreUninstallLink(c), "");
+                    Status(err == null ? "Opened " + main.Name + " in Windows Settings - press Uninstall there. Your library updates by itself when it's gone." : "Couldn't open Windows Settings: " + err);
+                    return;
+                }
                 else { S.Custom.RemoveAll(x => x.Id == c.Id); S.Save(); OpenFolder(c); Rescan(); }
                 Status("Uninstall of " + main.Name + " started in " + c.SourceName + " - your library updates by itself when it's done.");
             }

@@ -13,6 +13,8 @@ namespace HallowHub
     {
         // Newest first. One or two short lines per version.
         public static readonly Tuple<string, string[]>[] Notes = {
+            Tuple.Create("2.34", new[] { "Steam achievements on each game's page (read from Steam's own files on this PC), a Close to 100% filter, and how long to beat next to your playtime - your own times, or howlongtobeat.com lookups if you turn them on in Settings",
+                "Playtime by day on each game's page, Your week in games on Stats, and Xbox / Store games with their real names, playtime, size and Uninstall through Windows Settings" }),
             Tuple.Create("2.33", new[] { "Steam updates say what's really happening - \"Update waiting - Steam hasn't started it\", \"Update stopped at 51%\", \"Needs update - nothing to download; open it in Steam\" - and why Steam may be holding them, with the Steam setting to change. Steam still decides when it downloads",
                 "Microsoft Store and Xbox app games get covers from their own tiles; Settings has a calmer layout with sections - every setting is still there" }),
             Tuple.Create("2.32.1", new[] { "More > Steam account opens again: your Steam accounts, with a check mark on the one signed in. Pick one from... and a game's Links open their lists too", "The Overlay card's switch on a game's page reads on one line instead of a thin column of words" }),

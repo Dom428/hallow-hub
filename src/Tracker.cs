@@ -27,6 +27,34 @@ namespace HallowHub
             finally { CloseHandle(h); }
         }
 
+        // v2.34: a running process - its name, its path, and the Store package it belongs to (null when it isn't packaged)
+        public class Proc { public int Id; public string Name, Path, Family; }
+        [DllImport("kernel32.dll", CharSet = CharSet.Unicode)] static extern int GetPackageFamilyName(IntPtr h, ref uint length, StringBuilder name);
+        public static Func<List<Proc>> Processes = RealProcesses;   // tests swap this for made-up processes
+        static List<Proc> RealProcesses()
+        {
+            var list = new List<Proc>();
+            foreach (var p in Process.GetProcesses())
+            {
+                try
+                {
+                    if (p.Id <= 4 || Ignore.Contains(p.ProcessName)) continue;
+                    var h = OpenProcess(0x1000, false, p.Id); if (h == IntPtr.Zero) continue;
+                    try
+                    {
+                        var sb = new StringBuilder(1024); int n = sb.Capacity; string path = QueryFullProcessImageName(h, 0, sb, ref n) ? sb.ToString(0, n) : null;
+                        string fam = null; uint len = 256; var fb = new StringBuilder(256);
+                        try { if (GetPackageFamilyName(h, ref len, fb) == 0) fam = fb.ToString(); } catch { }   // 15700 = not a packaged process
+                        if (path != null || fam != null) list.Add(new Proc { Id = p.Id, Name = p.ProcessName, Path = path, Family = fam });
+                    }
+                    finally { CloseHandle(h); }
+                }
+                catch { }
+                finally { p.Dispose(); }
+            }
+            return list;
+        }
+
         public class Running { public Game Game; public DateTime Since; public DateTime LastCount; public int Missed; public string Process; }
         public readonly Dictionary<string, Running> Now = new Dictionary<string, Running>();
         public readonly Dictionary<string, int> Pids = new Dictionary<string, int>();   // v2.9: game id -> the emulator process Hub started for it
@@ -37,18 +65,19 @@ namespace HallowHub
         public void Poll(List<Game> games)
         {
             var dirs = games.Where(g => !string.IsNullOrEmpty(g.InstallDir)).Select(g => Tuple.Create(g, g.InstallDir.TrimEnd('\\') + "\\")).ToList();
+            var fams = games.Where(g => !string.IsNullOrEmpty(g.PackageFamily)).ToList();   // v2.34: Store / Xbox games - their package's own processes
             var seen = new Dictionary<string, string>();
-            foreach (var p in Process.GetProcesses())
+            foreach (var p in Processes())
             {
                 try
                 {
-                    if (p.Id <= 4 || Ignore.Contains(p.ProcessName)) continue;
-                    var path = PathOf(p.Id); if (path == null) continue;
-                    foreach (var d in dirs)
-                        if (path.StartsWith(d.Item2, StringComparison.OrdinalIgnoreCase) && !seen.ContainsKey(d.Item1.Id)) { seen[d.Item1.Id] = p.ProcessName; break; }
+                    if (p.Id <= 4 || Ignore.Contains(p.Name ?? "")) continue;
+                    Game hit = null;
+                    if (p.Path != null) foreach (var d in dirs) if (p.Path.StartsWith(d.Item2, StringComparison.OrdinalIgnoreCase)) { hit = d.Item1; break; }
+                    if (hit == null && p.Family != null) hit = fams.FirstOrDefault(g => string.Equals(g.PackageFamily, p.Family, StringComparison.OrdinalIgnoreCase));
+                    if (hit != null && !seen.ContainsKey(hit.Id)) seen[hit.Id] = p.Name;
                 }
                 catch { }
-                finally { p.Dispose(); }
             }
             foreach (var kv in Pids.ToList())
             {

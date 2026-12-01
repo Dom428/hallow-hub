@@ -89,6 +89,15 @@ namespace HallowHub
             if (setScroll.VerticalOffset >= setScroll.ScrollableHeight - 1 && setScroll.ScrollableHeight > 0) cur = setSections.Last().Item1;   // the end: the last one
             MarkSection(cur);
         }
+        // v2.34: when the HowLongToBeat lookup stopped working, Settings says so (and the game pages show no site times)
+        TextBlock hltbState;
+        void ShowHltbState()
+        {
+            if (hltbState == null) return;
+            bool bad = S.HltbLookup && !string.IsNullOrEmpty(S.HltbProblem);
+            hltbState.Text = bad ? "Not working right now: " + S.HltbProblem + " Hub tries again later; turning the switch off and on tries at once." : "";
+            hltbState.Visibility = bad ? Visibility.Visible : Visibility.Collapsed;
+        }
         ComboBox SetCombo() { return new ComboBox { Style = (Style)FindResource("Combo"), Width = 160 }; }
         Button SetButton(string text, string tip) { return new Button { Content = text, Style = (Style)FindResource("Btn"), ToolTip = tip }; }
 
@@ -159,6 +168,14 @@ namespace HallowHub
             SettingRow(libr, "Library backup", "Collections, notes, pins, names and pictures, settings and playtime in one zip - for another PC or a fresh Windows.", bkRow);
             setBody.Children.Add(new TextBlock { Text = "Playtime counts for any game running from its install folder, however you start it (Steam, Battle.net, a shortcut).",
                 Foreground = (Brush)FindResource("Muted"), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(2, 8, 0, 0), FontSize = 11.5 });
+
+            // ---- v2.34: Game progress - achievements (Steam's own files) and how long games take (HowLongToBeat, only if you turn it on)
+            var prog = Section("Game progress", "Achievements, how long games take, and your playtime by day on each game's page.");
+            Sw(prog, "Achievement % on covers", "Under the mouse, next to the playtime - read from Steam's own files on this PC.", S.CoverTrophies, v => { S.CoverTrophies = v; RebuildGrid(); });
+            Sw(prog, "Look up how long games take", "Looks up times on howlongtobeat.com - sends game names only. Off: only the times you enter yourself.", S.HltbLookup,
+                v => { S.HltbLookup = v; if (v) { S.HltbProblem = ""; hltbTried.Clear(); ShowHltbState(); } ShowProgress(sel); });
+            hltbState = new TextBlock { FontSize = 11.5, Foreground = B("#F0BE5A"), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(12, 2, 12, 10), LineHeight = 16 };
+            prog.Children.Add(hltbState); ShowHltbState();
 
             // ---- While you play
             var play = Section("While you play", "Break reminders, your weekly recap and Discord.");

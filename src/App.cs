@@ -26,14 +26,14 @@ using WF = System.Windows.Forms;
 [assembly: AssemblyTitle("Hallow Hub")]
 [assembly: AssemblyProduct("Hallow Hub")]
 [assembly: AssemblyDescription("All your games in one place, with playtime, Hallow Mixer presets and Hallow Toolkit game sessions")]
-[assembly: AssemblyVersion("2.33.0.0")]
-[assembly: AssemblyFileVersion("2.33.0.0")]
+[assembly: AssemblyVersion("2.34.0.0")]
+[assembly: AssemblyFileVersion("2.34.0.0")]
 
 namespace HallowHub
 {
     public static class Program
     {
-        public const string Version = "2.33";
+        public const string Version = "2.34";
         [STAThread]
         public static void Main(string[] args)
         {
@@ -380,6 +380,7 @@ namespace HallowHub
             // v2.2: Hallow family cards (Saves, Clips, Overlay) - only the apps you have
             familyRow = new Grid { Margin = new Thickness(PadX, 16, PadX, 0), Visibility = Visibility.Collapsed };
             lib.Children.Add(familyRow);
+            lib.Children.Add(BuildProgress());   // v2.34: achievements, how long to beat, playtime by day
 
             // ---- continue playing (the shelf), then the library with a slim toolbar: its title on the left; surprise, filters, size,
             // view and sort on the right; the quick filters under it
@@ -500,6 +501,7 @@ namespace HallowHub
             tile("Today", today, "#F07820", streak >= 2 ? "streak: " + streak + " days in a row" : null); tile("This week", week, "#A98BE0", null);
             tile("Last 2 weeks", two, "#6ED28C", "Steam + Hallow Hub"); tile("All time", all, "#5AB4F0", vis.Count(g => Total(g) >= 1) + " games played");
             statsBody.Children.Add(tiles);
+            statsBody.Children.Add(WeekCard());   // v2.34: your week in games
             // v2.6: 14 days, hours per week or per month - all from Hub's own day-by-day history
             var mode = statsMode;
             var head = new DockPanel();
@@ -781,6 +783,7 @@ namespace HallowHub
             var opts = new List<Tuple<string, string>> { Tuple.Create("all", "All"), Tuple.Create("fav", "Favorites") };
             if (games.Any(g => g.NeedsUpdate || g.Updating)) opts.Add(Tuple.Create("upd", "Needs update"));
             if (games.Any(Stale)) opts.Add(Tuple.Create("stale", "Not played lately"));
+            if (games.Any(NearDone)) opts.Add(Tuple.Create("near", "Close to 100%"));   // v2.34: 75% of the achievements or more
             foreach (var src in new[] { "steam", "battlenet", "epic", "ea", "ubisoft", "gog", "riot", "xbox", "custom", "rom" })
                 if (games.Any(g => g.Source == src)) opts.Add(Tuple.Create(src, games.First(g => g.Source == src).SourceName));
             foreach (var c in S.Collections) if (games.Any(g => S.For(g.Id).Tags.Contains(c))) opts.Add(Tuple.Create("col:" + c, c));
@@ -811,7 +814,7 @@ namespace HallowHub
             var q = (search == null ? "" : search.Text ?? "").Trim();
             return Sorted(games.Where(g =>
                 (S.Filter == "hidden" ? S.For(g.Id).Hidden : (S.ShowHidden || !S.For(g.Id).Hidden)) && PassesFilters(g) &&
-                (S.Filter == "all" || S.Filter == "hidden" || (S.Filter == "fav" ? S.For(g.Id).Favorite : S.Filter == "upd" ? (g.NeedsUpdate || g.Updating) : S.Filter == "stale" ? Stale(g) : S.Filter.StartsWith("col:") ? S.For(g.Id).Tags.Contains(S.Filter.Substring(4)) : g.Source == S.Filter)) &&
+                (S.Filter == "all" || S.Filter == "hidden" || (S.Filter == "fav" ? S.For(g.Id).Favorite : S.Filter == "upd" ? (g.NeedsUpdate || g.Updating) : S.Filter == "stale" ? Stale(g) : S.Filter == "near" ? NearDone(g) : S.Filter.StartsWith("col:") ? S.For(g.Id).Tags.Contains(S.Filter.Substring(4)) : g.Source == S.Filter)) &&
                 SearchMatch(g, q))).ToList();   // v2.10: names, genres, developer, notes, collections, status
         }
 
@@ -886,6 +889,12 @@ namespace HallowHub
             var foot = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Bottom, Margin = new Thickness(11, 0, 0, 10) };
             var clock = Icons.Make("clock", 11, BD("#D6D0E2")); clock.Margin = new Thickness(0, 0, 6, 0); foot.Children.Add(clock);
             foot.Children.Add(new TextBlock { Text = Total(g) < 1 ? "New" : HubSettings.Duration(Total(g)), FontSize = 11.5, FontWeight = FontWeights.SemiBold, Foreground = BD("#ECE8F4") });
+            var ach = S.CoverTrophies ? AchKnown(g) : null;   // v2.34: the achievement %, next to the playtime
+            if (ach != null)
+            {
+                var tr = Icons.Make("trophy", 10, BD("#D6D0E2")); tr.Margin = new Thickness(10, 0, 5, 0); foot.Children.Add(tr);
+                foot.Children.Add(new TextBlock { Text = Math.Floor(ach.Pct) + "%", FontSize = 11.5, FontWeight = FontWeights.SemiBold, Foreground = BD("#ECE8F4"), ToolTip = ach.Unlocked + " of " + ach.Total + " achievements" });
+            }
             over.Children.Add(foot);
             var badge = Icons.Make(SrcIcon(g), 12, new SolidColorBrush(Color.FromArgb(200, 0xEC, 0xE8, 0xF4)));
             badge.HorizontalAlignment = HorizontalAlignment.Right; badge.VerticalAlignment = VerticalAlignment.Bottom; badge.Margin = new Thickness(0, 0, 11, 11);
@@ -1141,6 +1150,7 @@ namespace HallowHub
             finally { loading = false; }
             ShowStartSection();   // v2.28
             ShowFamily(false);
+            ShowProgress(sel);   // v2.34
         }
 
         void CheckLinks()
@@ -1761,6 +1771,9 @@ namespace HallowHub
             // v2.33: honest Steam update states (with why Steam may be holding them), Store / Xbox covers, the new Settings page
             try { File.WriteAllText(System.IO.Path.Combine(dir, "games-233-checks.txt"), Checks233(dir)); SnapAll233(dir); }
             catch (Exception ex) { File.WriteAllText(System.IO.Path.Combine(dir, "v233.err.txt"), ex.ToString()); }
+            // v2.34: Steam achievements, how long to beat, playtime by day, your week in games, Store / Xbox games done properly
+            try { File.WriteAllText(System.IO.Path.Combine(dir, "games-234-checks.txt"), Checks234(dir)); SnapAll234(dir); }
+            catch (Exception ex) { File.WriteAllText(System.IO.Path.Combine(dir, "v234.err.txt"), ex.ToString()); }
             // v2.32.1: menus with submenus (the More menu open, Steam account and Pick one from... open, a game's Links) and the Overlay card's switch
             try { SnapMenus2321(dir); File.WriteAllText(System.IO.Path.Combine(dir, "menus-2321-checks.txt"), Checks2321()); }
             catch (Exception ex) { File.WriteAllText(System.IO.Path.Combine(dir, "menus2321.err.txt"), ex.ToString()); }

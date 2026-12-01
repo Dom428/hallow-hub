@@ -381,33 +381,87 @@ namespace HallowHub
             }
         }
         // ---- Xbox app (PC Game Pass): <drive>:\XboxGames\<game>\Content\MicrosoftGame.config, started through Windows' app list
+        // v2.34: also games the Store put in WindowsApps (a package whose folder has a MicrosoftGame.config); every one gets its real
+        // name (never a package id), its package family (playtime follows the package's own processes; Settings uninstalls it) and
+        // is started through its AppUserModelID. Packages are only read.
         static IEnumerable<Game> Xbox()
         {
-            var aumids = AppsFolder(); if (aumids.Count == 0) yield break;
+            var apps = AppsFolder(); if (apps.Count == 0) return new List<Game>();
+            var dirs = new List<string>();
             foreach (var drive in DriveInfo.GetDrives().Where(d => d.DriveType == DriveType.Fixed && d.IsReady))
             {
-                var root = Path.Combine(drive.RootDirectory.FullName, "XboxGames"); if (!Directory.Exists(root)) continue;
-                foreach (var dir in Directory.GetDirectories(root))
+                var root = Path.Combine(drive.RootDirectory.FullName, "XboxGames");
+                try { if (Directory.Exists(root)) dirs.AddRange(Directory.GetDirectories(root)); } catch { }
+            }
+            dirs.AddRange(StorePackageRoots());
+            return XboxFrom(dirs, apps);
+        }
+        // the games among these folders (an XboxGames\<game> folder with Content\MicrosoftGame.config, or a package folder with its
+        // MicrosoftGame.config at the top), matched to Windows' app list (AUMID, display name). Tests call it with made-up folders.
+        public static List<Game> XboxFrom(IEnumerable<string> dirs, List<Tuple<string, string>> apps)
+        {
+            var list = new List<Game>(); var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            foreach (var dir0 in dirs)
+            {
+                var dir = dir0.TrimEnd('\\');
+                string content = Path.Combine(dir, "Content"), cfg = Path.Combine(content, "MicrosoftGame.config");
+                try { if (!File.Exists(cfg)) { content = dir; cfg = Path.Combine(dir, "MicrosoftGame.config"); if (!File.Exists(cfg)) continue; } } catch { continue; }
+                string idName, publisher, display; try
                 {
-                    var cfg = Path.Combine(dir, @"Content\MicrosoftGame.config"); if (!File.Exists(cfg)) continue;
-                    string idName, publisher, display; try
-                    {
-                        var x = System.Xml.Linq.XDocument.Load(cfg).Root;
-                        var ident = x.Element("Identity"); idName = (string)ident.Attribute("Name"); publisher = (string)ident.Attribute("Publisher");
-                        var sv = x.Element("ShellVisuals"); display = sv == null ? null : (string)sv.Attribute("DefaultDisplayName");
-                    }
-                    catch { continue; }
-                    if (idName == null || publisher == null) continue;
-                    var family = idName + "_" + PublisherId(publisher);
-                    var aumid = aumids.FirstOrDefault(a => a.StartsWith(family + "!", StringComparison.OrdinalIgnoreCase));
-                    if (aumid == null) continue;   // leftover files, not installed
-                    var content = Path.Combine(dir, "Content");
-                    var exe = Directory.GetFiles(content, "*.exe").OrderByDescending(f => new FileInfo(f).Length).FirstOrDefault();
-                    var xg = new Game { Id = "xbox:" + idName, Name = Clean(display ?? Path.GetFileName(dir)), Source = "xbox", InstallDir = dir, Launch = "shell:AppsFolder\\" + aumid, IconExe = exe };
-                    StoreArt.Find(xg, idName, content, dir);   // v2.33: the package's own tiles (read only) - Hub draws the cover from them
-                    yield return xg;
+                    var x = System.Xml.Linq.XDocument.Load(cfg).Root;
+                    var ident = x.Element("Identity"); idName = (string)ident.Attribute("Name"); publisher = (string)ident.Attribute("Publisher");
+                    var sv = x.Element("ShellVisuals"); display = sv == null ? null : (string)sv.Attribute("DefaultDisplayName");
+                }
+                catch { continue; }
+                if (idName == null || publisher == null || !seen.Add(idName)) continue;
+                var family = idName + "_" + PublisherId(publisher);
+                var app = apps.FirstOrDefault(a => a.Item1.StartsWith(family + "!", StringComparison.OrdinalIgnoreCase));
+                if (app == null) { seen.Remove(idName); continue; }   // leftover files, not installed
+                string exe = null; try { exe = Directory.GetFiles(content, "*.exe").OrderByDescending(f => new FileInfo(f).Length).FirstOrDefault(); } catch { }
+                var xg = new Game { Id = "xbox:" + idName, Name = Clean(StoreName(display, app.Item2, Path.GetFileName(dir), idName)), Source = "xbox", InstallDir = dir,
+                    Launch = "shell:AppsFolder\\" + app.Item1, IconExe = exe, PackageFamily = family };
+                StoreArt.Find(xg, idName, content, dir);   // v2.33: the package's own tiles (read only) - Hub draws the cover from them
+                list.Add(xg);
+            }
+            return list;
+        }
+        // v2.34: a Store game's real name: the game's own display name, else the name Windows shows in Start, else its folder - never
+        // an "ms-resource:" reference or a package id (Contoso.BlockyBuilders, 9NBLGGH4R315, Name_1.0.0.0_x64__8wekyb3d8bbwe)
+        public static string StoreName(string config, string shell, string folder, string identity)
+        {
+            foreach (var n in new[] { config, shell, folder })
+                if (!string.IsNullOrWhiteSpace(n) && !LooksLikeId(n.Trim())) return n.Trim();
+            // nothing better: the identity without its publisher part, its words split ("Contoso.BlockyBuilders" -> "Blocky Builders")
+            var last = (identity ?? "").Split('.').Last();
+            var words = Regex.Replace(last, "(?<=[a-z0-9])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z])", " ").Trim();
+            return words.Length > 0 ? words : identity ?? "";
+        }
+        public static bool LooksLikeId(string n)
+        {
+            if (string.IsNullOrEmpty(n)) return true;
+            if (n.StartsWith("ms-resource:", StringComparison.OrdinalIgnoreCase) || n.StartsWith("@{")) return true;
+            if (n.Contains(" ")) return false;
+            return Regex.IsMatch(n, "^[A-Za-z0-9-]+(\\.[A-Za-z0-9-]+)+$") || Regex.IsMatch(n, "_[0-9.]+_[A-Za-z0-9]*_") || Regex.IsMatch(n, "^9[0-9A-Z]{11}$") || n.Contains("_8wekyb3d8bbwe") || Regex.IsMatch(n, "_[a-z0-9]{13}$");
+        }
+        // the folders of the Store packages installed for you (Windows' own package list in the registry - read only)
+        static List<string> StorePackageRoots()
+        {
+            var list = new List<string>();
+            try
+            {
+                using (var k = Registry.CurrentUser.OpenSubKey(@"Software\Classes\Local Settings\Software\Microsoft\Windows\CurrentVersion\AppModel\Repository\Packages"))
+                {
+                    if (k == null) return list;
+                    foreach (var n in k.GetSubKeyNames())
+                        using (var s = k.OpenSubKey(n))
+                        {
+                            var root = s == null ? null : s.GetValue("PackageRootFolder") as string;
+                            if (!string.IsNullOrEmpty(root) && root.IndexOf(@"\XboxGames\", StringComparison.OrdinalIgnoreCase) < 0) list.Add(root);
+                        }
                 }
             }
+            catch { }
+            return list;
         }
         // the 13-letter id Windows derives from a package publisher (SHA-256 of the UTF-16 name, first 8 bytes, Crockford base32)
         public static string PublisherId(string publisher)
@@ -418,9 +472,10 @@ namespace HallowHub
             for (int i = 0; i < 65; i += 5) sb.Append(a[Convert.ToInt32(bits.ToString(i, 5), 2)]);
             return sb.ToString();
         }
-        static List<string> AppsFolder()
+        // Windows' app list: each packaged app's AUMID and the name Start shows for it (v2.34: the name too)
+        static List<Tuple<string, string>> AppsFolder()
         {
-            var list = new List<string>();
+            var list = new List<Tuple<string, string>>();
             try
             {
                 var t = Type.GetTypeFromProgID("Shell.Application"); var sh = Activator.CreateInstance(t);
@@ -429,7 +484,8 @@ namespace HallowHub
                 foreach (var it in (System.Collections.IEnumerable)items)
                 {
                     var path = it.GetType().InvokeMember("Path", System.Reflection.BindingFlags.GetProperty, null, it, null) as string;
-                    if (path != null && path.Contains("!")) list.Add(path);
+                    string name = null; try { name = it.GetType().InvokeMember("Name", System.Reflection.BindingFlags.GetProperty, null, it, null) as string; } catch { }
+                    if (path != null && path.Contains("!")) list.Add(Tuple.Create(path, name));
                 }
             }
             catch { }

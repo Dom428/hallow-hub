@@ -6,6 +6,12 @@ HOW TO INSTALL
 3. Double-click INSTALL.bat (no admin needed - it installs to your user folder)
 4. Hallow Hub opens. It's in your Start menu and on your Desktop.
 
+WHAT'S NEW IN 2.34
+- Steam achievements on each game's page: "12 of 40", your newest unlocks and the whole list (locked ones dimmed, hidden ones stay hidden). Hub reads them from the files Steam keeps on this PC - no key, no sign-in. If Steam hasn't kept them yet, open the game's achievements in Steam once. A "Close to 100%" filter, and the % on a cover next to its playtime (switch in Settings > Game progress).
+- How long to beat: main story, main + extras and completionist next to your own playtime ("about 60% through the main story"). Type the times in yourself, or turn on lookups on howlongtobeat.com in Settings > Game progress - off unless you turn it on, and it only sends game names. If the site changes and lookups stop working, Hub shows no site times and says so in Settings.
+- Playtime by day on every game's page (the last 30 or 90 days), and "Your week in games" on Stats.
+- Xbox and Microsoft Store games: their real names, playtime counted while the game's own app runs, their install size, and Uninstall opens the game's page in Windows Settings (press Uninstall there).
+
 WHAT'S NEW IN 2.33
 - Steam updates that looked stuck now say what's really happening: "Update waiting - Steam hasn't started it", "Update stopped at 51%", "Needs update - nothing to download; open it in Steam" or "Updating 42%" - and why Steam may be holding it (its auto-update hours, downloads paused while you play, a speed limit, a game set to update only when launched, not enough free space), each with the exact Steam setting to change. If nothing happens a few minutes after you press Update, Hub says so. Steam still decides when it downloads; Update only opens Steam.
 - Microsoft Store and Xbox app games get pictures, drawn from the game's own tiles (or its name when Windows won't let Hub read them). Cover picture... works for them too.

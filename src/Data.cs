@@ -28,6 +28,7 @@ namespace HallowHub
         public string UpdKind;   // v2.33: what a Steam update is doing - running, paused, stopped (started, then no progress), waiting (Steam hasn't started it), nothing (out of date, nothing to download); null = none
         public int SteamFlags, AutoUpdate, UpdateResult; public DateTime ManifestAt; public DateTime? ScheduledAt;   // v2.33: the appmanifest's StateFlags, AutoUpdateBehavior, UpdateResult, when Steam last wrote it, ScheduledAutoUpdate
         public string StoreLogo, StoreWide, StoreBg;   // v2.33: a Store / Xbox package's own pictures (its largest square and wide tiles) and its tile colour
+        public string PackageFamily;   // v2.34: a Store / Xbox game's package family ("Name_publisherid") - its processes count as this game, Windows Settings uninstalls it
         public double SteamMinutes, Steam2Weeks; public DateTime? LauncherLast;   // the launcher's own last-played (Steam; Battle.net since 2.1)
         public List<Game> Alts = new List<Game>();   // the same game from another store (merged into one card)
         public Game Parent;                          // set on an alt: the card it belongs to
@@ -60,6 +61,7 @@ namespace HallowHub
         [DataMember] public string Status = "";                            // v2.10: plan, playing, beaten, completed, hold, abandoned
         [DataMember] public int Rating;                                    // v2.10: your stars, 0-5         // v2.1: which copy of a merged game Hub last saw running, and when
         [DataMember] public List<string> Links = new List<string>();      // v2.12: your own links, "name|https://..."
+        [DataMember] public double HltbMain, HltbExtra, HltbAll;           // v2.34: how long to beat it, in minutes, as you entered them (0 = not entered)
         [DataMember] public List<string> CloseFirst = new List<string>(); // v2.12: apps to close when the game starts (exe paths)
         [DataMember] public bool NoReopen;                                 // v2.12: don't open them again when the game closes
         [DataMember] public string PowerPlan = "";                         // v2.14: power plan while it runs (a GUID; "" = the all-games choice, "none" = leave it)
@@ -139,9 +141,13 @@ namespace HallowHub
         [DataMember] public List<string> RestartOptOut = new List<string>();   // v2.19: ...except these apps
         [DataMember] public bool CheckupWeekly = true;                   // v2.21: a quiet Family checkup once a week (never during a game)
         [DataMember] public string CheckupLast = "";                     // v2.21: when the last checkup ran (ISO)
+        [DataMember] public bool HltbLookup;                             // v2.34: look up how-long-to-beat times on howlongtobeat.com (off unless you turn it on)
+        [DataMember] public string HltbProblem = "";                     // v2.34: why the last lookup didn't work ("" = it worked, or never tried)
+        [DataMember] public bool CoverTrophies = true;                   // v2.34: a Steam game's achievement % on its cover (under the mouse, next to the playtime)
         [DataMember] public int CheckupProblems, CheckupWarnings;        // v2.21: what it found
         [OnDeserializing] void D(StreamingContext c)
         {
+            HltbProblem = ""; CoverTrophies = true;   // v2.34
             PlacesUrl = ""; RestartAfterUpdates = true; RestartOptOut = new List<string>(); CheckupWeekly = true; CheckupLast = "";
             Games = new Dictionary<string, GameData>(); Custom = new List<Game>(); Sort = "recent"; Filter = "all"; Selected = ""; TrayOnClose = true; WinW = -1; WinH = -1; LastSeenVersion = ""; LastUpdateCheck = ""; Collections = new List<string>(); View = "grid"; CardScale = 1; WeeklyRecap = true; LastRecap = "";
             FStores = new List<string>(); FSize = ""; FLast = ""; FTime = ""; OneIcon = true; UseHallowAccent = true; Look = "hallow"; LastCrashShown = ""; SteamProfile = ""; SaleTargets = new Dictionary<string, double>(); LastSaleCheck = ""; SaleTold = new List<string>(); FTags = new List<string>(); Emulators = new List<Emulator>(); FStatus = ""; PowerPlanAll = ""; PowerRestore = "";
