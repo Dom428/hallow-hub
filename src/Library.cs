@@ -98,11 +98,7 @@ namespace HallowHub
                     if (NotAGameIds.Contains(id) || NotAGame.IsMatch(name)) continue;
                     var g = new Game { Id = "steam:" + id, Name = Clean(name), Source = "steam", InstallDir = Path.Combine(apps, "common", dir), Launch = "steam://rungameid/" + id };
                     long size; long.TryParse(Field(t, "SizeOnDisk") ?? "0", out size); g.SizeBytes = size;
-                    int flags; int.TryParse(Field(t, "StateFlags") ?? "4", out flags);
-                    g.Updating = (flags & 1024) != 0; g.NeedsUpdate = !g.Updating && (flags & 2) != 0;
-                    long todo, done;
-                    if (long.TryParse(Field(t, "BytesToDownload") ?? "0", out todo) && todo > 0 && long.TryParse(Field(t, "BytesDownloaded") ?? "0", out done))
-                    { g.Progress = Math.Min(1.0, done / (double)todo); if (done < todo) { g.Updating = true; g.NeedsUpdate = false; } }
+                    SteamState(g, t);
                     g.Drive = Path.GetPathRoot(lib).TrimEnd('\\');
                     try { g.UpdatedAt = File.GetLastWriteTime(acf); } catch { }
                     var cache = Path.Combine(steam, @"appcache\librarycache", id);
@@ -115,6 +111,20 @@ namespace HallowHub
                     }
                     yield return g;
                 }
+            }
+        }
+        // an update from the appmanifest: StateFlags 2 = update required, 1024 = update started, 512 = update paused (v2.32),
+        // and the download's bytes while it runs. A paused update isn't "updating" - it waits in Steam's Downloads.
+        public static void SteamState(Game g, string acf)
+        {
+            int flags; int.TryParse(Field(acf, "StateFlags") ?? "4", out flags);
+            g.UpdatePaused = (flags & 512) != 0;
+            g.Updating = !g.UpdatePaused && (flags & 1024) != 0; g.NeedsUpdate = !g.Updating && ((flags & 2) != 0 || g.UpdatePaused);
+            long todo, done;
+            if (long.TryParse(Field(acf, "BytesToDownload") ?? "0", out todo) && todo > 0 && long.TryParse(Field(acf, "BytesDownloaded") ?? "0", out done))
+            {
+                g.Progress = Math.Min(1.0, done / (double)todo); g.BytesTotal = todo; g.BytesDone = Math.Min(done, todo);
+                if (done < todo && !g.UpdatePaused) { g.Updating = true; g.NeedsUpdate = false; }
             }
         }
         static string Field(string acf, string key) { var m = Regex.Match(acf, "\"" + key + "\"\\s+\"([^\"]*)\"", RegexOptions.IgnoreCase); return m.Success ? m.Groups[1].Value : null; }

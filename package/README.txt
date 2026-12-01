@@ -6,6 +6,12 @@ HOW TO INSTALL
 3. Double-click INSTALL.bat (no admin needed - it installs to your user folder)
 4. Hallow Hub opens. It's in your Start menu and on your Desktop.
 
+WHAT'S NEW IN 2.32
+- Update games from Hub: a game with an update waiting has Update on its page, its cover's UPDATE badge, its list row and its right-click menu, and the Needs update filter has Update all. Hub hands the update to the game's own launcher and says what will happen - for Steam it opens Steam's Downloads, where Steam updates it (Steam has no link that starts an update itself, so it may wait for Steam's download schedule; click its download button there to start it now).
+- Games from Epic, Battle.net, the EA app, Ubisoft Connect, GOG Galaxy and the Xbox app get Check for updates in their menu - it opens that launcher (or the Microsoft Store's Downloads) without starting the game. Hub can only see Steam's updates waiting.
+- Never while you play: Hub offers "after you close <game>" instead. It never starts a game for an update and never touches game files or anti-cheat.
+- While Steam updates, the game's page shows the progress and how much is downloaded; a paused update says so, and the badge goes by itself when it's done.
+
 WHAT'S NEW IN 2.31
 - The Hallow apps page reads more from Hallow Updates: "Restart Windows to finish 2 updates", "Updating while you're away" and, in the tooltip, whether it starts with Windows and updates while idle - next to the update count, Updating after your game closes, agreements needed and Check now.
 - Hallow Clock's card counts the next timer down from when it really ends and names the next alarm's time ("Next alarm tomorrow 07:00"), shows paused timers and "Time's up", and offers +5 min on a running timer (Clock 1.2) - numbers only, never a label.

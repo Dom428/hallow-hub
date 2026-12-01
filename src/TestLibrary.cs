@@ -56,8 +56,9 @@ namespace HallowHub
                     g.Cover = Draw(Path.Combine(art, key + "-cover.png"), 600, 900, name, c1, c2, i, "cover");
                     g.Hero = Draw(Path.Combine(art, key + "-hero.png"), 1920, 620, name, c1, c2, i, "hero");
                 }
-                if (name == "Tidecaller") { g.Updating = true; g.Progress = 0.42; }
+                if (name == "Tidecaller") { g.Updating = true; g.Progress = 0.42; g.BytesTotal = 3100L << 20; g.BytesDone = (long)(g.BytesTotal * 0.42); }
                 if (name == "Hollow Pines") g.NeedsUpdate = true;
+                if (name == "Ember Road") { g.NeedsUpdate = true; g.UpdatePaused = true; g.Progress = 0.3; g.BytesTotal = 1200L << 20; g.BytesDone = 360L << 20; }   // v2.32: a paused update
                 list.Add(g); i++;
             }
             return list;

@@ -41,6 +41,12 @@ namespace HallowHub
             var size = col(Size(g.SizeBytes + g.Alts.Sum(a => a.SizeBytes)) ?? "", 80); DockPanel.SetDock(size, Dock.Right); dp.Children.Add(size);
             var last = col(IsRunning(g) ? "Playing now" : HubSettings.Ago(LastOf(g)), 120); if (IsRunning(g)) last.Foreground = B("#6ED28C"); DockPanel.SetDock(last, Dock.Right); dp.Children.Add(last);
             var time = col(Total(g) < 1 ? "New" : HubSettings.Duration(Total(g)), 90); time.Foreground = B("#ECE8F4"); time.FontWeight = FontWeights.SemiBold; DockPanel.SetDock(time, Dock.Right); dp.Children.Add(time);
+            if (!IsRunning(g) && HasUpdate(g) && !Queued(g) && GameUpdates.Plan(UpdateCopy(g)).Target != null)   // v2.32: Update on the row
+            {
+                var ub = new Button { Content = Icons.WithText("download", "Update", 11, (Brush)FindResource("Muted")), Style = (Style)FindResource("Ghost"), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(8, 0, 0, 0), ToolTip = GameUpdates.Plan(UpdateCopy(g)).Says };
+                ub.Click += (s, e) => { Select(g); RequestUpdate(new[] { g }, false); };
+                DockPanel.SetDock(ub, Dock.Right); dp.Children.Add(ub);
+            }
             var names = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
             var top = new StackPanel { Orientation = Orientation.Horizontal };
             if (d.Pinned) { var pi = Icons.Make("thumbtack", 11, B("#F07820")); pi.Margin = new Thickness(0, 0, 7, 0); top.Children.Add(pi); }
@@ -48,7 +54,7 @@ namespace HallowHub
             top.Children.Add(new TextBlock { Text = g.Name, FontSize = 14, FontWeight = FontWeights.SemiBold, TextTrimming = TextTrimming.CharacterEllipsis });
             names.Children.Add(top);
             var sub = g.SourceName + (g.Alts.Count > 0 ? " + " + string.Join(" + ", g.Alts.Select(a => a.SourceName)) : "") +
-                (g.Updating ? "   ·   updating" + (g.Progress >= 0 ? " " + (int)(g.Progress * 100) + "%" : "") : g.NeedsUpdate ? "   ·   update waiting" : "") +
+                (g.Updating ? "   ·   updating" + (g.Progress >= 0 ? " " + (int)(g.Progress * 100) + "%" : "") : Queued(g) ? "   ·   updates after your game" : g.UpdatePaused ? "   ·   update paused" : g.NeedsUpdate ? "   ·   update waiting" : "") +
                 (d.Tags.Count > 0 ? "   ·   " + string.Join(", ", d.Tags) : "") +
                 ((d.Status ?? "") != "" ? "   ·   " + StatusName(d.Status) : "") + (d.Rating > 0 ? "   ·   " + new string('\u2605', d.Rating) : "");
             names.Children.Add(new TextBlock { Text = sub, Foreground = (Brush)FindResource("Muted"), FontSize = 11.5, TextTrimming = TextTrimming.CharacterEllipsis });

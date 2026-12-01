@@ -26,14 +26,14 @@ using WF = System.Windows.Forms;
 [assembly: AssemblyTitle("Hallow Hub")]
 [assembly: AssemblyProduct("Hallow Hub")]
 [assembly: AssemblyDescription("All your games in one place, with playtime, Hallow Mixer presets and Hallow Toolkit game sessions")]
-[assembly: AssemblyVersion("2.31.0.0")]
-[assembly: AssemblyFileVersion("2.31.0.0")]
+[assembly: AssemblyVersion("2.32.0.0")]
+[assembly: AssemblyFileVersion("2.32.0.0")]
 
 namespace HallowHub
 {
     public static class Program
     {
-        public const string Version = "2.31";
+        public const string Version = "2.32";
         [STAThread]
         public static void Main(string[] args)
         {
@@ -170,7 +170,7 @@ namespace HallowHub
             {
                 SetupTray();
                 poll = new DispatcherTimer { Interval = TimeSpan.FromSeconds(4) };
-                poll.Tick += (s, e) => { try { tracker.Poll(AllCopies().ToList()); CheckReminders(); } catch { } try { FlushRestartNotes(); } catch { } if (starting != null && (DateTime.Now - startingAt).TotalSeconds > 90) { starting = null; ShowHero(); } };
+                poll.Tick += (s, e) => { try { tracker.Poll(AllCopies().ToList()); CheckReminders(); } catch { } try { FlushRestartNotes(); } catch { } try { PollUpdates(); } catch { } if (starting != null && (DateTime.Now - startingAt).TotalSeconds > 90) { starting = null; ShowHero(); } };
                 poll.Start();
                 PreviewKeyDown += OnKey;
                 var padTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(60) }; padTimer.Tick += (s, e) => { try { TickPad(); } catch { } }; padTimer.Start();
@@ -319,6 +319,7 @@ namespace HallowHub
             heroFacts = new WrapPanel { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(26, 0, 12, 0) };
             bar1.Children.Add(heroFacts);
             lib.Children.Add(bar1);
+            lib.Children.Add(BuildUpdateBox());   // v2.32: Update, what it does, and the progress
             // status, rating and which copy plays
             var bar2 = new WrapPanel { Margin = new Thickness(PadX, 12, PadX, 0) };
             var sr = BuildStatusRow(); ((FrameworkElement)sr).Margin = new Thickness(0, 0, 24, 6); bar2.Children.Add(sr);   // v2.10: play status and your rating
@@ -417,7 +418,8 @@ namespace HallowHub
             lib.Children.Add(bar);
             chips = new WrapPanel { Margin = new Thickness(PadX - 6, 4, PadX, 6) };   // v2.3: wraps to a second line when there are many filters
             lib.Children.Add(chips);
-            grid = new WrapPanel { Margin = new Thickness(PadX - 8, 6, PadX - 8, 0) };
+            lib.Children.Add(BuildUpdateAll());   // v2.32: Update all on the Needs update filter
+            grid =new WrapPanel { Margin = new Thickness(PadX - 8, 6, PadX - 8, 0) };
             libLabel = new Border();   // v2.28: the toolbar says LIBRARY now
             lib.Children.Add(grid);
             gridScroll = new ScrollViewer { Content = lib, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled };
@@ -814,6 +816,7 @@ namespace HallowHub
         void Rescan() { Apply(Library.Scan(S.Custom, S.Emulators)); }
         void Apply(List<Game> found)
         {
+            var hadUpdate = AllCopies().GroupBy(c => c.Id).ToDictionary(x => x.Key, x => x.First().NeedsUpdate || x.First().Updating);   // v2.32
             games = found;
             foreach (var g in AllCopies())
             {
@@ -833,6 +836,7 @@ namespace HallowHub
             if (sel != null) sel = games.FirstOrDefault(x => x.Id == sel.Id);
             if (sel == null) sel = games.FirstOrDefault(x => x.Id == S.Selected);
             if (sel == null) sel = Sorted(games.Where(x => !S.For(x.Id).Hidden)).FirstOrDefault();
+            NoteUpdatesDone(hadUpdate);   // v2.32: "<game> is up to date." once its update is done
             RebuildChips(); RebuildGrid(); ShowHero(); UpdateStatus();
         }
 
@@ -905,6 +909,7 @@ namespace HallowHub
             var show = recent.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
             contLabel.Visibility = show; contRow.Visibility = show; libLabel.Visibility = show;
             RebuildSide();   // v2.28: the game list on the left
+            ShowUpdateAll();   // v2.32
         }
 
         static readonly Dictionary<string, ImageSource> imgCache = new Dictionary<string, ImageSource>();
@@ -974,12 +979,7 @@ namespace HallowHub
                     HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(0, 8, 8, 0), Child = Icons.Make("star", 12, BD("#F0BE5A")) };
                 inner.Children.Add(star);
             }
-            if (!IsRunning(g) && (g.NeedsUpdate || g.Updating))
-            {
-                var up = new Border { CornerRadius = new CornerRadius(9), Background = B(g.Updating ? "#5AB4F0" : "#F0BE5A"), Padding = new Thickness(8, 2, 8, 3), HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(8, 8, 0, 0),
-                    Child = new TextBlock { Text = g.Updating ? (g.Progress >= 0 ? "UPDATING " + (int)(g.Progress * 100) + "%" : "UPDATING") : "UPDATE", FontSize = 10, FontWeight = FontWeights.Bold, Foreground = B("#241A04") }, ToolTip = g.Updating ? "Steam is updating it" : "Steam has an update waiting - it downloads when you press Play" };
-                inner.Children.Add(up);
-            }
+            if (!IsRunning(g)) { var up = UpdateBadge(g); if (up != null) inner.Children.Add(up); }   // v2.32: UPDATE is a button - it hands the update to the game's launcher
             if (IsRunning(g))
             {
                 var pill = new Border { CornerRadius = new CornerRadius(9), Background = B("#6ED28C"), Padding = new Thickness(8, 2, 8, 3), HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(8, 8, 0, 0),
@@ -1077,6 +1077,7 @@ namespace HallowHub
             m.Items.Add(LinksMenu(g));   // v2.12
             item(S.For(g.Id).Hidden ? "Unhide" : "Hide from the library", S.For(g.Id).Hidden ? "eye" : "eye-slash", () => ToggleHide(g));
             if (g.Source == "custom") item("Remove from Hallow Hub", "trash-can", () => { S.Custom.RemoveAll(x => x.Id == g.Id); S.Save(); Rescan(); Status(g.Name + " removed (its playtime is kept)."); });
+            AddUpdateItems(m, g);   // v2.32: Update / Check for updates in <store>, under Play
             return m;
         }
         void RefreshCard(Game g)
@@ -1106,7 +1107,7 @@ namespace HallowHub
                 if (g == null)
                 {
                     heroImg.Source = null; heroLogo.Source = null; heroName.Text = "Your games show up here"; heroStats.Text = "Hallow Hub finds Steam, Battle.net and Epic Games games by itself. Add anything else with Add game."; heroStats.Visibility = Visibility.Visible;
-                    playBtn.Visibility = Visibility.Collapsed; favBtn.Visibility = Visibility.Collapsed; heroPills.Children.Clear(); playOn.Children.Clear(); heroFacts.Children.Clear(); return;
+                    playBtn.Visibility = Visibility.Collapsed; favBtn.Visibility = Visibility.Collapsed; heroPills.Children.Clear(); playOn.Children.Clear(); heroFacts.Children.Clear(); ShowUpdateBox(null); return;
                 }
                 playBtn.Visibility = Visibility.Visible; favBtn.Visibility = Visibility.Visible; heroStats.Visibility = Visibility.Collapsed;
                 var d = S.For(g.Id);
@@ -1143,8 +1144,7 @@ namespace HallowHub
                 };
                 var srcIcon = g.Source == "steam" ? "steam" : g.Source == "battlenet" ? "battle-net" : g.Source == "custom" ? "windows" : g.Source == "rom" ? "compact-disc" : g.Source == "xbox" ? "xbox" : "gamepad";
                 pill(srcIcon, (g.Source == "rom" && !string.IsNullOrEmpty(g.Platform) ? g.Platform : g.SourceName) + (g.Alts.Count > 0 ? " + " + string.Join(" + ", g.Alts.Select(a => a.SourceName)) : ""), "#ECE8F4");
-                if (g.Updating) pill("arrows-rotate", g.Progress >= 0 ? "Updating " + (int)(g.Progress * 100) + "%" : "Updating", "#8FCBF5");
-                else if (g.NeedsUpdate) pill("arrows-rotate", "Update waiting", "#F0BE5A");
+                // v2.32: the update (waiting, paused, updating) has its own row under Play now
                 var sz = Size(g.SizeBytes); if (sz != null) pill(null, sz + (g.Drive != null ? " on " + g.Drive : ""), "#CFC8DC");
                 foreach (var tg in d.Tags) pill("tag", tg, "#C9B2F5");
                 if ((d.LaunchArgs ?? "").Trim().Length > 0) pill("terminal", d.LaunchArgs.Trim().Length > 24 ? d.LaunchArgs.Trim().Substring(0, 24) + "..." : d.LaunchArgs.Trim(), "#CFC8DC");
@@ -1213,6 +1213,7 @@ namespace HallowHub
                 sessionNote.Text = can ? "Closes your Boost apps and uses High performance power while it runs - all back after." :
                     Toolkit.Script == null ? "Needs Hallow Toolkit." : "Needs Hallow Toolkit 5.2 or newer.";
                 ShowChecklist(g, d);   // v2.12: what else happens (apps closed and opened)
+                ShowUpdateBox(g);   // v2.32
             }
             finally { loading = false; }
             ShowStartSection();   // v2.28
@@ -1250,7 +1251,9 @@ namespace HallowHub
             var bits = new List<string>();
             if (run.Count > 0) bits.Add("Playing " + string.Join(", ", run));
             if (upd.Count > 0) bits.Add("Updating " + upd[0].Name + (upd[0].Progress >= 0 ? " " + (int)(upd[0].Progress * 100) + "%" : "") + (upd.Count > 1 ? " and " + (upd.Count - 1) + " more" : ""));
-            if (waiting > 0) bits.Add(waiting + (waiting == 1 ? " update waiting" : " updates waiting") + " - downloads when you press Play");
+            if (updateAfter.Count > 0) bits.Add(updateAfter.Count + (updateAfter.Count == 1 ? " update" : " updates") + " after you close " + (updateAfterGame ?? "your game"));   // v2.32
+            waiting -= games.Count(x => Queued(x) && x.NeedsUpdate && !x.Updating);
+            if (waiting > 0) bits.Add(waiting + (waiting == 1 ? " update waiting" : " updates waiting") + " - Update hands " + (waiting == 1 ? "it" : "them") + " to Steam");
             statusText.Text = bits.Count > 0 ? string.Join("   \u00B7   ", bits) : "Ready";
         }
         string statusNote; DateTime statusUntil;
@@ -1304,6 +1307,7 @@ namespace HallowHub
             var pw = PowerOnStop(g);   // v2.14
             Status(g.Name + " closed" + (ended ? " - game session ended, everything is back" : "") + (back.Count > 0 ? " - opened " + string.Join(", ", back) + " again" : "") + (pw != null ? " - " + pw : "") + (d.Minutes >= 1 ? ". " + HubSettings.Duration(d.Minutes) + " played in total." : "."));
             RefreshCard(g); if (g == sel) ShowHero(); UpdateTrayMenu();
+            if (updateAfter.Count > 0) Dispatcher.BeginInvoke(new Action(UpdatesAfterGame), DispatcherPriority.Background);   // v2.32: updates that waited for the game
         }
 
         void GameSettings(Game g)
@@ -1809,6 +1813,28 @@ namespace HallowHub
             // v2.21: the Family checkup (test family only)
             try { SnapCheckup(dir); } catch (Exception ex) { File.WriteAllText(System.IO.Path.Combine(dir, "checkup.err.txt"), ex.ToString()); }
             try { SnapRealChecks(dir); } catch (Exception ex) { File.WriteAllText(System.IO.Path.Combine(dir, "realchecks.err.txt"), ex.ToString()); }
+            // v2.32: updating games from Hub - Update on the page, paused and progress, Update all, "after you close" (the launcher only recorded)
+            try
+            {
+                Func<string, Game> G = n => games.FirstOrDefault(x => x.Name == n);
+                var keepSel = sel; var keepView = S.View;
+                ShowLibrary(); S.Filter = "all"; RebuildChips(); RebuildGrid();
+                Select(G("Hollow Pines")); Snap.Save(this, System.IO.Path.Combine(dir, "update-page.png"), 1180, 780); Snap.Save(this, System.IO.Path.Combine(dir, "update-page-narrow.png"), 960, 640);
+                Select(G("Ember Road")); Snap.Save(this, System.IO.Path.Combine(dir, "update-paused.png"), 1180, 780);
+                Select(G("Tidecaller")); Snap.Save(this, System.IO.Path.Combine(dir, "update-progress.png"), 1180, 780); Snap.Save(this, System.IO.Path.Combine(dir, "update-progress-narrow.png"), 960, 640);
+                S.Filter = "upd"; RebuildChips(); RebuildGrid(); Select(G("Hollow Pines"));
+                Snap.Save(this, System.IO.Path.Combine(dir, "update-all.png"), 1180, 1200); Snap.Save(this, System.IO.Path.Combine(dir, "update-all-narrow.png"), 960, 1200);
+                snapRunning = "Delta Shift"; askUpdate = (t, ti) => true; RequestUpdate(new[] { G("Hollow Pines") }, false); RebuildGrid(); Select(G("Hollow Pines"));
+                Snap.Save(this, System.IO.Path.Combine(dir, "update-after.png"), 1180, 1200); Snap.Save(this, System.IO.Path.Combine(dir, "update-after-narrow.png"), 960, 1200);
+                S.View = "list"; RebuildGrid(); Snap.Save(this, System.IO.Path.Combine(dir, "update-list.png"), 1180, 1200); S.View = keepView;
+                updateAfter.Clear(); updateAfterGame = null; snapRunning = null; askUpdate = null; S.Filter = "all"; RebuildChips(); RebuildGrid();
+                Func<ItemsControl, string> heads = ic => string.Join(" | ", ic.Items.OfType<MenuItem>().Take(3).Select(m => (string)m.Header));
+                File.WriteAllText(System.IO.Path.Combine(dir, "update-menus.txt"), string.Join("\r\n", new[] { "Hollow Pines", "Moonlit Market", "Frostbite Outpost", "Delta Shift", "Quiet Signal" }.Select(G).Where(x => x != null).Select(x => x.Name + ": " + heads(Menu(x)))) +
+                    "\r\nrecorded hand-offs: " + string.Join(", ", GameUpdates.Opened));
+                File.WriteAllText(System.IO.Path.Combine(dir, "games-232-checks.txt"), Checks232());
+                if (keepSel != null) Select(keepSel);
+            }
+            catch (Exception ex) { File.WriteAllText(System.IO.Path.Combine(dir, "update.err.txt"), ex.ToString()); }
             // v2.15: more windows (What's new, Emulators, notes), and light / dark switched live - by the Look setting and by rewriting the TEST theme.json
             try
             {

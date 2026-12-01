@@ -24,6 +24,7 @@ namespace HallowHub
         public DateTime UpdatedAt;              // when the install last changed (picks the main copy of a duplicate)
         public long SizeBytes; public string Drive; public string Uninstall;   // v1.4: the launcher's own uninstall command (Battle.net)
         public bool NeedsUpdate, Updating; public double Progress = -1;   // Steam download, 0..1
+        public bool UpdatePaused; public long BytesDone, BytesTotal;   // v2.32: a paused Steam update (it waits in Downloads) and the download in bytes
         public double SteamMinutes, Steam2Weeks; public DateTime? LauncherLast;   // the launcher's own last-played (Steam; Battle.net since 2.1)
         public List<Game> Alts = new List<Game>();   // the same game from another store (merged into one card)
         public Game Parent;                          // set on an alt: the card it belongs to
