@@ -320,7 +320,7 @@ namespace HallowHub
         readonly List<string> updateAfter = new List<string>(); string updateAfterGame;   // queued until the running game closes (not saved)
         readonly Dictionary<string, DateTime> handedOff = new Dictionary<string, DateTime>();   // game copy -> when Hub opened its launcher
         string snapRunning;   // --snap: pretend this game is running
-        Func<string, string, bool> askUpdate;   // --snap / checks: answer instead of a message box
+        Func<string, string, bool> askUpdate;   // --snap / checks: answer instead of the dialog
 
         string RunningGameName()
         {
@@ -331,7 +331,7 @@ namespace HallowHub
         {
             if (askUpdate != null) return askUpdate(text, title);
             if (Snap.On) return false;
-            return MessageBox.Show(this, text, title, MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes;
+            return HallowDialog.Confirm(this, title, text, "Update after I close it", "Not now", false);
         }
         // the copy of a game that has the update (a merged game can have it on one store only)
         static Game UpdateCopy(Game g)

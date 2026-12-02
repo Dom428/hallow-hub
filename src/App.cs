@@ -26,14 +26,14 @@ using WF = System.Windows.Forms;
 [assembly: AssemblyTitle("Hallow Hub")]
 [assembly: AssemblyProduct("Hallow Hub")]
 [assembly: AssemblyDescription("All your games in one place, with playtime, Hallow Mixer presets and Hallow Toolkit game sessions")]
-[assembly: AssemblyVersion("2.37.0.0")]
-[assembly: AssemblyFileVersion("2.37.0.0")]
+[assembly: AssemblyVersion("2.37.1.0")]
+[assembly: AssemblyFileVersion("2.37.1.0")]
 
 namespace HallowHub
 {
     public static class Program
     {
-        public const string Version = "2.37";
+        public const string Version = "2.37.1";
         [STAThread]
         public static void Main(string[] args)
         {
@@ -1319,6 +1319,7 @@ namespace HallowHub
         }
         void OnKey(object sender, KeyEventArgs e)
         {
+            if (HallowDialog.IsOpen) return;   // v2.37.1: the dialog has the keys (Esc, Enter, Tab)
             bool ctrl = (Keyboard.Modifiers & ModifierKeys.Control) != 0;
             var focus = Keyboard.FocusedElement;
             bool typing = focus is TextBox, inCombo = focus is ComboBox || focus is ComboBoxItem;
@@ -1440,7 +1441,7 @@ namespace HallowHub
         void InstallUpdate()
         {
             if (pending == null) return;
-            if (MessageBox.Show(this, "Install Hallow Hub v" + Updater.Ver(pending.Version) + " now?\n\nIt downloads from GitHub, checks the file, and reopens by itself. Your playtime and settings are kept.", "Update Hallow Hub", MessageBoxButton.YesNo) != MessageBoxResult.Yes) return;
+            if (!HallowDialog.Confirm(this, "Install Hallow Hub v" + Updater.Ver(pending.Version) + " now?", "It downloads from GitHub, checks the file, and reopens by itself. Your playtime and settings are kept.", "Install update", "Not now", false)) return;
             updateBtn.IsEnabled = false; updateBtn.Content = "Updating...";
             var r = pending; S.Save();
             new Thread(() =>
@@ -1822,6 +1823,9 @@ namespace HallowHub
             // v2.36: Captures, Up next, the recap and Year in review, healthy play, Library cleanup, Big Picture's cards
             try { File.WriteAllText(System.IO.Path.Combine(dir, "games-236-checks.txt"), Checks236(dir)); SnapAll236(dir); }
             catch (Exception ex) { File.WriteAllText(System.IO.Path.Combine(dir, "v236.err.txt"), ex.ToString()); }
+            // v2.37.1: Hub's own dialog in place of the Windows message boxes - the checks, and the dialogs as they show
+            try { File.WriteAllText(System.IO.Path.Combine(dir, "dialogs-2371-checks.txt"), Checks2371(dir)); }
+            catch (Exception ex) { File.WriteAllText(System.IO.Path.Combine(dir, "v2371.err.txt"), ex.ToString()); }
             // v2.32.1: menus with submenus (the More menu open, Steam account and Pick one from... open, a game's Links) and the Overlay card's switch
             try { SnapMenus2321(dir); File.WriteAllText(System.IO.Path.Combine(dir, "menus-2321-checks.txt"), Checks2321()); }
             catch (Exception ex) { File.WriteAllText(System.IO.Path.Combine(dir, "menus2321.err.txt"), ex.ToString()); }

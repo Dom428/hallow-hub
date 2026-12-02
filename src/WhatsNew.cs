@@ -13,6 +13,7 @@ namespace HallowHub
     {
         // Newest first. One or two short lines per version.
         public static readonly Tuple<string, string[]>[] Notes = {
+            Tuple.Create("2.37.1", new[] { "Questions and notes (uninstall a game, install an update, import a library, bring settings back, update after you close a game) now open in Hub's own dialog instead of a plain Windows box - with buttons that say what they do, the safe choice ready for Enter and Esc to step back" }),
             Tuple.Create("2.37", new[] { "The family checkup watches off-PC backups of Hallow Keys 2.26 and Hallow Financials 1.4: when your only copy outside this PC is OneDrive, when a backup is overdue or has failed for a week - with Open to go straight to its backup settings",
                 "The Keys and Financials cards show their off-PC backup, and the Hallow apps page has a small Backups summary (Keys, Financials and Hallow Vault's family backup)" }),
             Tuple.Create("2.36", new[] { "Captures on each game's page (its Steam screenshots and Hallow Clips clips); Up next - a queue you drag to reorder, offered when you beat a game; your month and year in games on Stats, with a picture to share",

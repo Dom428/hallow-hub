@@ -120,12 +120,12 @@ namespace HallowHub
             if (dlg.ShowDialog(this) != true) return;
             LibraryBackup b; Dictionary<string, byte[]> art;
             try { b = LibraryZip.Read(dlg.FileName, out art); }
-            catch (Exception ex) { MessageBox.Show(this, "Couldn't read that backup: " + ex.Message, "Import library", MessageBoxButton.OK, MessageBoxImage.Warning); return; }
+            catch (Exception ex) { HallowDialog.Info(this, "Couldn't read that backup", ex.Message, "Close"); return; }
             int matched = b.Games.Keys.Count(id => MatchLocal(id, b) != null);
-            if (MessageBox.Show(this, "Import the library from " + (b.Exported.Length >= 10 ? b.Exported.Substring(0, 10) : "the backup") + "?\n\n" +
+            if (!HallowDialog.Confirm(this, "Import the library from " + (b.Exported.Length >= 10 ? b.Exported.Substring(0, 10) : "the backup") + "?",
                 b.Games.Count + " games' data (" + matched + " of them are on this PC), " + b.Collections.Count + " collections, and the settings.\n\n" +
                 "Your collections, notes, pins and playtime here are kept - the backup is added to them. Hub saves a copy of your current data first.",
-                "Import library", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
+                "Import library", "Cancel", false)) return;
             try
             {
                 var f = Path.Combine(HubSettings.Dir, "hub.json"); if (File.Exists(f)) File.Copy(f, f + ".before-import", true);

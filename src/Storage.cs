@@ -280,10 +280,7 @@ namespace HallowHub
         string UninstallTitle(Game c) { var main = Main(c); return main.Name + (main.Alts.Count > 0 ? " (" + c.SourceName + " copy)" : "") + (c.SizeBytes > 0 ? " - " + Size(c.SizeBytes) : ""); }
         void Uninstall(Game c)
         {
-            var main = Main(c);
-            var r = MessageBox.Show(this, "Uninstall " + UninstallTitle(c) + "?\n\n" + UninstallHow(c) + "\n\nYour playtime in Hub is kept.",
-                "Uninstall " + main.Name, MessageBoxButton.YesNo, MessageBoxImage.Question);
-            if (r != MessageBoxResult.Yes) return;
+            if (!HallowDialog.Confirm(this, "Uninstall " + UninstallTitle(c) + "?", UninstallHow(c) + "\n\nYour playtime in Hub is kept.", "Uninstall", "Keep it", true)) return;
             StartUninstall(c);
         }
         // after you said yes (here, or in Big Picture): hand it to the launcher

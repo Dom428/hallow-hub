@@ -264,7 +264,7 @@ namespace HallowHub
                 hidden.IsChecked = was; hidden.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
                 settingsPanel.Visibility = Visibility.Collapsed;
                 try { File.Delete(Path.Combine(dir, "settings-233-measure.png")); } catch { }   // only a layout pass - the real pictures are taken by SnapAll233
-                ok(typeof(Program).Assembly.GetName().Version.ToString() == Program.Version + ".0.0", "version " + Program.Version + " (" + typeof(Program).Assembly.GetName().Version + ")");
+                ok(typeof(Program).Assembly.GetName().Version.ToString() == string.Join(".", (Program.Version + ".0.0.0").Split('.').Take(4)), "version " + Program.Version + " (" + typeof(Program).Assembly.GetName().Version + ")");
             }
             catch (Exception e) { fail++; lines.Add("FAIL exception: " + e); }
             finally

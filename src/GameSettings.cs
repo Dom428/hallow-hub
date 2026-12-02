@@ -188,7 +188,7 @@ namespace HallowHub
             {
                 var dlg = new Microsoft.Win32.OpenFileDialog { Title = "Pick an app to close when " + g.Name + " starts", Filter = "Programs (*.exe)|*.exe" };
                 if (dlg.ShowDialog(this) != true || shut.Contains(dlg.FileName, StringComparer.OrdinalIgnoreCase)) return;
-                if (!CloseApps.Allowed(dlg.FileName)) { MessageBox.Show(this, CloseApps.Name(dlg.FileName) + " can't be closed by Hub - it's part of Windows, a game launcher or a Hallow app.", "Hallow Hub"); return; }
+                if (!CloseApps.Allowed(dlg.FileName)) { HallowDialog.Info(this, "Hub can't close " + CloseApps.Name(dlg.FileName), CloseApps.Name(dlg.FileName) + " is part of Windows, a game launcher or a Hallow app."); return; }
                 shut.Add(dlg.FileName); fillShut();
             };
             shutBtns.Children.Add(addRunning); shutBtns.Children.Add(addShut); sp.Children.Add(shutBtns);

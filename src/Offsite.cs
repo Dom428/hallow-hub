@@ -283,7 +283,7 @@ namespace HallowHub
                 var all = Checkup.Run(env);
                 ok(all.Items.Any(x => x.Id == "offsite-keys" && x.Area == "Backups" && x.Level == 2) && all.Items.Any(x => x.Id == "offsite-financials") == false && all.Problems >= 1, "Checkup.Run (the weekly quiet run too): Keys' failed off-PC backup counts as a problem");
                 ok(Unknown("error unknown command") && Unknown("error no page called backup") && !Unknown("ok") && !Unknown(null), "Open: an older app's error reply falls back to a plain open");
-                ok(typeof(Program).Assembly.GetName().Version.ToString() == "2.37.0.0" && Program.Version == "2.37", "version 2.37 (" + typeof(Program).Assembly.GetName().Version + ")");
+                ok(typeof(Program).Assembly.GetName().Version.ToString().StartsWith("2.37.") && Program.Version.StartsWith("2.37"), "version 2.37 or a 2.37 patch (" + typeof(Program).Assembly.GetName().Version + ")");
             }
             catch (Exception e) { fail++; lines.Add("FAIL exception: " + e); }
             finally

@@ -6,6 +6,9 @@ HOW TO INSTALL
 3. Double-click INSTALL.bat (no admin needed - it installs to your user folder)
 4. Hallow Hub opens. It's in your Start menu and on your Desktop.
 
+WHAT'S NEW IN 2.37.1
+- Hub's own dialogs: questions like "Uninstall this game?", "Install the update now?" or "Import this library?" now open inside Hub's window in its own look, instead of a plain Windows box. The buttons say what they do (Uninstall / Keep it), the risky one is red, Enter picks the safe choice and Esc steps back. Same questions, same answers.
+
 WHAT'S NEW IN 2.37
 - Off-PC backups in the family checkup: Hallow Keys 2.26 and Hallow Financials 1.4 tell Hub how their backup away from this PC is doing (never where it goes). The checkup - and the quiet weekly one - says when your only copy outside this PC is OneDrive (or your sync folder), when an off-PC backup is overdue, and when one has failed for a week or more. "Open" takes you straight to that app's backup settings.
 - A quiet note when it's just waiting for the USB drive or NAS. An older Keys or Financials gets one gentle "Update ... to set up an off-PC backup" line.

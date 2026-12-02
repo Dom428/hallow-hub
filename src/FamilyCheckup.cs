@@ -261,12 +261,12 @@ namespace HallowHub
             var left = checkup.Leftovers.Where(l => l.Count > 0).ToList(); if (left.Count == 0) return;
             var apps = left.Select(l => l.App).Distinct(StringComparer.OrdinalIgnoreCase).OrderBy(a => a).ToList();
             var running = apps.Where(a => a != "Hub" && Family.Running(a)).ToList();
-            if (MessageBox.Show(this, "Bring the settings of " + Checkup.Names(apps) + " back from Claude's sandbox?\n\n" +
+            if (!HallowDialog.Confirm(this, "Bring the settings of " + Checkup.Names(apps) + " back from Claude's sandbox?", (
                 (running.Count > 0 ? "- " + Checkup.Names(running) + " quit" + (running.Count == 1 ? "s" : "") + " for a moment (through " + (running.Count == 1 ? "its" : "their") + " own Quit).\n" : "") +
                 "- Your folders are backed up first, to \"Hallow data backup\" in your user folder.\n- Only files newer than yours (or missing) are copied; nothing is deleted.\n" +
                 (running.Count > 0 ? "- The apps that were running start again in the tray.\n" : "") +
-                (apps.Contains("Hub") ? "- Hub's own settings come back the next time Hub starts.\n" : ""),
-                "Bring settings back", MessageBoxButton.OKCancel) != MessageBoxResult.OK) return;
+                (apps.Contains("Hub") ? "- Hub's own settings come back the next time Hub starts.\n" : "")).TrimEnd(),
+                "Bring settings back", "Cancel", false)) return;
             bt.IsEnabled = false; Status("Bringing settings back...");
             var env = CheckupEnv();
             new Thread(() =>
