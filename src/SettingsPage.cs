@@ -178,6 +178,21 @@ namespace HallowHub
             hltbState = new TextBlock { FontSize = 11.5, Foreground = B("#F0BE5A"), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(12, 2, 12, 10), LineHeight = 16 };
             prog.Children.Add(hltbState); ShowHltbState();
 
+            // ---- v2.38: Live game info - each lookup has its own switch; only a Steam app id is ever sent
+            var live = Section("Live game info", "Players right now, review scores, server status and anti-cheat on each game's page.");
+            Sw(live, "Player counts", "How many people play your Steam games right now, from Steam - every 15 minutes while Hub is open, for the games in view. Hub keeps its own 30-day trend from these checks.", S.PlayersOn, v => { S.PlayersOn = v; RebuildGrid(); ShowHero(); });
+            Sw(live, "Player count on covers", "A small badge on a Steam game's cover, and a column in the list.", S.CardPlayers, v => { S.CardPlayers = v; RebuildGrid(); });
+            Sw(live, "Steam review scores", "Overall and the last 30 days, from Steam's store - once a day for each game you open.", S.ReviewsOn, v => { S.ReviewsOn = v; ShowLive(sel); });
+            Sw(live, "Server status", "When you open a game or press Play: Epic Games, Xbox, Riot and Discord publish their status. Steam has no official status page, so Hub shows none for it.", S.ServersOn, v => { S.ServersOn = v; ShowLive(sel); });
+            var riotBox = SetCombo();
+            foreach (var r in ServerStatus.RiotRegions) riotBox.Items.Add(new ComboBoxItem { Content = r[1], Tag = r[0] });
+            riotBox.SelectedItem = riotBox.Items.Cast<ComboBoxItem>().FirstOrDefault(i => (string)i.Tag == (S.RiotRegion ?? "")) ?? riotBox.Items[0];
+            riotBox.SelectionChanged += (s, e) => { var it = riotBox.SelectedItem as ComboBoxItem; if (it != null) { S.RiotRegion = (string)it.Tag; S.Save(); ShowLive(sel); } };
+            SettingRow(live, "Riot region", "Which of Riot's status pages to read for League of Legends and VALORANT.", riotBox);
+            Sw(live, "Anti-cheat badges", "Which anti-cheat a game ships, from the names of the files in its folder - nothing is opened, started or changed. Kernel-level ones are marked.", S.AntiCheatOn, v => { S.AntiCheatOn = v; if (v) ScanAntiCheat(); ShowLive(sel); });
+            setBody.Children.Add(new TextBlock { Text = "Every lookup goes over HTTPS with only a Steam app id (nothing about you), and waits longer when a site asks Hub to slow down. Offline, the last known numbers stay, with their age.",
+                Foreground = (Brush)FindResource("Muted"), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(2, 8, 0, 0), FontSize = 11.5 });
+
             // ---- While you play
             var play = Section("While you play", "Healthy play reminders, your weekly recap and Discord.");
             // v2.36: healthy play - both off unless you pick them; they show quietly (Hallow Overlay in the game, else a Windows

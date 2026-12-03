@@ -15,6 +15,7 @@ namespace HallowHub
     {
         [System.Runtime.InteropServices.DllImport("dwmapi.dll")] static extern int DwmSetWindowAttribute(IntPtr h, int attr, ref int val, int size);
         static SolidColorBrush B(string hex) { return HallowLook.Brush(hex); }   // v2.16: remembers its palette colour (live restyle)
+        public static Func<Game, List<AntiCheat.Found>> AntiCheatOf;   // v2.38: what the game's folder shows (Hub fills it in)
 
         public GameSettingsWindow(Game g, GameData d, HubSettings s, bool exeLaunch)
         {
@@ -73,7 +74,7 @@ namespace HallowHub
             sp.Children.Add(args);
             bool argsWork = g.Source == "steam" || exeLaunch;
             sp.Children.Add(new TextBlock { Text = !argsWork ? "This launcher doesn't take launch options from other apps - set them in " + g.SourceName + "." :
-                g.Source == "steam" ? "Passed to the game through Steam, on top of its own Launch Options. Example: -novid -high" : "Passed to the game's .exe when Hub starts it.",
+                g.Source == "steam" ? "Handed to Steam (steam://run) on top of the game's own Launch Options in Steam - Steam may ask you to allow them. Example: -novid -high" : "Passed to the game's .exe when Hub starts it.",
                 Foreground = (Brush)FindResource("Muted"), FontSize = 11, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 5, 0, 14) });
             args.IsEnabled = argsWork;
             // admin
@@ -81,6 +82,20 @@ namespace HallowHub
             sp.Children.Add(admin);
             sp.Children.Add(new TextBlock { Text = exeLaunch ? "Windows asks you to allow it each time (only some old games need this)." : "Only for games started from their .exe - Steam, Battle.net and Epic start games themselves.",
                 Foreground = (Brush)FindResource("Muted"), FontSize = 11, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(52, 0, 0, 14) });
+            // v2.38: CPU priority once it runs - only the game's own processes, never with kernel-level anti-cheat
+            var ac = AntiCheatOf != null ? AntiCheatOf(g) : null;
+            var kernel = ac == null ? new List<AntiCheat.Found>() : ac.Where(f => f.Kernel).ToList();
+            var prioRow = new DockPanel { Margin = new Thickness(0, 0, 0, 4) };
+            var prioBox = new ComboBox { Style = (Style)FindResource("Combo"), Width = 170, IsEnabled = kernel.Count == 0 };
+            foreach (var o in new[] { new[] { "", "Leave it (normal)" }, new[] { "above", "Above normal" }, new[] { "high", "High" } }) prioBox.Items.Add(new ComboBoxItem { Content = o[1], Tag = o[0] });
+            prioBox.SelectedItem = prioBox.Items.Cast<ComboBoxItem>().FirstOrDefault(i => (string)i.Tag == (kernel.Count > 0 ? "" : d.Priority ?? "")) ?? prioBox.Items[0];
+            DockPanel.SetDock(prioBox, Dock.Right); prioRow.Children.Add(prioBox);
+            prioRow.Children.Add(new TextBlock { Text = "CPU priority while it runs", FontWeight = FontWeights.SemiBold, VerticalAlignment = VerticalAlignment.Center, TextWrapping = TextWrapping.Wrap });
+            sp.Children.Add(prioRow);
+            sp.Children.Add(new TextBlock { Text = kernel.Count > 0 ? "Not for this game: it uses " + string.Join(", ", kernel.Select(f => f.Name)) + ", a kernel-level anti-cheat. Changing a protected game's priority can look like tampering to it, so Hub leaves the game alone." :
+                "Set on the game's own processes a few seconds after it starts (never its launcher, anti-cheat or anything else); it ends when the game closes. A game running as administrator can't be changed.",
+                Foreground = (Brush)FindResource("Muted"), FontSize = 11, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 14) });
+            Closing += (o, e) => { if (DialogResult == true) { var it = prioBox.SelectedItem as ComboBoxItem; if (kernel.Count == 0) d.Priority = it == null ? "" : (string)it.Tag; } };
             // collections
             sp.Children.Add(label("Collections", "tags"));
             var tags = new WrapPanel { Margin = new Thickness(0, 0, 0, 8) };
@@ -192,10 +207,26 @@ namespace HallowHub
                 shut.Add(dlg.FileName); fillShut();
             };
             shutBtns.Children.Add(addRunning); shutBtns.Children.Add(addShut); sp.Children.Add(shutBtns);
-            var reopen = new CheckBox { Content = new TextBlock { Text = "Open them again when the game closes", TextWrapping = TextWrapping.Wrap }, Style = (Style)FindResource("Switch"), IsChecked = !d.NoReopen };
-            sp.Children.Add(reopen);
-            sp.Children.Add(new TextBlock { Text = "Like clicking X - an app can still ask to save, and nothing is force-closed. Windows, game launchers and the Hallow apps are never closed. For your Boost apps, turn on the Hallow Toolkit game session; for a power plan, see below.", Foreground = (Brush)FindResource("Muted"), FontSize = 11, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(52, 0, 0, 14) });
-            Closing += (o, e) => { if (DialogResult == true) { d.CloseFirst = shut; d.NoReopen = reopen.IsChecked != true; } };
+            // v2.38: ask first (on unless you turn it off), and open them again / ask / leave them closed when the game closes
+            var askFirst = new CheckBox { Content = new TextBlock { Text = "Ask me before closing them", TextWrapping = TextWrapping.Wrap }, Style = (Style)FindResource("Switch"), IsChecked = !d.CloseNoAsk };
+            sp.Children.Add(askFirst);
+            sp.Children.Add(new TextBlock { Text = "When you press Play, Hub asks before it closes anything that's open (an app might have unsaved work). Off: they close without asking.", Foreground = (Brush)FindResource("Muted"), FontSize = 11, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(52, 0, 0, 10) });
+            var reopenRow = new DockPanel { Margin = new Thickness(0, 0, 0, 4) };
+            var reopenBox = new ComboBox { Style = (Style)FindResource("Combo"), Width = 170 };
+            foreach (var o in new[] { new[] { "open", "Open them again" }, new[] { "ask", "Ask me" }, new[] { "no", "Leave them closed" } }) reopenBox.Items.Add(new ComboBoxItem { Content = o[1], Tag = o[0] });
+            var reopenNow = d.NoReopen ? "no" : d.ReopenAsk ? "ask" : "open";
+            reopenBox.SelectedItem = reopenBox.Items.Cast<ComboBoxItem>().First(i => (string)i.Tag == reopenNow);
+            DockPanel.SetDock(reopenBox, Dock.Right); reopenRow.Children.Add(reopenBox);
+            reopenRow.Children.Add(new TextBlock { Text = "When the game closes", FontWeight = FontWeights.SemiBold, VerticalAlignment = VerticalAlignment.Center });
+            sp.Children.Add(reopenRow);
+            sp.Children.Add(new TextBlock { Text = "Like clicking X - an app can still ask to save, and nothing is force-closed. Windows, game launchers and the Hallow apps are never closed. For your Boost apps, turn on the Hallow Toolkit game session; for a power plan, see below.", Foreground = (Brush)FindResource("Muted"), FontSize = 11, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 14) });
+            Closing += (o, e) =>
+            {
+                if (DialogResult != true) return;
+                d.CloseFirst = shut; d.CloseNoAsk = askFirst.IsChecked != true;
+                var ri = reopenBox.SelectedItem as ComboBoxItem; var rv = ri == null ? "open" : (string)ri.Tag;
+                d.NoReopen = rv == "no"; d.ReopenAsk = rv == "ask";
+            };
             // v2.14: a power plan while it runs (only plans already on this PC; nothing is created or changed)
             sp.Children.Add(label("Power plan while it runs", "bolt"));
             List<PowerPlan> plans; try { plans = PowerPlans.List(); } catch { plans = new List<PowerPlan>(); }

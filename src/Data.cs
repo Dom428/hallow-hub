@@ -69,7 +69,10 @@ namespace HallowHub
         [DataMember] public string Backdrop = "";                          // v2.35: the page's background - "" as before, or banner / header / cover (the store's art) / mine (your picture)
         [DataMember] public bool NoLogo;                                   // v2.35: don't draw the game's logo over the background (its name instead)
         [DataMember] public string StatusAt = "";                          // v2.36: when its play status last changed (ISO) - the recap counts games beaten in a month
-        [OnDeserializing] void D(StreamingContext c) { LastPlayed = ""; Preset = ""; Days = new List<string>(); PlayOn = ""; LaunchArgs = ""; Tags = new List<string>(); CustomName = ""; CustomCover = ""; CustomHero = ""; OpenWith = new List<string>(); SessionLog = new List<string>(); LimitTold = ""; Notes = ""; LastCopy = ""; LastCopyAt = ""; Status = ""; Links = new List<string>(); CloseFirst = new List<string>(); PowerPlan = ""; Backdrop = ""; StatusAt = ""; }
+        [DataMember] public string Priority = "";                          // v2.38: CPU priority once it runs - "" leave it, "above" above normal, "high" high (never for kernel-level anti-cheat)
+        [DataMember] public bool CloseNoAsk;                               // v2.38: close the apps without asking first (off: Hub asks before each launch)
+        [DataMember] public bool ReopenAsk;                                // v2.38: ask before opening them again when the game closes
+        [OnDeserializing] void D(StreamingContext c) { LastPlayed = ""; Preset = ""; Days = new List<string>(); PlayOn = ""; LaunchArgs = ""; Tags = new List<string>(); CustomName = ""; CustomCover = ""; CustomHero = ""; OpenWith = new List<string>(); SessionLog = new List<string>(); LimitTold = ""; Notes = ""; LastCopy = ""; LastCopyAt = ""; Status = ""; Links = new List<string>(); CloseFirst = new List<string>(); PowerPlan = ""; Backdrop = ""; StatusAt = ""; Priority = ""; }
 
         public DateTime? Last { get { DateTime d; return DateTime.TryParse(LastPlayed, null, System.Globalization.DateTimeStyles.RoundtripKind, out d) ? d : (DateTime?)null; } }
         public void AddMinutes(double m, DateTime when)
@@ -157,9 +160,15 @@ namespace HallowHub
         [DataMember] public string LateNudge = "";                       // v2.36: a gentle nudge when you're still playing after this time ("HH:mm"; "" = off)
         [DataMember] public string LateTold = "";                        // v2.36: the night the nudge was already shown (yyyy-MM-dd of the evening)
         [DataMember] public string RecapNoteSeen = "";                   // v2.36: the recap note on the Library you closed ("2026-11" or "2026")
+        // v2.38: live game info - each one can be turned off (on by default; only Steam app ids are sent)
+        [DataMember] public bool PlayersOn = true, CardPlayers = true, ReviewsOn = true, ServersOn = true, AntiCheatOn = true;
+        [DataMember] public string RiotRegion = "";                      // v2.38: for Riot's server status ("" = not picked)
+        [DataMember] public string FAntiCheat = "";                      // v2.38: the Anti-cheat filter - any, kernel, none
+        [DataMember] public string StoreCountry = "";                    // v2.38: the Steam store country for wishlist prices ("" = Windows' region)
         [OnDeserializing] void D(StreamingContext c)
         {
             UpNext = new List<string>(); LateNudge = ""; LateTold = ""; RecapNoteSeen = "";   // v2.36
+            PlayersOn = true; CardPlayers = true; ReviewsOn = true; ServersOn = true; AntiCheatOn = true; RiotRegion = ""; FAntiCheat = ""; StoreCountry = "";   // v2.38
             HltbProblem = ""; CoverTrophies = true;   // v2.34
             CollageFrom = "fav"; CollageGrid = 4; CollageTime = true;   // v2.35
             PlacesUrl = ""; RestartAfterUpdates = true; RestartOptOut = new List<string>(); CheckupWeekly = true; CheckupLast = "";

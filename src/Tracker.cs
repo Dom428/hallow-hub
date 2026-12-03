@@ -20,6 +20,7 @@ namespace HallowHub
         static readonly HashSet<string> Ignore = new HashSet<string>(StringComparer.OrdinalIgnoreCase) {
             "crashpad_handler", "UnityCrashHandler64", "UnityCrashHandler32", "CrashReportClient", "CrashSender", "BsSndRpt64", "BsSndRpt", "EasyAntiCheat_EOS_Setup" };
 
+        public static bool IsHelper(string name) { return Ignore.Contains(name ?? ""); }   // v2.38: crash reporters and the like (never given a CPU priority)
         public static string PathOf(int pid)
         {
             var h = OpenProcess(0x1000, false, pid); if (h == IntPtr.Zero) return null;

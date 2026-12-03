@@ -131,20 +131,37 @@ namespace HallowHub
             catch { return null; }
         }
 
-        // the daily check (blocks: off the window's thread). A handful of requests: the wishlist, prices 50 at a time, a few names.
-        public static WishCache Check(string steamId, WishCache old, out string error)
+        // v2.38: the Steam store country for prices - yours from Settings, else Windows' region (two letters; only this is sent with the app ids)
+        public static string Country(string setting)
         {
-            error = null;
-            var wl = Get("https://api.steampowered.com/IWishlistService/GetWishlist/v1/?steamid=" + steamId);
+            var s = (setting ?? "").Trim().ToLowerInvariant(); if (Regex.IsMatch(s, "^[a-z]{2}$")) return s;
+            try { var r = System.Globalization.RegionInfo.CurrentRegion.TwoLetterISORegionName.ToLowerInvariant(); if (Regex.IsMatch(r, "^[a-z]{2}$")) return r; } catch { }
+            return "us";
+        }
+        public static string PricesUrl(IEnumerable<string> ids, string cc) { return "https://store.steampowered.com/api/appdetails?filters=price_overview&cc=" + cc + "&appids=" + string.Join(",", ids); }
+        public static Action<int> Sleep = ms => Thread.Sleep(ms);   // tests: no waiting
+        static string Fetch(string url) { var a = LiveNet.Fetch(url); return a != null && a.Code == 200 ? a.Body : null; }
+
+        // the daily check (blocks: off the window's thread). A handful of requests: the wishlist, prices 50 at a time (1.5 s apart), a few
+        // names. v2.38: in your store country; when Steam says "too many requests" (429) the rest keep their last known prices and Hub
+        // waits before asking that site again (5 minutes, doubling).
+        public static WishCache Check(string steamId, WishCache old, out string error) { return Check(steamId, old, null, out error); }
+        public static WishCache Check(string steamId, WishCache old, string country, out string error)
+        {
+            error = null; var cc = Country(country);
+            var wl = Fetch("https://api.steampowered.com/IWishlistService/GetWishlist/v1/?steamid=" + steamId);
             var ids = wl == null ? null : ParseWishlist(wl);
             if (ids == null) { error = "Couldn't reach Steam for your wishlist - Hub tries again later."; return null; }
             var c = new WishCache { Checked = DateTime.Now.ToString("o"), SteamId = steamId, Names = old.Names ?? new Dictionary<string, string>() };
             var items = ids.Distinct().ToDictionary(x => x, x => new WishItem { AppId = x });
+            var before = (old.Items ?? new List<WishItem>()).GroupBy(w => w.AppId).ToDictionary(g => g.Key, g => g.First());
+            bool first = true;
             foreach (var chunk in ids.Distinct().Select((x, i) => new { x, i }).GroupBy(x => x.i / 50).Select(g => g.Select(y => y.x).ToList()))
             {
-                var pj = Get("https://store.steampowered.com/api/appdetails?filters=price_overview&appids=" + string.Join(",", chunk));
-                if (pj != null) ParsePrices(pj, items);
-                Thread.Sleep(400);
+                if (!first) Sleep(1500); first = false;
+                var pj = Fetch(PricesUrl(chunk, cc));
+                if (pj != null) { ParsePrices(pj, items); continue; }
+                foreach (var id in chunk) { WishItem w; if (before.TryGetValue(id, out w)) { var it = items[id]; it.Currency = w.Currency; it.Price = w.Price; it.Final = w.Final; it.Initial = w.Initial; it.Discount = w.Discount; it.Free = w.Free; it.NoPrice = w.NoPrice; } }   // no answer: the last known price
             }
             // names: what's on sale first, then the rest, at most 25 new ones a day (Steam only gives names one game at a time)
             int asked = 0;
@@ -153,10 +170,10 @@ namespace HallowHub
                 string n;
                 if (c.Names.TryGetValue(w.AppId, out n)) { w.Name = n; continue; }
                 if (asked >= 25) continue;
-                asked++; var dj = Get("https://store.steampowered.com/api/appdetails?filters=basic&appids=" + w.AppId);
+                if (LiveNet.BackedOffUntil("store.steampowered.com") != null) break;
+                asked++; Sleep(1500); var dj = Fetch("https://store.steampowered.com/api/appdetails?filters=basic&appids=" + w.AppId);
                 n = dj == null ? null : NameFromDetails(dj, w.AppId);
                 if (!string.IsNullOrEmpty(n)) { c.Names[w.AppId] = n; w.Name = n; }
-                Thread.Sleep(400);
             }
             c.Items = items.Values.ToList();
             return c;
@@ -182,12 +199,12 @@ namespace HallowHub
             if (!S.SaleAlerts) { if (manual) Status("Turn on sale alerts in Settings first."); return; }
             DateTime last;
             if (!manual && DateTime.TryParse(S.LastSaleCheck, out last) && (DateTime.Now - last).TotalHours < 23) return;
-            var profile = S.SteamProfile; var old = Wishlist.Load();
+            var profile = S.SteamProfile; var old = Wishlist.Load(); var country = S.StoreCountry;
             wishChecking = true; if (manual) Status("Checking your Steam wishlist...");
             new Thread(() =>
             {
                 string err; var id = Wishlist.SteamId(profile, out err);
-                WishCache c = null; if (id != null) c = Wishlist.Check(id, old, out err);
+                WishCache c = null; if (id != null) c = Wishlist.Check(id, old, country, out err);
                 Dispatcher.BeginInvoke(new Action(() =>
                 {
                     wishChecking = false;
@@ -196,19 +213,39 @@ namespace HallowHub
                     var hits = c.Items.Where(Alerting).ToList();
                     var fresh = hits.Where(w => !S.SaleTold.Contains(w.AppId + ":" + w.Final)).ToList();
                     S.SaleTold = hits.Select(w => w.AppId + ":" + w.Final).ToList(); S.Save();
-                    if (fresh.Count > 0 && tray != null)
-                    {
-                        var text = string.Join(", ", fresh.OrderByDescending(w => w.Discount).Take(3).Select(w => WishName(w) + (w.Discount > 0 ? " -" + w.Discount + "%" : " " + w.Price)));
-                        if (fresh.Count > 3) text += " and " + (fresh.Count - 3) + " more";
-                        tray.ShowBalloonTip(8000, fresh.Count == 1 ? "On sale from your wishlist" : fresh.Count + " wishlist games on sale", text, WF.ToolTipIcon.None);
-                    }
+                    TellSales(fresh);   // v2.38: quietly, and never during a game (held until it closes)
                     if (manual) Status(c.Items.Count == 0 ? "Your wishlist is empty or private - Steam only shares public wishlists." : c.Items.Count + " games on your wishlist, " + hits.Count + " on sale or below your price.");
                     if (wishPanel.Visibility == Visibility.Visible) FillWishlist();
                     UpdateWishButton();
                 }));
             }) { IsBackground = true }.Start();
         }
-        void UpdateWishButton() { if (wishBtn != null) wishBtn.Visibility = S.SaleAlerts ? Visibility.Visible : Visibility.Collapsed; }
+        // v2.38: the tab shows how many are on sale (or below your price)
+        void UpdateWishButton()
+        {
+            if (wishBtn == null) return;
+            wishBtn.Visibility = S.SaleAlerts ? Visibility.Visible : Visibility.Collapsed;
+            int n = S.SaleAlerts ? Wishlist.Load().Items.Count(Alerting) : 0;
+            wishBtn.Content = n > 0 ? "SALES · " + n : "SALES";
+            wishBtn.ToolTip = n > 0 ? n + (n == 1 ? " game" : " games") + " from your Steam wishlist on sale or below your price" : "Your Steam wishlist and what's on sale";
+        }
+        // v2.38: the sale note - a quiet tray note, held while a game runs (or a full-screen app is in front) and shown after
+        string saleNote, saleTitle; public readonly List<string> saleNotes = new List<string>();
+        void TellSales(List<WishItem> fresh)
+        {
+            if (fresh == null || fresh.Count == 0) return;
+            var text = string.Join(", ", fresh.OrderByDescending(w => w.Discount).Take(3).Select(w => WishName(w) + (w.Discount > 0 ? " -" + w.Discount + "%" : " " + w.Price)));
+            if (fresh.Count > 3) text += " and " + (fresh.Count - 3) + " more";
+            saleTitle = fresh.Count == 1 ? "On sale from your wishlist" : fresh.Count + " wishlist games on sale"; saleNote = text;
+            FlushSaleNote();
+        }
+        void FlushSaleNote()
+        {
+            if (saleNote == null || Gaming()) return;
+            var t = saleTitle; var n = saleNote; saleNote = null;
+            if (Snap.On) { saleNotes.Add(t + " | " + n); return; }
+            if (tray != null && tray.Visible) tray.ShowBalloonTip(8000, t, n, WF.ToolTipIcon.None);
+        }
 
         Border BuildWishlist()
         {
@@ -280,6 +317,7 @@ namespace HallowHub
             return row;
         }
 
+        static string CountryName(string cc) { try { return new System.Globalization.RegionInfo(cc.ToUpperInvariant()).EnglishName; } catch { return cc.ToUpperInvariant(); } }
         // Settings: the sale alerts block
         void AddSaleSettings(StackPanel sp)
         {
@@ -292,7 +330,7 @@ namespace HallowHub
             prof.LostFocus += (s, e) => { var v = prof.Text.Trim(); if (v != S.SteamProfile) { S.SteamProfile = v; S.LastSaleCheck = ""; S.Save(); if (S.SaleAlerts && v.Length > 0) CheckSales(true); } };
             row.Children.Add(prof);
             row.Visibility = S.SaleAlerts ? Visibility.Visible : Visibility.Collapsed;
-            var note = new TextBlock { Text = "Your SteamID64 or profile link - your wishlist has to be public. Only Steam's public pages are used; nothing is signed in.", Foreground = (Brush)FindResource("Muted"), FontSize = 11, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(12, 2, 12, 10), Visibility = row.Visibility };
+            var note = new TextBlock { Text = "Your SteamID64 or profile link - your wishlist has to be public. Only Steam's public pages are used; nothing is signed in. Prices are for the Steam store in " + CountryName(Wishlist.Country(S.StoreCountry)) + " (Windows' region). Sale notes wait until your game closes.", Foreground = (Brush)FindResource("Muted"), FontSize = 11, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(12, 2, 12, 10), Visibility = row.Visibility };
             on.Click += (s, e) =>
             {
                 S.SaleAlerts = on.IsChecked == true; S.Save(); UpdateWishButton();

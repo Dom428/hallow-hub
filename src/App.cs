@@ -26,14 +26,14 @@ using WF = System.Windows.Forms;
 [assembly: AssemblyTitle("Hallow Hub")]
 [assembly: AssemblyProduct("Hallow Hub")]
 [assembly: AssemblyDescription("All your games in one place, with playtime, Hallow Mixer presets and Hallow Toolkit game sessions")]
-[assembly: AssemblyVersion("2.37.1.0")]
-[assembly: AssemblyFileVersion("2.37.1.0")]
+[assembly: AssemblyVersion("2.38.0.0")]
+[assembly: AssemblyFileVersion("2.38.0.0")]
 
 namespace HallowHub
 {
     public static class Program
     {
-        public const string Version = "2.37.1";
+        public const string Version = "2.38";
         [STAThread]
         public static void Main(string[] args)
         {
@@ -183,6 +183,7 @@ namespace HallowHub
                 StartWatching(); StartFamilyServer(); WatchTheme(); PowerAfterStart(); StartRestarter();   // v2.19: keep the family running after updates
                 StartCheckupTimer();   // v2.21: the weekly Family checkup
                 StartRealChecksTimer();   // v2.22: real-world checks turn green by themselves
+                StartLive();   // v2.38: player counts every 15 minutes for the games in view, the anti-cheat look, held notices
                 DateTime lastCheck;
                 if (!DateTime.TryParse(S.LastUpdateCheck, out lastCheck) || (DateTime.Now - lastCheck).TotalHours > 20) CheckForUpdate(false);
                 if (string.IsNullOrEmpty(S.LastSeenVersion)) { S.LastSeenVersion = Program.Version; S.Save(); }
@@ -390,6 +391,7 @@ namespace HallowHub
             // v2.2: Hallow family cards (Saves, Clips, Overlay) - only the apps you have
             familyRow = new Grid { Margin = new Thickness(PadX, 16, PadX, 0), Visibility = Visibility.Collapsed };
             lib.Children.Add(familyRow);
+            lib.Children.Add(BuildLive());   // v2.38: players right now, review score, servers, anti-cheat
             lib.Children.Add(BuildProgress());   // v2.34: achievements, how long to beat, playtime by day
             lib.Children.Add(BuildCaptures());   // v2.36: the game's Steam screenshots and Hallow Clips clips
             lib.Children.Add(BuildRecapNote());   // v2.36: "Your November in games" at the start of a month
@@ -402,7 +404,7 @@ namespace HallowHub
             lib.Children.Add(BuildUpNextShelf());   // v2.36: Up next, drag to reorder
             var bar = new DockPanel { Margin = new Thickness(PadX - 6, 22, PadX, 4) };
             sortBox = new ComboBox { Style = (Style)FindResource("Combo"), Width = 150, VerticalAlignment = VerticalAlignment.Center, ToolTip = "Sort" };
-            foreach (var o in new[] { Tuple.Create("recent", "Recently played"), Tuple.Create("played", "Most played"), Tuple.Create("name", "A to Z"), Tuple.Create("size", "Biggest first"), Tuple.Create("store", "By store"), Tuple.Create("rating", "Your rating"), Tuple.Create("status", "Play status") })
+            foreach (var o in new[] { Tuple.Create("recent", "Recently played"), Tuple.Create("played", "Most played"), Tuple.Create("name", "A to Z"), Tuple.Create("size", "Biggest first"), Tuple.Create("store", "By store"), Tuple.Create("rating", "Your rating"), Tuple.Create("status", "Play status"), Tuple.Create("popular", "Popular right now") })
                 sortBox.Items.Add(new ComboBoxItem { Content = o.Item2, Tag = o.Item1 });
             sortBox.SelectionChanged += (s, e) => { if (loading) return; var it = sortBox.SelectedItem as ComboBoxItem; if (it != null) { S.Sort = (string)it.Tag; S.Save(); RebuildGrid(); } };
             DockPanel.SetDock(sortBox, Dock.Right); bar.Children.Add(sortBox);
@@ -796,6 +798,7 @@ namespace HallowHub
             if (S.Sort == "status") return list.OrderBy(g => StatusOrder(S.For(g.Id).Status)).ThenByDescending(g => LastOf(g) ?? DateTime.MinValue).ThenBy(g => g.Name);
             if (S.Sort == "store") return list.OrderBy(g => g.SourceName, StringComparer.CurrentCultureIgnoreCase).ThenByDescending(g => LastOf(g) ?? DateTime.MinValue).ThenBy(g => g.Name);
             if (S.Sort == "size") return list.OrderByDescending(g => g.SizeBytes + g.Alts.Sum(a => a.SizeBytes)).ThenBy(g => g.Name);
+            if (S.Sort == "popular") return list.OrderByDescending(g => PlayersNow(g) ?? -1).ThenByDescending(g => LastOf(g) ?? DateTime.MinValue).ThenBy(g => g.Name);   // v2.38: Steam's players right now (unknown last)
             return list.OrderByDescending(g => LastOf(g) ?? DateTime.MinValue).ThenByDescending(g => Total(g)).ThenBy(g => g.Name);
         }
 
@@ -937,7 +940,9 @@ namespace HallowHub
                     HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(0, 8, 8, 0), Child = Icons.Make("star", 12, BD("#F0BE5A")) };
                 inner.Children.Add(star);
             }
-            if (!IsRunning(g)) { var up = UpdateBadge(g); if (up != null) inner.Children.Add(up); }   // v2.32: UPDATE is a button - it hands the update to the game's launcher
+            bool hasUp = false;
+            if (!IsRunning(g)) { var up = UpdateBadge(g); if (up != null) { inner.Children.Add(up); hasUp = true; } }   // v2.32: UPDATE is a button - it hands the update to the game's launcher
+            if (!IsRunning(g)) { var pb = PlayersBadge(g) as FrameworkElement; if (pb != null) { if (hasUp) { var n = PlayersNow(g).Value; var pi = Icons.Make("people-group", 10, BD("#D6D0E2")); pi.Margin = new Thickness(10, 0, 5, 0); foot.Children.Add(pi); foot.Children.Add(new TextBlock { Text = LiveNet.Short(n), FontSize = 11.5, FontWeight = FontWeights.SemiBold, Foreground = BD("#ECE8F4"), ToolTip = LiveNet.Count(n) + " playing now on Steam" }); } else inner.Children.Add(pb); } }   // v2.38: players right now (Steam) - with an update badge there, in the hover line instead (it would cover the title)
             if (IsRunning(g))
             {
                 var pill = new Border { CornerRadius = new CornerRadius(9), Background = B("#6ED28C"), Padding = new Thickness(8, 2, 8, 3), HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(8, 8, 0, 0),
@@ -1100,6 +1105,7 @@ namespace HallowHub
                 fact("LAST PLAYED", IsRunning(g) ? "Playing now" : HubSettings.Ago(LastOf(g)));
                 fact("PLAY TIME", total < 1 ? "Not played yet" : HubSettings.Duration(total));
                 if (recent >= 1) fact("LAST 2 WEEKS", HubSettings.Duration(recent));
+                { var pn = PlayersNow(g); if (pn != null) fact("PLAYING NOW", LiveNet.Count(pn.Value)); }   // v2.38: Steam's count, when Hub knows a recent one
                 heroPills.Children.Clear();
                 Action<string, string, string> pill = (icon, text, col) =>
                 {
@@ -1187,6 +1193,7 @@ namespace HallowHub
             ShowFamily(false);
             ShowProgress(sel);   // v2.34
             ShowCaptures(sel); ShowUpNextOffer();   // v2.36
+            ShowLive(sel);   // v2.38
         }
 
         void CheckLinks()
@@ -1235,22 +1242,30 @@ namespace HallowHub
             if (IsRunning(g)) { Status(g.Name + " is already running."); return; }
             try
             {
-                var copy = PlayCopy(g); var d = S.For(g.Id); var extra = (d.LaunchArgs ?? "").Trim();
-                ProcessStartInfo psi;
-                if (copy.Source == "steam" && extra.Length > 0) psi = new ProcessStartInfo("steam://run/" + copy.Id.Substring(6) + "//" + Uri.EscapeDataString(extra) + "/") { UseShellExecute = true };
-                else
-                {
-                    var exe = ExeLaunch(copy);
-                    psi = new ProcessStartInfo(copy.Launch, ((copy.Args ?? "") + (exe && extra.Length > 0 ? " " + extra : "")).Trim()) { UseShellExecute = true };
-                    if (File.Exists(copy.Launch)) psi.WorkingDirectory = System.IO.Path.GetDirectoryName(copy.Launch);
-                    if (exe && d.Admin) psi.Verb = "runas";
-                }
+                var copy = PlayCopy(g); var d = S.For(g.Id);
+                AskToClose(g);   // v2.38: apps to close - asked first (unless you said not to ask), the game starts either way
+                CheckServersBeforePlay(g);   // v2.38: a quick look at the game's server status (a problem shows below, the game still starts)
+                var psi = LaunchInfo(copy, d);
                 try { var started = Process.Start(psi); if (copy.Source == "rom" && started != null) tracker.Pids[copy.Id] = started.Id; }   // v2.9: an emulator counts for the ROM Hub started
                 catch (System.ComponentModel.Win32Exception wx) { if (wx.NativeErrorCode == 1223) { Status("Cancelled - " + g.Name + " wasn't started."); return; } throw; }
                 starting = g.Id; startingAt = DateTime.Now; ShowHero();
                 Status("Starting " + g.Name + (g.Alts.Count > 0 ? " on " + copy.SourceName : "") + "...");
             }
             catch (Exception ex) { Status("Couldn't start " + g.Name + ": " + ex.Message); }
+        }
+
+        // v2.38: how a copy is started - Steam games with launch options through steam://run/<id>//<options>/ (Steam adds them to the
+        // game's own Launch Options and may ask you to allow them), a game's .exe with them (and as administrator when you asked);
+        // other launchers can't be handed options, so they start as they are (Game settings says so)
+        public ProcessStartInfo LaunchInfo(Game copy, GameData d)
+        {
+            var extra = (d.LaunchArgs ?? "").Trim();
+            if (copy.Source == "steam" && extra.Length > 0) return new ProcessStartInfo("steam://run/" + copy.Id.Substring(6) + "//" + Uri.EscapeDataString(extra) + "/") { UseShellExecute = true };
+            var exe = ExeLaunch(copy);
+            var psi = new ProcessStartInfo(copy.Launch, ((copy.Args ?? "") + (exe && extra.Length > 0 ? " " + extra : "")).Trim()) { UseShellExecute = true };
+            if (File.Exists(copy.Launch)) psi.WorkingDirectory = System.IO.Path.GetDirectoryName(copy.Launch);
+            if (exe && d.Admin) psi.Verb = "runas";
+            return psi;
         }
 
         void OnStarted(Game g)
@@ -1262,6 +1277,7 @@ namespace HallowHub
             if (d.GameSession && Toolkit.CanSession && sessionFor == null) { Toolkit.Session(true); sessionFor = g.Id; did.Add("game session on"); }
             did.AddRange(CloseBefore(g));   // v2.12: apps you asked to close for this game
             did.AddRange(PowerOnStart(g, d));   // v2.14: the power plan you picked
+            did.AddRange(PriorityOnStart(g, d));   // v2.38: the CPU priority you picked (never with kernel-level anti-cheat)
             OpenCompanions(g); ShareStart(g);
             Status(g.Name + " started" + (did.Count > 0 ? " - " + string.Join(", ", did) : "") + ".");
             RefreshCard(g); if (g == sel) ShowHero(); UpdateTrayMenu();
@@ -1716,7 +1732,7 @@ namespace HallowHub
                 {
                     S.DiscordOnStart = false; S.DiscordRecap = false; S.BreakMinutes = 0;
                     var fg = new Game { Id = "custom:standin-test", Name = "Stand-in game", Source = "custom", InstallDir = @"C:\NoSuchGame", Launch = "" };
-                    var fd = S.For(fg.Id); fd.CloseFirst = new List<string> { standin, "explorer.exe" }; fd.Preset = ""; fd.GameSession = false; fd.OpenWith = new List<string>();
+                    var fd = S.For(fg.Id); fd.CloseFirst = new List<string> { standin, "explorer.exe" }; fd.Preset = ""; fd.GameSession = false; fd.OpenWith = new List<string>(); fd.CloseNoAsk = true;
                     Func<int> cnt = () => Process.GetProcessesByName(System.IO.Path.GetFileNameWithoutExtension(standin)).Length;
                     var before = cnt(); OnStarted(fg); Thread.Sleep(1500); var afterStart = cnt(); var startMsg = statusText.Text;
                     OnStopped(fg, DateTime.Now.AddMinutes(-5)); Thread.Sleep(1500); var afterStop = cnt(); var stopMsg = statusText.Text;
@@ -1826,6 +1842,9 @@ namespace HallowHub
             // v2.37.1: Hub's own dialog in place of the Windows message boxes - the checks, and the dialogs as they show
             try { File.WriteAllText(System.IO.Path.Combine(dir, "dialogs-2371-checks.txt"), Checks2371(dir)); }
             catch (Exception ex) { File.WriteAllText(System.IO.Path.Combine(dir, "v2371.err.txt"), ex.ToString()); }
+            // v2.38: player counts, review scores, server status, anti-cheat badges, launch options, the wishlist price watch
+            try { File.WriteAllText(System.IO.Path.Combine(dir, "games-238-checks.txt"), Checks238(dir)); SnapAll238(dir); }
+            catch (Exception ex) { File.WriteAllText(System.IO.Path.Combine(dir, "v238.err.txt"), ex.ToString()); }
             // v2.32.1: menus with submenus (the More menu open, Steam account and Pick one from... open, a game's Links) and the Overlay card's switch
             try { SnapMenus2321(dir); File.WriteAllText(System.IO.Path.Combine(dir, "menus-2321-checks.txt"), Checks2321()); }
             catch (Exception ex) { File.WriteAllText(System.IO.Path.Combine(dir, "menus2321.err.txt"), ex.ToString()); }

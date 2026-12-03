@@ -90,6 +90,12 @@ namespace HallowHub
             return l.OrderBy(x => x.Value, StringComparer.CurrentCultureIgnoreCase).ToList();
         }
 
+        // v2.38: tests swap these for stand-ins - they never close or open a real app
+        public static Func<IEnumerable<string>, string, Result> Closer = Close;
+        public static Func<IEnumerable<string>, List<string>> Reopener = Reopen;
+        public static Func<string, bool> IsRunning = entry => { try { var n = Path.GetFileNameWithoutExtension((entry ?? "").Trim()); return n.Length > 0 && Process.GetProcessesByName(n).Length > 0; } catch { return false; } };
+        public static string Shown(string entry) { return File.Exists(entry) ? Name(entry) : Path.GetFileNameWithoutExtension(entry ?? ""); }
+
         public class Result
         {
             public List<string> Closed = new List<string>(), Reopen = new List<string>(), NoWindow = new List<string>();
@@ -153,7 +159,14 @@ namespace HallowHub
         {
             var said = new List<string>(); var d = S.For(g.Id);
             if (d.CloseFirst.Count == 0 || closedFor.ContainsKey(g.Id)) return said;
-            var r = CloseApps.Close(d.CloseFirst, PlayCopy(g).InstallDir);
+            if (!d.CloseNoAsk)   // v2.38: only what you said yes to, when Hub asked before starting the game
+            {
+                bool yes; bool asked = closeAnswer.TryGetValue(g.Id, out yes); closeAnswer.Remove(g.Id);
+                var running = d.CloseFirst.Where(CloseApps.Allowed).Where(CloseApps.IsRunning).Select(CloseApps.Shown).ToList();
+                if (!asked) { if (running.Count > 0) said.Add("didn't close " + string.Join(", ", running) + " (the game didn't start from Hub, and Hub asks first)"); return said; }
+                if (!yes) { if (running.Count > 0) said.Add("left " + string.Join(", ", running) + " open, as you said"); return said; }
+            }
+            var r = CloseApps.Closer(d.CloseFirst, PlayCopy(g).InstallDir);
             closedFor[g.Id] = r.Reopen;
             if (r.Closed.Count > 0) said.Add("closed " + string.Join(", ", r.Closed));
             if (r.NoWindow.Count > 0) said.Add(string.Join(", ", r.NoWindow) + " has no window to close (use its tray icon)");
@@ -164,7 +177,8 @@ namespace HallowHub
             List<string> l; if (!closedFor.TryGetValue(g.Id, out l)) return new List<string>();
             closedFor.Remove(g.Id);
             if (S.For(g.Id).NoReopen || l.Count == 0) return new List<string>();
-            return CloseApps.Reopen(l);
+            if (S.For(g.Id).ReopenAsk) { reopenOffer = Tuple.Create(g.Name, l); FlushReopenOffer(); return new List<string>(); }   // v2.38: asked first
+            return CloseApps.Reopener(l);
         }
 
         TextBlock checklist;
@@ -181,10 +195,11 @@ namespace HallowHub
             var lines = new List<string>();
             var allowed = d.CloseFirst.Where(CloseApps.Allowed).ToList();
             var close = allowed.Select(x => File.Exists(x) ? CloseApps.Name(x) : Path.GetFileNameWithoutExtension(x)).ToList();
-            if (close.Count > 0) lines.Add("\u2715  Closes " + string.Join(", ", close) + (d.NoReopen ? "" : " (back after)"));
+            if (close.Count > 0) lines.Add("\u2715  Closes " + string.Join(", ", close) + (d.CloseNoAsk ? "" : " - asks first") + (d.NoReopen ? "" : d.ReopenAsk ? " (offers to reopen)" : " (back after)"));
             var open = d.OpenWith.Where(File.Exists).Select(CloseApps.Name).ToList();
             if (open.Count > 0) lines.Add("\u2713  Opens " + string.Join(", ", open) + (d.KeepOpen ? "" : " (closed after)"));
             var pl = PowerLine(d); if (pl != null) lines.Add(pl);   // v2.14
+            var pr = PriorityLine(g, d); if (pr != null) lines.Add(pr);   // v2.38
             if (d.DailyLimit > 0) lines.Add("\u2022  Daily limit " + HubSettings.Duration(d.DailyLimit).Replace("h 00m", "h"));
             checklist.Text = string.Join("\n", lines);
             checklist.Visibility = lines.Count > 0 ? Visibility.Visible : Visibility.Collapsed;

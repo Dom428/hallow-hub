@@ -237,11 +237,11 @@ namespace HallowHub
                 var missing = want.Where(w => !st.Contains(w)).ToList();
                 ok(missing.Count == 0, "every setting is still there (" + (missing.Count == 0 ? want.Length + " items" : "missing: " + string.Join(", ", missing)) + ")");
                 var boxes = Find<CheckBox>(setBody).ToList();
-                ok(boxes.Count == 15 && boxes.All(c => c.Style == FindResource("SwitchRow")), "15 switches (2.34: two in Game progress; 2.35: Compact rows in Look), all the same full-width row (label left, switch right)");
+                ok(boxes.Count == 20 && boxes.All(c => c.Style == FindResource("SwitchRow")), "20 switches (2.34: two in Game progress; 2.35: Compact rows in Look; 2.38: five in Live game info), all the same full-width row (label left, switch right)");
                 var btns = Find<Button>(setBody).Select(x => x.Content as string).ToList();
                 ok(new[] { "Check for updates", "Emulators...", "Back up library...", "Import library...", "Wishlist" }.All(btns.Contains) && lookBox != null && lookBox.Items.Count == 3 && startupBox != null && linkInfo != null,
                     "buttons kept: " + string.Join(", ", btns.Where(x => x != null)));
-                ok(string.Join("|", setSections.Select(s => s.Item1)) == "General|Look|Library|Game progress|While you play|Sales|Hallow apps|Shortcuts|About", "sections: " + string.Join(", ", setSections.Select(s => s.Item1)));
+                ok(string.Join("|", setSections.Select(s => s.Item1)) == "General|Look|Library|Game progress|Live game info|While you play|Sales|Hallow apps|Shortcuts|About", "sections: " + string.Join(", ", setSections.Select(s => s.Item1)));
                 // nothing sticks out: every row and its control inside its card, at the smallest window
                 var cardsIn = setBody.Children.OfType<Border>().ToList(); var outside = new List<string>();
                 foreach (var card in cardsIn)
@@ -251,13 +251,13 @@ namespace HallowHub
                         var p = fe.TransformToAncestor(card).Transform(new Point(0, 0));
                         if (p.X < 0 || p.X + fe.ActualWidth > card.ActualWidth + 0.5) outside.Add((fe is ContentControl && ((ContentControl)fe).Content is string ? (string)((ContentControl)fe).Content : fe.GetType().Name) + " " + Math.Round(p.X + fe.ActualWidth) + "/" + Math.Round(card.ActualWidth));
                     }
-                ok(outside.Count == 0 && cardsIn.Count == 9, "960 px window: every control inside its card (" + (outside.Count == 0 ? cardsIn.Count + " cards" : string.Join(", ", outside)) + ")");
-                ok(setNavBox.Visibility == Visibility.Visible && setNav.Children.Count == 9, "960 px: the section list shows on the left");
+                ok(outside.Count == 0 && cardsIn.Count == 10, "960 px window: every control inside its card (" + (outside.Count == 0 ? cardsIn.Count + " cards" : string.Join(", ", outside)) + ")");
+                ok(setNavBox.Visibility == Visibility.Visible && setNav.Children.Count == 10, "960 px: the section list shows on the left");
                 Snap.Save(this, Path.Combine(dir, "settings-233-measure.png"), 780, 1400);
                 ok(setNavBox.Visibility == Visibility.Collapsed, "a page narrower than 820 px: the section list folds away");
                 Snap.Save(this, Path.Combine(dir, "settings-233-measure.png"), 1180, 780);
                 GoToSection("Sales"); Snap.Save(this, Path.Combine(dir, "settings-233-measure.png"), 1180, 780);
-                ok(setScroll.VerticalOffset > 0 && ((TextBlock)((DockPanel)setSections[5].Item3.Child).Children[1]).FontWeight == FontWeights.SemiBold, "the list on the left scrolls to a section and marks it (Sales at " + Math.Round(setScroll.VerticalOffset) + " px)");
+                ok(setScroll.VerticalOffset > 0 && ((TextBlock)((DockPanel)setSections[6].Item3.Child).Children[1]).FontWeight == FontWeights.SemiBold, "the list on the left scrolls to a section and marks it (Sales at " + Math.Round(setScroll.VerticalOffset) + " px)");
                 var hidden = boxes.First(c => AllText(c).StartsWith("Show hidden games")); bool was = S.ShowHidden;
                 hidden.IsChecked = !was; hidden.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
                 ok(S.ShowHidden == !was, "a switch row still changes its setting (Show hidden games)");

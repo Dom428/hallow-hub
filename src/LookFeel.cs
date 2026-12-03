@@ -43,6 +43,8 @@ namespace HallowHub
             var size = col(Size(g.SizeBytes + g.Alts.Sum(a => a.SizeBytes)) ?? "", 80); DockPanel.SetDock(size, Dock.Right); dp.Children.Add(size);
             var last = col(IsRunning(g) ? "Playing now" : HubSettings.Ago(LastOf(g)), 120); if (IsRunning(g)) last.Foreground = B("#6ED28C"); DockPanel.SetDock(last, Dock.Right); dp.Children.Add(last);
             var time = col(Total(g) < 1 ? "New" : HubSettings.Duration(Total(g)), 90); time.Foreground = B("#ECE8F4"); time.FontWeight = FontWeights.SemiBold; DockPanel.SetDock(time, Dock.Right); dp.Children.Add(time);
+            var pnow = S.CardPlayers ? PlayersNow(g) : null;   // v2.38: Steam's players right now
+            if (pnow != null) { var pl = col(LiveNet.Short(pnow.Value) + " playing", 100); pl.ToolTip = LiveNet.Count(pnow.Value) + " playing now on Steam"; DockPanel.SetDock(pl, Dock.Right); dp.Children.Add(pl); }
             if (!IsRunning(g) && HasUpdate(g) && !Queued(g) && GameUpdates.Plan(UpdateCopy(g)).Target != null)   // v2.32: Update on the row
             {
                 var ub = new Button { Content = Icons.WithText("download", "Update", 11, (Brush)FindResource("Muted")), Style = (Style)FindResource("Ghost"), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(8, 0, 0, 0), ToolTip = GameUpdates.Plan(UpdateCopy(g)).Says };

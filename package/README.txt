@@ -6,6 +6,15 @@ HOW TO INSTALL
 3. Double-click INSTALL.bat (no admin needed - it installs to your user folder)
 4. Hallow Hub opens. It's in your Start menu and on your Desktop.
 
+WHAT'S NEW IN 2.38
+- Players right now on each Steam game's page ("12,431 playing now"), today's peak and a 30-day trend from Hub's own checks. A small players badge on covers (you can hide it) and a "Popular right now" sort. Games not on Steam say player counts are Steam-only.
+- Steam review scores: overall and the last 30 days, checked once a day.
+- Server status from official status pages only - Epic Games, Xbox, Riot (pick your region in Settings) and Discord - when you open a game and just before Play. Steam has no official status page, so Hub shows none for it.
+- Anti-cheat badges: which anti-cheat a game ships, read only from the names of the files in its folder (nothing is opened, started or changed). Kernel-level ones are marked, and the Filters have an Anti-cheat choice.
+- Game settings: launch options for Steam games are handed to Steam (Steam may ask you to allow them), a CPU priority for the game while it runs (left alone for kernel-level anti-cheat games), and "close these apps" now asks first, closes like clicking X and can offer to open them again after the game.
+- Wishlist price watch: prices in your store country, checked slowly in small batches, a sale count on the Sales tab, and sale notes wait until your game closes.
+- Every online lookup has its own switch in Settings > Live game info. Only app ids are sent.
+
 WHAT'S NEW IN 2.37.1
 - Hub's own dialogs: questions like "Uninstall this game?", "Install the update now?" or "Import this library?" now open inside Hub's window in its own look, instead of a plain Windows box. The buttons say what they do (Uninstall / Keep it), the risky one is red, Enter picks the safe choice and Esc steps back. Same questions, same answers.
 
