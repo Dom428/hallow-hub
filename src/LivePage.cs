@@ -310,12 +310,14 @@ namespace HallowHub
         public List<string> LiveCandidates(bool windowShown)
         {
             var l = new List<Game>(); if (sel != null) l.Add(sel);
+            l.AddRange(PhoneGameList());   // v2.38.1: the phone widget's games, so their last 24 hours fill in
             if (windowShown) l.AddRange(Visible());
             else l.AddRange(games.Where(x => S.For(x.Id).Favorite || (LastOf(x) != null && (DateTime.UtcNow - LastOf(x).Value).TotalDays <= 30)));
             return l.Where(x => !S.For(x.Id).Hidden).Select(SteamAppId).Where(id => id != null && !PlayerCounts.Fresh(id)).Distinct().Take(LiveBatch).ToList();
         }
         void LiveTick()
         {
+            WritePhonePlayers();   // v2.38.1: phone-players.json for Hallow Remote (only written when it changed)
             if (!S.PlayersOn || liveRunning || !LiveCanAsk) return;
             if ((DateTime.Now - liveLast).TotalMinutes < (Gaming() ? 30 : 15)) return;
             if (LiveNet.BackedOffUntil("api.steampowered.com") != null) return;
@@ -334,6 +336,7 @@ namespace HallowHub
                 Dispatcher.BeginInvoke(new Action(() =>
                 {
                     liveRunning = false;
+                    WritePhonePlayers();   // v2.38.1
                     foreach (var g in games.Where(x => ids.Contains(SteamAppId(x) ?? ""))) RefreshCard(g);
                     if (sel != null) ShowLive(sel);
                 }));

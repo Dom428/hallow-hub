@@ -26,14 +26,14 @@ using WF = System.Windows.Forms;
 [assembly: AssemblyTitle("Hallow Hub")]
 [assembly: AssemblyProduct("Hallow Hub")]
 [assembly: AssemblyDescription("All your games in one place, with playtime, Hallow Mixer presets and Hallow Toolkit game sessions")]
-[assembly: AssemblyVersion("2.38.0.0")]
-[assembly: AssemblyFileVersion("2.38.0.0")]
+[assembly: AssemblyVersion("2.38.1.0")]
+[assembly: AssemblyFileVersion("2.38.1.0")]
 
 namespace HallowHub
 {
     public static class Program
     {
-        public const string Version = "2.38";
+        public const string Version = "2.38.1";
         [STAThread]
         public static void Main(string[] args)
         {
@@ -1845,6 +1845,9 @@ namespace HallowHub
             // v2.38: player counts, review scores, server status, anti-cheat badges, launch options, the wishlist price watch
             try { File.WriteAllText(System.IO.Path.Combine(dir, "games-238-checks.txt"), Checks238(dir)); SnapAll238(dir); }
             catch (Exception ex) { File.WriteAllText(System.IO.Path.Combine(dir, "v238.err.txt"), ex.ToString()); }
+            // v2.38.1: player counts for Hallow Hub for Android's widget (phone-players.json) - and the sample its tests read
+            try { File.WriteAllText(System.IO.Path.Combine(dir, "games-2381-checks.txt"), Checks2381(dir)); }
+            catch (Exception ex) { File.WriteAllText(System.IO.Path.Combine(dir, "v2381.err.txt"), ex.ToString()); }
             // v2.32.1: menus with submenus (the More menu open, Steam account and Pick one from... open, a game's Links) and the Overlay card's switch
             try { SnapMenus2321(dir); File.WriteAllText(System.IO.Path.Combine(dir, "menus-2321-checks.txt"), Checks2321()); }
             catch (Exception ex) { File.WriteAllText(System.IO.Path.Combine(dir, "menus2321.err.txt"), ex.ToString()); }

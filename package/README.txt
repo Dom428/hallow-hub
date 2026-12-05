@@ -6,6 +6,9 @@ HOW TO INSTALL
 3. Double-click INSTALL.bat (no admin needed - it installs to your user folder)
 4. Hallow Hub opens. It's in your Start menu and on your Desktop.
 
+WHAT'S NEW IN 2.38.1
+- Player counts for your phone: with Hallow Remote 1.31.2, the Hallow Hub widget on your Android phone (Hallow Hub for Android 1.2) shows your favourite or most-played game's players over the last 24 hours, the count now and the change since yesterday. Hub keeps a day of its own 15-minute checks for that and always checks your favourites and most-played games. Still only app ids go to Steam, and the player counts switch in Settings > Live game info turns it off.
+
 WHAT'S NEW IN 2.38
 - Players right now on each Steam game's page ("12,431 playing now"), today's peak and a 30-day trend from Hub's own checks. A small players badge on covers (you can hide it) and a "Popular right now" sort. Games not on Steam say player counts are Steam-only.
 - Steam review scores: overall and the last 30 days, checked once a day.

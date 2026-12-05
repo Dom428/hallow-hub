@@ -119,6 +119,7 @@ namespace HallowHub
         {
             public long Now; public string At = "";                       // the last count and when (ISO)
             public List<string> Days = new List<string>();                 // "yyyy-MM-dd=peak/sum/samples" for the last 30 days (Hub's own samples)
+            public List<string> Recent = new List<string>();               // v2.38.1: "unix seconds=count", the last 26 hours (Players2381.cs)
         }
         static Dictionary<string, Entry> cache;
         static void Ensure() { if (cache == null) cache = LiveNet.Load<Dictionary<string, Entry>>(File) ?? new Dictionary<string, Entry>(); }
@@ -148,7 +149,7 @@ namespace HallowHub
             lock (cache)
             {
                 Entry e; if (!cache.TryGetValue(appid, out e)) { e = new Entry(); cache[appid] = e; }
-                e.Now = count; e.At = when.ToString("o");
+                e.Now = count; e.At = when.ToString("o"); PhonePlayers.Note(e, count, when);   // v2.38.1: the last 26 hours for the phone
                 var key = when.ToString("yyyy-MM-dd"); bool found = false;
                 for (int i = 0; i < e.Days.Count; i++)
                 {
