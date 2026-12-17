@@ -124,7 +124,7 @@ namespace HallowHub
     {
         public const string File = "friends.json";
         public const int ListMinutes = 30, StatusSeconds = 60, StatusSecondsGaming = 180, RecentHours = 6, RecentOpenMinutes = 30, MaxFriends = 2000;
-        const string Api = "https://api.steampowered.com/";
+        public const string Api = "https://api.steampowered.com/";
         static FriendsCache cache;
         static readonly object gate = new object();
 

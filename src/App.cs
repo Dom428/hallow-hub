@@ -26,14 +26,14 @@ using WF = System.Windows.Forms;
 [assembly: AssemblyTitle("Hallow Hub")]
 [assembly: AssemblyProduct("Hallow Hub")]
 [assembly: AssemblyDescription("All your games in one place, with playtime, Hallow Mixer presets and Hallow Toolkit game sessions")]
-[assembly: AssemblyVersion("2.40.0.0")]
-[assembly: AssemblyFileVersion("2.40.0.0")]
+[assembly: AssemblyVersion("2.41.0.0")]
+[assembly: AssemblyFileVersion("2.41.0.0")]
 
 namespace HallowHub
 {
     public static class Program
     {
-        public const string Version = "2.40";
+        public const string Version = "2.41";
         [STAThread]
         public static void Main(string[] args)
         {
@@ -403,6 +403,7 @@ namespace HallowHub
             contLabel = SectionLabel("CONTINUE PLAYING", "clock"); ((FrameworkElement)contLabel).Margin = new Thickness(PadX, 26, PadX, 10);
             contRow = new System.Windows.Controls.Primitives.UniformGrid { Rows = 1, Columns = 4, Margin = new Thickness(PadX - 8, 0, PadX - 8, 4) };
             lib.Children.Add(contLabel); lib.Children.Add(contRow);
+            BuildPopular(lib);   // v2.41: Popular with your friends
             lib.Children.Add(BuildUpNextShelf());   // v2.36: Up next, drag to reorder
             var bar = new DockPanel { Margin = new Thickness(PadX - 6, 22, PadX, 4) };
             sortBox = new ComboBox { Style = (Style)FindResource("Combo"), Width = 150, VerticalAlignment = VerticalAlignment.Center, ToolTip = "Sort" };
@@ -869,6 +870,7 @@ namespace HallowHub
             foreach (var g in recent) contRow.Children.Add(Wide(g));
             var show = recent.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
             contLabel.Visibility = show; contRow.Visibility = show; libLabel.Visibility = show;
+            FillPopular(S.Filter == "all" && search.Text.Trim().Length == 0);   // v2.41
             RebuildUpNext(); ShowRecapNote();   // v2.36
             RebuildSide();   // v2.28: the game list on the left
             ShowUpdateAll();   // v2.32
@@ -1869,6 +1871,9 @@ namespace HallowHub
             // v2.40: your whole Steam library - Not installed, Install, pictures, Settings > Steam
             try { File.WriteAllText(System.IO.Path.Combine(dir, "games-240-checks.txt"), Checks240(dir)); SnapAll240(dir); }
             catch (Exception ex) { File.WriteAllText(System.IO.Path.Combine(dir, "v240.err.txt"), ex.ToString()); }
+            // v2.41: friends and games together - who owns it, Compare, Popular with your friends, the wishlist
+            try { File.WriteAllText(System.IO.Path.Combine(dir, "games-241-checks.txt"), Checks241(dir)); SnapAll241(dir); }
+            catch (Exception ex) { File.WriteAllText(System.IO.Path.Combine(dir, "v241.err.txt"), ex.ToString()); }
             // v2.32.1: menus with submenus (the More menu open, Steam account and Pick one from... open, a game's Links) and the Overlay card's switch
             try { SnapMenus2321(dir); File.WriteAllText(System.IO.Path.Combine(dir, "menus-2321-checks.txt"), Checks2321()); }
             catch (Exception ex) { File.WriteAllText(System.IO.Path.Combine(dir, "menus2321.err.txt"), ex.ToString()); }

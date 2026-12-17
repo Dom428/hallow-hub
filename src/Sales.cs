@@ -314,7 +314,7 @@ namespace HallowHub
             if (w.Discount > 0 && w.Initial > 0) price.Children.Add(new TextBlock { Text = Money(w.Initial, ""), Foreground = (Brush)FindResource("Muted"), TextDecorations = TextDecorations.Strikethrough, Margin = new Thickness(0, 0, 6, 0), VerticalAlignment = VerticalAlignment.Center });
             price.Children.Add(new TextBlock { Text = w.Free ? "Free" : w.NoPrice || w.Final <= 0 ? "No price" : (w.Price.Length > 0 ? w.Price : Money(w.Final, w.Currency)), FontWeight = FontWeights.SemiBold, Foreground = hot ? B("#6ED28C") : (Brush)FindResource("Text"), VerticalAlignment = VerticalAlignment.Center });
             DockPanel.SetDock(price, Dock.Right); row.Children.Add(price);
-            row.Children.Add(new TextBlock { Text = WishName(w), FontSize = 13.5, FontWeight = hot ? FontWeights.SemiBold : FontWeights.Normal, VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis });
+            row.Children.Add(WishTitle(w, WishName(w), hot));   // v2.41: and which friends own it
             return row;
         }
 

@@ -173,13 +173,15 @@ namespace HallowHub
         [DataMember] public bool FriendsOfflineOpen;                     // the Offline group on the Friends tab is open
         // v2.40: your whole Steam library (the same key)
         [DataMember] public bool OwnedOn;                                // games you own but haven't installed: the Not installed chip, Install
-        [DataMember] public bool OwnedInSearch = true;                   // a search on All finds them too (after your installed games)
+        [DataMember] public bool OwnedInSearch = true;
+        [DataMember] public bool FriendsPopular = true;                  // v2.41: Popular with your friends in the library                   // a search on All finds them too (after your installed games)
         [OnDeserializing] void D(StreamingContext c)
         {
             UpNext = new List<string>(); LateNudge = ""; LateTold = ""; RecapNoteSeen = "";   // v2.36
             PlayersOn = true; CardPlayers = true; ReviewsOn = true; ServersOn = true; AntiCheatOn = true; RiotRegion = ""; FAntiCheat = ""; StoreCountry = "";   // v2.38
             FriendsOn = false; FriendAlerts = "off"; StarredFriends = new List<string>(); FriendsOfflineOpen = false;   // v2.39
             OwnedOn = false; OwnedInSearch = true;   // v2.40
+            FriendsPopular = true;   // v2.41
             HltbProblem = ""; CoverTrophies = true;   // v2.34
             CollageFrom = "fav"; CollageGrid = 4; CollageTime = true;   // v2.35
             PlacesUrl = ""; RestartAfterUpdates = true; RestartOptOut = new List<string>(); CheckupWeekly = true; CheckupLast = "";

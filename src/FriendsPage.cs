@@ -353,6 +353,12 @@ namespace HallowHub
                 if (sel != null) ShowLive(sel);
             };
             rows.Children.Add(on);
+            if (S.FriendsOn)   // v2.41
+            {
+                var pop = SetSwitch("Popular with your friends", "A row in the library with the games your friends played most in the last 2 weeks.", S.FriendsPopular);
+                pop.Click += (s, e) => { S.FriendsPopular = pop.IsChecked == true; S.Save(); RebuildGrid(); };
+                rows.Children.Add(pop);
+            }
             // v2.40: your whole Steam library
             var mineOn = SetSwitch("Games you haven't installed", "Every game you own on Steam in the library - under Not installed, and in a search - with Install (Steam downloads it). Uses your own Steam key.", S.OwnedOn);
             mineOn.Click += (s, e) =>
@@ -375,7 +381,7 @@ namespace HallowHub
                 var change = new Button { Content = "Change", Style = (Style)FindResource("Btn"), Padding = new Thickness(10, 4, 10, 4) };
                 change.Click += (s, e) => { SteamKey.Remove(); Friends.Forget(); UpdateFriendsButton(); RebuildFriendsSettings(); if (sel != null) ShowLive(sel); };
                 var remove = new Button { Content = "Remove", Style = (Style)FindResource("Btn"), Padding = new Thickness(10, 4, 10, 4), Margin = new Thickness(6, 0, 0, 0), ToolTip = "Delete the key from this PC (and what Hub kept about your friends)" };
-                remove.Click += (s, e) => { SteamKey.Remove(); Friends.Forget(); Owned.Forget(); S.FriendsOn = false; S.OwnedOn = false; S.Save(); if (sel != null && sel.NotInstalled) sel = null; RebuildOwned(); RebuildChips(); RebuildGrid(); if (sel == null) { sel = Sorted(games.Where(x => !S.For(x.Id).Hidden)).FirstOrDefault(); ShowHero(); } UpdateFriendsButton(); if (friendsPanel != null) friendsPanel.Visibility = Visibility.Collapsed; RebuildFriendsSettings(); if (sel != null) ShowLive(sel); Status("Steam key removed from this PC."); };
+                remove.Click += (s, e) => { SteamKey.Remove(); Friends.Forget(); Owned.Forget(); FriendGames.Forget(); S.FriendsOn = false; S.OwnedOn = false; S.Save(); if (sel != null && sel.NotInstalled) sel = null; RebuildOwned(); RebuildChips(); RebuildGrid(); if (sel == null) { sel = Sorted(games.Where(x => !S.For(x.Id).Hidden)).FirstOrDefault(); ShowHero(); } UpdateFriendsButton(); if (friendsPanel != null) friendsPanel.Visibility = Visibility.Collapsed; RebuildFriendsSettings(); if (sel != null) ShowLive(sel); Status("Steam key removed from this PC."); };
                 right.Children.Add(change); right.Children.Add(remove);
                 var n = Friends.All().Count; var p = S.FriendsOn ? Friends.Data.Problem : ""; var op = S.OwnedOn ? Owned.Data.Problem : "";
                 var bits = new List<string>();
@@ -422,10 +428,12 @@ namespace HallowHub
             friendsCard.Child = sp;
             if (Friends.All().Count == 0) { sp.Children.Add(MutedText(!string.IsNullOrEmpty(Friends.Data.Problem) ? Friends.Data.Problem : "Asking Steam for your friends...", 12)); return; }
             var now = Friends.PlayingNow(id); var rec = Friends.PlayedRecently(id).Where(t => !now.Any(f => f.Id == t.Item1.Id)).ToList();
+            if (compareFor != id) { compareWith = null; compareFor = null; }   // v2.41: Compare belongs to one game
             Action<Friend, string, Brush> person = (f, line, col) =>
             {
                 var dp = new DockPanel { Margin = new Thickness(0, 0, 0, 8), Cursor = Cursors.Hand, Background = Brushes.Transparent, ToolTip = "Open " + f.Name + " on the Friends tab" };
                 var fid = f.Id; dp.MouseLeftButtonUp += (s, e) => { friendOpen = fid; OpenFriends(); AskRecent(fid, true); };
+                if (CanCompare(g, f)) { var cb = CompareButton(g, id, f); DockPanel.SetDock(cb, Dock.Right); dp.Children.Add(cb); }   // v2.41
                 var av = Avatar(f, 28); ((FrameworkElement)av).Margin = new Thickness(0, 0, 10, 0); DockPanel.SetDock(av, Dock.Left); dp.Children.Add(av);
                 var t = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
                 t.Children.Add(new TextBlock { Text = f.Name, FontSize = 13, FontWeight = FontWeights.SemiBold, TextTrimming = TextTrimming.CharacterEllipsis });
@@ -446,6 +454,9 @@ namespace HallowHub
                 foreach (var t in rec.Take(5)) person(t.Item1, Hours(t.Item2.Min2W) + " in 2 weeks" + (t.Item2.MinTotal > 0 ? " · " + Hours(t.Item2.MinTotal) + " total" : ""), (Brush)FindResource("Muted"));
                 if (rec.Count > 5) sp.Children.Add(MutedText("+ " + (rec.Count - 5) + " more", 11));
             }
+            var shown = new HashSet<string>(now.Take(5).Select(f => f.Id).Concat(rec.Take(5).Select(t => t.Item1.Id)));
+            AddOwners(sp, g, id, shown, now.Count > 0 || rec.Count > 0);   // v2.41: who else owns it
+            if (compareWith != null && compareFor == id) { var cmp = ComparePanel(g, id); if (cmp != null) sp.Children.Add(cmp); }
             if (now.Count == 0 && rec.Count == 0)
                 sp.Children.Add(MutedText(Friends.Asked() < Friends.All().Count(f => f.Public) ? "None of your friends are playing it now. Hub is still learning what everyone played lately (" + Friends.Asked() + " of " + Friends.All().Count(f => f.Public) + " friends so far)." : "None of your friends played it in the last two weeks.", 12));
         }
@@ -478,7 +489,10 @@ namespace HallowHub
             bool doList = Friends.All().Count == 0 && (t - friendsListAt).TotalSeconds > 60 || (t - friendsListAt).TotalMinutes >= Friends.ListMinutes;
             bool doStatus = now || (t - friendsStatusAt).TotalSeconds >= (gaming ? Friends.StatusSecondsGaming : Friends.StatusSeconds);
             bool doRecent = !gaming && (t - friendsRecentAt).TotalSeconds >= 8;
-            if (!doList && !doStatus && !doRecent) return;
+            bool doLib = !gaming && (t - friendsLibAt).TotalSeconds >= FriendGames.StepSeconds;   // v2.41: one friend's games, and a picture for Popular
+            if (!doList && !doStatus && !doRecent && !doLib) return;
+            if (doLib) friendsLibAt = t;
+            var popArt = doLib ? NextPopularArt() : null; bool libChanged = false;
             friendsWorking = true;
             if (doList) friendsListAt = t; if (doStatus || doList) friendsStatusAt = t; if (doRecent) friendsRecentAt = t;
             List<FriendStarted> started = null; string problem = null;
@@ -486,6 +500,8 @@ namespace HallowHub
             {
                 if (doList) { var me = MySteamId(); problem = Friends.RefreshList(key, me); }
                 if ((doStatus || doList) && problem == null) problem = Friends.RefreshStatus(key, out started);
+                if (doLib && !doList) { var me2 = MySteamId(); var nf = FriendGames.Next(Friends.All(), me2, LiveNet.Now()); if (nf != null && FriendGames.Refresh(key, me2, nf) == null) { libChanged = true; FriendGames.SaveNow(); } }
+                if (popArt != null && Owned.FetchArt(popArt.Item1, popArt.Item2)) libChanged = true;
                 if (doRecent && !doList) { var next = Friends.NextRecent(); if (next != null) Friends.RefreshRecent(key, next); }
                 foreach (var f in Friends.All().Where(x => x.Online).Concat(Friends.All().Where(x => !x.Online)).Take(400))
                 { var file = Friends.AvatarFile(f); if (file != null && !File.Exists(file)) { Friends.FetchAvatar(f); break; } }   // one picture per step
@@ -499,6 +515,8 @@ namespace HallowHub
                 if (friendsPanel != null && friendsPanel.Visibility == Visibility.Visible) FillFriends();
                 if (sel != null && friendsCard != null && friendsCard.Visibility == Visibility.Visible) FillFriendsCard(sel, SteamAppId(sel));
                 if (S.Sort == "friends" && (doStatus || doList)) RebuildGrid();
+                else if (doRecent || libChanged) FillPopular(S.Filter == "all" && search != null && search.Text.Trim().Length == 0);   // v2.41
+                if (libChanged && wishPanel != null && wishPanel.Visibility == Visibility.Visible) FillWishlist();
             };
             if (friendsSync) { try { work(); } catch { } done(); return; }
             new Thread(() => { try { work(); } catch { } Dispatcher.BeginInvoke(done); }) { IsBackground = true }.Start();

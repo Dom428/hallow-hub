@@ -13,6 +13,8 @@ namespace HallowHub
     {
         // Newest first. One or two short lines per version.
         public static readonly Tuple<string, string[]>[] Notes = {
+            Tuple.Create("2.41", new[] { "Friends and games together: each game's Friends card shows which other friends own it, and Compare puts your achievements next to a friend's - what only you have, and what only they have (worth asking how)",
+                "Popular with your friends: a row in the library with what your friends played most in the last 2 weeks, and the wishlist says which friends own each game" }),
             Tuple.Create("2.40", new[] { "Your whole Steam library: the games you own but haven't installed show under Not installed in the library, greyed, with Steam's playtime - and Install hands one to Steam. A search finds them too, so you can check whether you own something",
                 "Turn it on in Settings > Steam (the same Steam key as Friends). Hub asks Steam for your games every 12 hours and fetches their covers from Steam's image server" }),
             Tuple.Create("2.39", new[] { "Steam friends: a Friends tab with who's playing what (Join when Steam allows it, Message, Profile), each friend's last two weeks, and your friends on every game's page - turn it on in Settings > Friends and paste your own free Steam key",
