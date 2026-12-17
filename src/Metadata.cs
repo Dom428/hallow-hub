@@ -183,7 +183,7 @@ namespace HallowHub
         void OpenAbout()
         {
             if (sel == null) return;
-            statsBtn.IsChecked = false; storageBtn.IsChecked = false; gearBtn.IsChecked = false; newsPanel.Visibility = Visibility.Collapsed; wishPanel.Visibility = Visibility.Collapsed;
+            statsBtn.IsChecked = false; storageBtn.IsChecked = false; gearBtn.IsChecked = false; newsPanel.Visibility = Visibility.Collapsed; wishPanel.Visibility = Visibility.Collapsed; if (friendsPanel != null) friendsPanel.Visibility = Visibility.Collapsed;
             aboutPanel.Visibility = Visibility.Visible; FillAbout();
             var id = SteamId(sel); if (id != null && !SteamMeta.Fresh(id)) FetchMeta(id, () => { if (aboutPanel.Visibility == Visibility.Visible) FillAbout(); ShowAboutButton(sel); });
         }

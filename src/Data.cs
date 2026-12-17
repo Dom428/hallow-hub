@@ -165,10 +165,16 @@ namespace HallowHub
         [DataMember] public string RiotRegion = "";                      // v2.38: for Riot's server status ("" = not picked)
         [DataMember] public string FAntiCheat = "";                      // v2.38: the Anti-cheat filter - any, kernel, none
         [DataMember] public string StoreCountry = "";                    // v2.38: the Steam store country for wishlist prices ("" = Windows' region)
+        // v2.39: Steam friends (the key itself is never here - steam-key.bin, encrypted for your Windows account)
+        [DataMember] public bool FriendsOn;                              // the Friends tab and the friends card on game pages
+        [DataMember] public string FriendAlerts = "off";                // "off", "starred" (your starred friends) or "all": a note when a friend starts a game
+        [DataMember] public List<string> StarredFriends = new List<string>();   // SteamID64s
+        [DataMember] public bool FriendsOfflineOpen;                     // the Offline group on the Friends tab is open
         [OnDeserializing] void D(StreamingContext c)
         {
             UpNext = new List<string>(); LateNudge = ""; LateTold = ""; RecapNoteSeen = "";   // v2.36
             PlayersOn = true; CardPlayers = true; ReviewsOn = true; ServersOn = true; AntiCheatOn = true; RiotRegion = ""; FAntiCheat = ""; StoreCountry = "";   // v2.38
+            FriendsOn = false; FriendAlerts = "off"; StarredFriends = new List<string>(); FriendsOfflineOpen = false;   // v2.39
             HltbProblem = ""; CoverTrophies = true;   // v2.34
             CollageFrom = "fav"; CollageGrid = 4; CollageTime = true;   // v2.35
             PlacesUrl = ""; RestartAfterUpdates = true; RestartOptOut = new List<string>(); CheckupWeekly = true; CheckupLast = "";

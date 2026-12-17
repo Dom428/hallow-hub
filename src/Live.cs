@@ -59,7 +59,7 @@ namespace HallowHub
         {
             var host = Host(url);
             if (!Allowed(host)) return null;
-            lock (Asked) { if (Asked.Count > 500) Asked.RemoveAt(0); Asked.Add(url); }
+            lock (Asked) { if (Asked.Count > 500) Asked.RemoveAt(0); Asked.Add(SteamKey.Redact(url)); }   // v2.39: never the Steam key
             HttpAnswer a; try { a = Get(url) ?? new HttpAnswer(); } catch { a = new HttpAnswer(); }
             lock (until)
             {

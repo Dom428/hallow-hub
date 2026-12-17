@@ -1211,7 +1211,7 @@ namespace HallowHub
             var b = new ToggleButton { Content = "Family", Tag = "icon", Width = 36, Height = 34, Padding = new Thickness(0), Style = (Style)FindResource("Btn"), Margin = new Thickness(0, 0, 8, 0), ToolTip = "The Hallow family: every app, how it's doing, quick actions" };
             b.Checked += (s, e) =>
             {
-                newsPanel.Visibility = Visibility.Collapsed; aboutPanel.Visibility = Visibility.Collapsed; wishPanel.Visibility = Visibility.Collapsed;
+                newsPanel.Visibility = Visibility.Collapsed; aboutPanel.Visibility = Visibility.Collapsed; wishPanel.Visibility = Visibility.Collapsed; if (friendsPanel != null) friendsPanel.Visibility = Visibility.Collapsed;
                 gearBtn.IsChecked = false; statsBtn.IsChecked = false; storageBtn.IsChecked = false;
                 placesEditing = false; FillFamily(true); familyPanel.Visibility = Visibility.Visible;
                 if (!Snap.On)

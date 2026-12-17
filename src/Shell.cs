@@ -40,7 +40,7 @@ namespace HallowHub
         }
         bool AnyPage()
         {
-            foreach (var p in new[] { settingsPanel, statsPanel, storagePanel, familyPanel, newsPanel, wishPanel, aboutPanel })
+            foreach (var p in new[] { settingsPanel, statsPanel, storagePanel, familyPanel, newsPanel, wishPanel, aboutPanel, friendsPanel })
                 if (p != null && p.Visibility == Visibility.Visible) return true;
             return false;
         }
@@ -49,7 +49,7 @@ namespace HallowHub
             if (libTab == null) return;
             libTab.IsChecked = !AnyPage();
             // the open page's tab is underlined, however it was opened (Sales is a plain button, the others toggle)
-            foreach (var p in new[] { Tuple.Create((ButtonBase)familyBtn, familyPanel), Tuple.Create((ButtonBase)statsBtn, statsPanel), Tuple.Create((ButtonBase)storageBtn, storagePanel), Tuple.Create((ButtonBase)wishBtn, wishPanel) })
+            foreach (var p in new[] { Tuple.Create((ButtonBase)familyBtn, familyPanel), Tuple.Create((ButtonBase)statsBtn, statsPanel), Tuple.Create((ButtonBase)storageBtn, storagePanel), Tuple.Create((ButtonBase)wishBtn, wishPanel), Tuple.Create((ButtonBase)friendsBtn, friendsPanel) })
             {
                 if (p.Item1 == null) continue;
                 bool on = p.Item2 != null && p.Item2.Visibility == Visibility.Visible;
@@ -59,7 +59,7 @@ namespace HallowHub
         }
         void ShowLibrary()
         {
-            newsPanel.Visibility = Visibility.Collapsed; aboutPanel.Visibility = Visibility.Collapsed; wishPanel.Visibility = Visibility.Collapsed;
+            newsPanel.Visibility = Visibility.Collapsed; aboutPanel.Visibility = Visibility.Collapsed; wishPanel.Visibility = Visibility.Collapsed; if (friendsPanel != null) friendsPanel.Visibility = Visibility.Collapsed;
             gearBtn.IsChecked = false; statsBtn.IsChecked = false; storageBtn.IsChecked = false; familyBtn.IsChecked = false;
             UpdateTabs();
         }

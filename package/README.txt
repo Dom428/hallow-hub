@@ -6,6 +6,12 @@ HOW TO INSTALL
 3. Double-click INSTALL.bat (no admin needed - it installs to your user folder)
 4. Hallow Hub opens. It's in your Start menu and on your Desktop.
 
+WHAT'S NEW IN 2.39
+- Steam friends: a Friends tab with who's playing what (Join when Steam allows it, Message, Profile), each friend's last two weeks, your friends on
+  every Steam game's page, a Friends playing sort and an optional note when a friend starts a game (held while you play).
+  Turn it on in Settings > Friends and paste your own free Steam Web API key (Steam's key page is one click away). Hub keeps the key
+  encrypted for your Windows account and sends it only to Steam. Your Steam friends list has to be public.
+
 WHAT'S NEW IN 2.38.1
 - Player counts for your phone: with Hallow Remote 1.31.2, the Hallow Hub widget on your Android phone (Hallow Hub for Android 1.2) shows your favourite or most-played game's players over the last 24 hours, the count now and the change since yesterday. Hub keeps a day of its own 15-minute checks for that and always checks your favourites and most-played games. Still only app ids go to Steam, and the player counts switch in Settings > Live game info turns it off.
 

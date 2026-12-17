@@ -16,7 +16,7 @@ namespace HallowHub
 {
     public partial class HubWindow
     {
-        Grid liveGrid; Border playersCard, reviewsCard, serversCard, acCard;
+        Grid liveGrid; Border playersCard, reviewsCard, serversCard, acCard;   // v2.39: and friendsCard (FriendsPage.cs)
         readonly HashSet<string> liveBusy = new HashSet<string>();
         readonly Dictionary<string, List<AntiCheat.Found>> acCache = new Dictionary<string, List<AntiCheat.Found>>();
         bool liveNetForTests, liveSync;   // tests: ask the (stubbed) network from a snapshot run, and wait for each answer
@@ -33,10 +33,10 @@ namespace HallowHub
             GameSettingsWindow.AntiCheatOf = x => AcOf(x, true);
             liveGrid = new Grid { Margin = new Thickness(PadX, 22, PadX, -22) };   // the next card row brings its own 22 px
             liveGrid.ColumnDefinitions.Add(new ColumnDefinition()); liveGrid.ColumnDefinitions.Add(new ColumnDefinition());
-            for (int i = 0; i < 4; i++) liveGrid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+            for (int i = 0; i < 5; i++) liveGrid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
             Func<Border> card = () => new Border { Background = (Brush)FindResource("Panel"), CornerRadius = new CornerRadius(10), Padding = new Thickness(18, 14, 18, 16) };
-            playersCard = card(); reviewsCard = card(); serversCard = card(); acCard = card();
-            foreach (var c in new[] { playersCard, reviewsCard, serversCard, acCard }) liveGrid.Children.Add(c);
+            playersCard = card(); reviewsCard = card(); serversCard = card(); acCard = card(); friendsCard = card();
+            foreach (var c in new[] { playersCard, reviewsCard, serversCard, acCard, friendsCard }) liveGrid.Children.Add(c);
             liveGrid.SizeChanged += (s, e) => { if (Math.Abs(e.NewSize.Width - e.PreviousSize.Width) > 1) LayoutLive(); };
             return liveGrid;
         }
@@ -44,7 +44,7 @@ namespace HallowHub
         {
             if (liveGrid == null) return;
             bool wide = liveGrid.ActualWidth <= 0 || liveGrid.ActualWidth >= 700;
-            var shown = new[] { playersCard, reviewsCard, serversCard, acCard }.Where(c => c.Visibility == Visibility.Visible).ToList();
+            var shown = new[] { playersCard, reviewsCard, serversCard, acCard, friendsCard }.Where(c => c.Visibility == Visibility.Visible).ToList();
             for (int i = 0; i < shown.Count; i++)
             {
                 var c = shown[i];
@@ -63,8 +63,8 @@ namespace HallowHub
             if (liveGrid == null) return;
             if (g == null) { liveGrid.Visibility = Visibility.Collapsed; return; }
             var id = SteamAppId(g);
-            FillPlayers(g, id); FillReviews(g, id); FillServers(g); FillAntiCheat(g);
-            liveGrid.Visibility = new[] { playersCard, reviewsCard, serversCard, acCard }.Any(c => c.Visibility == Visibility.Visible) ? Visibility.Visible : Visibility.Collapsed;
+            FillPlayers(g, id); FillReviews(g, id); FillServers(g); FillAntiCheat(g); FillFriendsCard(g, id);
+            liveGrid.Visibility = new[] { playersCard, reviewsCard, serversCard, acCard, friendsCard }.Any(c => c.Visibility == Visibility.Visible) ? Visibility.Visible : Visibility.Collapsed;
             LayoutLive();
             if (!LiveCanAsk) return;
             if (S.PlayersOn && id != null && !PlayerCounts.Fresh(id)) Ask("players:" + id, () => PlayerCounts.Fetch(id) != null, () => RefreshCard(Main(g)));
@@ -301,7 +301,7 @@ namespace HallowHub
         void StartLive()
         {
             liveTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(60) };
-            liveTimer.Tick += (s, e) => { try { LiveTick(); } catch { } try { FlushSaleNote(); FlushReopenOffer(); } catch { } };
+            liveTimer.Tick += (s, e) => { try { LiveTick(); } catch { } try { FlushSaleNote(); FlushReopenOffer(); TellFriends(); } catch { } };
             liveTimer.Start();
             Dispatcher.BeginInvoke(new Action(ScanAntiCheat), DispatcherPriority.ApplicationIdle);
         }

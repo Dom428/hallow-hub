@@ -271,6 +271,7 @@ namespace HallowHub
         void OpenWishlist()
         {
             statsBtn.IsChecked = false; storageBtn.IsChecked = false; gearBtn.IsChecked = false; newsPanel.Visibility = Visibility.Collapsed;
+            if (friendsPanel != null) friendsPanel.Visibility = Visibility.Collapsed;   // v2.39
             wishPanel.Visibility = Visibility.Visible; FillWishlist();
         }
         void FillWishlist()

@@ -26,14 +26,14 @@ using WF = System.Windows.Forms;
 [assembly: AssemblyTitle("Hallow Hub")]
 [assembly: AssemblyProduct("Hallow Hub")]
 [assembly: AssemblyDescription("All your games in one place, with playtime, Hallow Mixer presets and Hallow Toolkit game sessions")]
-[assembly: AssemblyVersion("2.38.1.0")]
-[assembly: AssemblyFileVersion("2.38.1.0")]
+[assembly: AssemblyVersion("2.39.0.0")]
+[assembly: AssemblyFileVersion("2.39.0.0")]
 
 namespace HallowHub
 {
     public static class Program
     {
-        public const string Version = "2.38.1";
+        public const string Version = "2.39";
         [STAThread]
         public static void Main(string[] args)
         {
@@ -177,6 +177,7 @@ namespace HallowHub
                 slow = new DispatcherTimer { Interval = TimeSpan.FromSeconds(15) };
                 slow.Tick += (s, e) => { CheckLinks(); ShowFamily(false); WatchTheme(); CheckSales(false); IdleMeta(); CheckRecap(); RefreshPc(); WriteRecent(); if (sel != null && IsRunning(sel)) ShowHero(); };
                 slow.Start();
+                StartFriends();   // v2.39
                 Dispatcher.BeginInvoke(new Action(() => { try { tracker.Poll(AllCopies().ToList()); } catch { } CheckLinks(); RefreshPc(); WriteRecent(); }), DispatcherPriority.ApplicationIdle);
                 IsVisibleChanged += (s, e) => { if (IsVisible) RefreshPc(); };
                 if (!startHidden) Show();
@@ -234,7 +235,7 @@ namespace HallowHub
             more.Click += (s, e) => { var m = MoreMenu(); m.PlacementTarget = more; m.Placement = PlacementMode.Bottom; m.IsOpen = true; };
             right.Children.Add(more);
             gearBtn = new ToggleButton { Content = "Settings", Tag = "icon", Width = 36, Height = 36, Padding = new Thickness(0), Style = (Style)FindResource("Ghost"), ToolTip = "Settings" };
-            gearBtn.Checked += (s, e) => { newsPanel.Visibility = Visibility.Collapsed; aboutPanel.Visibility = Visibility.Collapsed; wishPanel.Visibility = Visibility.Collapsed; if (statsBtn != null) statsBtn.IsChecked = false; if (storageBtn != null) storageBtn.IsChecked = false; if (familyBtn != null) familyBtn.IsChecked = false; settingsPanel.Visibility = Visibility.Visible; CheckLinks(); };
+            gearBtn.Checked += (s, e) => { newsPanel.Visibility = Visibility.Collapsed; aboutPanel.Visibility = Visibility.Collapsed; wishPanel.Visibility = Visibility.Collapsed; if (friendsPanel != null) friendsPanel.Visibility = Visibility.Collapsed; if (statsBtn != null) statsBtn.IsChecked = false; if (storageBtn != null) storageBtn.IsChecked = false; if (familyBtn != null) familyBtn.IsChecked = false; settingsPanel.Visibility = Visibility.Visible; CheckLinks(); };
             gearBtn.Unchecked += (s, e) => settingsPanel.Visibility = Visibility.Collapsed;
             right.Children.Add(gearBtn);
             DockPanel.SetDock(right, Dock.Right); head.Children.Add(right);
@@ -248,16 +249,17 @@ namespace HallowHub
             foreach (var p in new[] { WidthProperty, HeightProperty, PaddingProperty, MarginProperty }) familyBtn.ClearValue(p);
             tabs.Children.Add(familyBtn);
             statsBtn = new ToggleButton { Content = "STATS", Style = (Style)FindResource("Tab"), ToolTip = "Your playtime" };
-            statsBtn.Checked += (s, e) => { newsPanel.Visibility = Visibility.Collapsed; aboutPanel.Visibility = Visibility.Collapsed; wishPanel.Visibility = Visibility.Collapsed; gearBtn.IsChecked = false; if (storageBtn != null) storageBtn.IsChecked = false; if (familyBtn != null) familyBtn.IsChecked = false; FillStats(); statsPanel.Visibility = Visibility.Visible; };
+            statsBtn.Checked += (s, e) => { newsPanel.Visibility = Visibility.Collapsed; aboutPanel.Visibility = Visibility.Collapsed; wishPanel.Visibility = Visibility.Collapsed; if (friendsPanel != null) friendsPanel.Visibility = Visibility.Collapsed; gearBtn.IsChecked = false; if (storageBtn != null) storageBtn.IsChecked = false; if (familyBtn != null) familyBtn.IsChecked = false; FillStats(); statsPanel.Visibility = Visibility.Visible; };
             statsBtn.Unchecked += (s, e) => statsPanel.Visibility = Visibility.Collapsed;
             tabs.Children.Add(statsBtn);
             storageBtn = new ToggleButton { Content = "STORAGE", Style = (Style)FindResource("Tab"), ToolTip = "Storage: what's on each drive, and what you could free up" };
-            storageBtn.Checked += (s, e) => { newsPanel.Visibility = Visibility.Collapsed; aboutPanel.Visibility = Visibility.Collapsed; wishPanel.Visibility = Visibility.Collapsed; gearBtn.IsChecked = false; statsBtn.IsChecked = false; if (familyBtn != null) familyBtn.IsChecked = false; FillStorage(); storagePanel.Visibility = Visibility.Visible; };
+            storageBtn.Checked += (s, e) => { newsPanel.Visibility = Visibility.Collapsed; aboutPanel.Visibility = Visibility.Collapsed; wishPanel.Visibility = Visibility.Collapsed; if (friendsPanel != null) friendsPanel.Visibility = Visibility.Collapsed; gearBtn.IsChecked = false; statsBtn.IsChecked = false; if (familyBtn != null) familyBtn.IsChecked = false; FillStorage(); storagePanel.Visibility = Visibility.Visible; };
             storageBtn.Unchecked += (s, e) => storagePanel.Visibility = Visibility.Collapsed;
             tabs.Children.Add(storageBtn);
             wishBtn = new Button { Content = "SALES", Style = (Style)FindResource("Tab"), ToolTip = "Your Steam wishlist and what's on sale" };
             wishBtn.Click += (s, e) => OpenWishlist(); UpdateWishButton();   // v2.7
             tabs.Children.Add(wishBtn);
+            tabs.Children.Add(BuildFriendsButton());   // v2.39: Steam friends
             BuildSteamAccountButton();   // v2.18: switch Steam accounts - now in the More menu
             head.Children.Add(tabs);
             topLine.Child = head;
@@ -404,7 +406,7 @@ namespace HallowHub
             lib.Children.Add(BuildUpNextShelf());   // v2.36: Up next, drag to reorder
             var bar = new DockPanel { Margin = new Thickness(PadX - 6, 22, PadX, 4) };
             sortBox = new ComboBox { Style = (Style)FindResource("Combo"), Width = 150, VerticalAlignment = VerticalAlignment.Center, ToolTip = "Sort" };
-            foreach (var o in new[] { Tuple.Create("recent", "Recently played"), Tuple.Create("played", "Most played"), Tuple.Create("name", "A to Z"), Tuple.Create("size", "Biggest first"), Tuple.Create("store", "By store"), Tuple.Create("rating", "Your rating"), Tuple.Create("status", "Play status"), Tuple.Create("popular", "Popular right now") })
+            foreach (var o in new[] { Tuple.Create("recent", "Recently played"), Tuple.Create("played", "Most played"), Tuple.Create("name", "A to Z"), Tuple.Create("size", "Biggest first"), Tuple.Create("store", "By store"), Tuple.Create("rating", "Your rating"), Tuple.Create("status", "Play status"), Tuple.Create("popular", "Popular right now"), Tuple.Create("friends", "Friends playing") })
                 sortBox.Items.Add(new ComboBoxItem { Content = o.Item2, Tag = o.Item1 });
             sortBox.SelectionChanged += (s, e) => { if (loading) return; var it = sortBox.SelectedItem as ComboBoxItem; if (it != null) { S.Sort = (string)it.Tag; S.Save(); RebuildGrid(); } };
             DockPanel.SetDock(sortBox, Dock.Right); bar.Children.Add(sortBox);
@@ -472,6 +474,7 @@ namespace HallowHub
             familyPanel = BuildFamilyPage(); outer.Children.Add(AsPage(familyPanel, false));   // v2.17
             newsPanel = BuildNews(); outer.Children.Add(AsPage(newsPanel, false));
             wishPanel = BuildWishlist(); outer.Children.Add(AsPage(wishPanel, false));
+            friendsPanel = BuildFriendsPage(); outer.Children.Add(AsPage(friendsPanel, false));   // v2.39
             aboutPanel = BuildAbout(); outer.Children.Add(AsPage(aboutPanel, false));
             ShowStartSection();
             return outer;
@@ -798,6 +801,7 @@ namespace HallowHub
             if (S.Sort == "status") return list.OrderBy(g => StatusOrder(S.For(g.Id).Status)).ThenByDescending(g => LastOf(g) ?? DateTime.MinValue).ThenBy(g => g.Name);
             if (S.Sort == "store") return list.OrderBy(g => g.SourceName, StringComparer.CurrentCultureIgnoreCase).ThenByDescending(g => LastOf(g) ?? DateTime.MinValue).ThenBy(g => g.Name);
             if (S.Sort == "size") return list.OrderByDescending(g => g.SizeBytes + g.Alts.Sum(a => a.SizeBytes)).ThenBy(g => g.Name);
+            if (S.Sort == "friends") return list.OrderByDescending(g => FriendsScore(g)).ThenByDescending(g => LastOf(g) ?? DateTime.MinValue).ThenBy(g => g.Name);   // v2.39: friends playing it now, then lately
             if (S.Sort == "popular") return list.OrderByDescending(g => PlayersNow(g) ?? -1).ThenByDescending(g => LastOf(g) ?? DateTime.MinValue).ThenBy(g => g.Name);   // v2.38: Steam's players right now (unknown last)
             return list.OrderByDescending(g => LastOf(g) ?? DateTime.MinValue).ThenByDescending(g => Total(g)).ThenBy(g => g.Name);
         }
@@ -1318,6 +1322,7 @@ namespace HallowHub
         {
             if (newsPanel.Visibility == Visibility.Visible) { newsPanel.Visibility = Visibility.Collapsed; return true; }
             if (wishPanel.Visibility == Visibility.Visible) { wishPanel.Visibility = Visibility.Collapsed; return true; }
+            if (friendsPanel != null && friendsPanel.Visibility == Visibility.Visible) { friendsPanel.Visibility = Visibility.Collapsed; return true; }   // v2.39
             if (aboutPanel.Visibility == Visibility.Visible) { aboutPanel.Visibility = Visibility.Collapsed; return true; }
             if (statsBtn.IsChecked == true) { statsBtn.IsChecked = false; return true; }
             if (storageBtn.IsChecked == true) { storageBtn.IsChecked = false; return true; }
@@ -1848,6 +1853,9 @@ namespace HallowHub
             // v2.38.1: player counts for Hallow Hub for Android's widget (phone-players.json) - and the sample its tests read
             try { File.WriteAllText(System.IO.Path.Combine(dir, "games-2381-checks.txt"), Checks2381(dir)); }
             catch (Exception ex) { File.WriteAllText(System.IO.Path.Combine(dir, "v2381.err.txt"), ex.ToString()); }
+            // v2.39: Steam friends - the Friends tab, the game page card, the sort, Settings > Friends, the notes
+            try { File.WriteAllText(System.IO.Path.Combine(dir, "games-239-checks.txt"), Checks239(dir)); SnapAll239(dir); }
+            catch (Exception ex) { File.WriteAllText(System.IO.Path.Combine(dir, "v239.err.txt"), ex.ToString()); }
             // v2.32.1: menus with submenus (the More menu open, Steam account and Pick one from... open, a game's Links) and the Overlay card's switch
             try { SnapMenus2321(dir); File.WriteAllText(System.IO.Path.Combine(dir, "menus-2321-checks.txt"), Checks2321()); }
             catch (Exception ex) { File.WriteAllText(System.IO.Path.Combine(dir, "menus2321.err.txt"), ex.ToString()); }
