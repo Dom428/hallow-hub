@@ -160,6 +160,7 @@ namespace HallowHub
             g.NeedsUpdate = kind != null && kind != "running";
         }
         static string Field(string acf, string key) { var m = Regex.Match(acf, "\"" + key + "\"\\s+\"([^\"]*)\"", RegexOptions.IgnoreCase); return m.Success ? m.Groups[1].Value : null; }
+        public static bool NotAGameFor(string id, string name) { return NotAGameIds.Contains(id ?? "") || NotAGame.IsMatch(name ?? ""); }   // v2.40
         static string Clean(string n) { return n.Replace("\u00AE", "").Replace("\u2122", "").Trim(); }   // drop (R) and TM
 
         // ---- v1.1: your Steam playtime and last-played (Steam keeps them in userdata\<account>\config\localconfig.vdf)

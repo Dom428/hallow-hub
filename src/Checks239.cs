@@ -328,9 +328,9 @@ namespace HallowHub
                 Select(G("Delta Shift")); Snap.Save(this, Path.Combine(dir, "game-friends-239-" + tag + ".png"), 1180, 1900); Snap.Save(this, Path.Combine(dir, "game-friends-239-narrow-" + tag + ".png"), 960, 2300);
                 Select(G("Lethal Orbit")); Snap.Save(this, Path.Combine(dir, "game-friends-lethal-239-" + tag + ".png"), 1180, 1900);
                 var outer = (Grid)Content; outer.Children.Remove(settingsPanel); settingsPanel = BuildSettings(); outer.Children.Add(settingsPanel);
-                gearBtn.IsChecked = true; Snap.Save(this, Path.Combine(dir, "settings-239-measure.png"), 1180, 780); GoToSection("Friends");
+                gearBtn.IsChecked = true; Snap.Save(this, Path.Combine(dir, "settings-239-measure.png"), 1180, 780); GoToSection("Steam");
                 Snap.Save(this, Path.Combine(dir, "settings-friends-239-" + tag + ".png"), 1180, 780);
-                SteamKey.SetForTests(null); RebuildFriendsSettings(); GoToSection("Friends"); Snap.Save(this, Path.Combine(dir, "settings-friends-nokey-239-" + tag + ".png"), 1180, 900);
+                SteamKey.SetForTests(null); RebuildFriendsSettings(); GoToSection("Steam"); Snap.Save(this, Path.Combine(dir, "settings-friends-nokey-239-" + tag + ".png"), 1180, 900);
                 try { File.Delete(Path.Combine(dir, "settings-239-measure.png")); } catch { }
                 gearBtn.IsChecked = false;
             }

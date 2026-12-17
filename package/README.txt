@@ -6,6 +6,10 @@ HOW TO INSTALL
 3. Double-click INSTALL.bat (no admin needed - it installs to your user folder)
 4. Hallow Hub opens. It's in your Start menu and on your Desktop.
 
+WHAT'S NEW IN 2.40
+- Your whole Steam library: games you own but haven't installed show under Not installed (greyed, with Steam's playtime), a search
+  finds them too, and Install hands one to Steam. Turn it on in Settings > Steam - it uses the same Steam key as Friends.
+
 WHAT'S NEW IN 2.39
 - Steam friends: a Friends tab with who's playing what (Join when Steam allows it, Message, Profile), each friend's last two weeks, your friends on
   every Steam game's page, a Friends playing sort and an optional note when a friend starts a game (held while you play).

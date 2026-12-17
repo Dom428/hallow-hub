@@ -268,6 +268,7 @@ namespace HallowHub
             var sp = new StackPanel();
             sp.Children.Add(new DockPanel { Margin = new Thickness(0, 0, 0, 10), Children = { Label11("ANTI-CHEAT") } });
             acCard.Child = sp;
+            if (g.NotInstalled) { sp.Children.Add(MutedText("Not installed - Hub reads it from the game's folder once it's installed.", 12)); return; }   // v2.40
             var l = AcOf(g, Snap.On);
             if (l == null) { sp.Children.Add(MutedText("Looking in the game's folder...", 12)); ScanAntiCheat(); return; }
             if (l.Count == 0) sp.Children.Add(new TextBlock { Text = "None found in the game's folder", FontSize = 13, FontWeight = FontWeights.SemiBold });

@@ -30,6 +30,7 @@ namespace HallowHub
         public int SteamFlags, AutoUpdate, UpdateResult; public DateTime ManifestAt; public DateTime? ScheduledAt;   // v2.33: the appmanifest's StateFlags, AutoUpdateBehavior, UpdateResult, when Steam last wrote it, ScheduledAutoUpdate
         public string StoreLogo, StoreWide, StoreBg;   // v2.33: a Store / Xbox package's own pictures (its largest square and wide tiles) and its tile colour
         public string PackageFamily;   // v2.34: a Store / Xbox game's package family ("Name_publisherid") - its processes count as this game, Windows Settings uninstalls it
+        public bool NotInstalled;   // v2.40: a Steam game you own but haven't installed (from Steam's Web API) - Play is Install
         public double SteamMinutes, Steam2Weeks; public DateTime? LauncherLast;   // the launcher's own last-played (Steam; Battle.net since 2.1)
         public List<Game> Alts = new List<Game>();   // the same game from another store (merged into one card)
         public Game Parent;                          // set on an alt: the card it belongs to
@@ -170,11 +171,15 @@ namespace HallowHub
         [DataMember] public string FriendAlerts = "off";                // "off", "starred" (your starred friends) or "all": a note when a friend starts a game
         [DataMember] public List<string> StarredFriends = new List<string>();   // SteamID64s
         [DataMember] public bool FriendsOfflineOpen;                     // the Offline group on the Friends tab is open
+        // v2.40: your whole Steam library (the same key)
+        [DataMember] public bool OwnedOn;                                // games you own but haven't installed: the Not installed chip, Install
+        [DataMember] public bool OwnedInSearch = true;                   // a search on All finds them too (after your installed games)
         [OnDeserializing] void D(StreamingContext c)
         {
             UpNext = new List<string>(); LateNudge = ""; LateTold = ""; RecapNoteSeen = "";   // v2.36
             PlayersOn = true; CardPlayers = true; ReviewsOn = true; ServersOn = true; AntiCheatOn = true; RiotRegion = ""; FAntiCheat = ""; StoreCountry = "";   // v2.38
             FriendsOn = false; FriendAlerts = "off"; StarredFriends = new List<string>(); FriendsOfflineOpen = false;   // v2.39
+            OwnedOn = false; OwnedInSearch = true;   // v2.40
             HltbProblem = ""; CoverTrophies = true;   // v2.34
             CollageFrom = "fav"; CollageGrid = 4; CollageTime = true;   // v2.35
             PlacesUrl = ""; RestartAfterUpdates = true; RestartOptOut = new List<string>(); CheckupWeekly = true; CheckupLast = "";
@@ -209,10 +214,20 @@ namespace HallowHub
             {
                 Directory.CreateDirectory(Dir);
                 var tmp = FilePath + ".tmp";
+                DropEmpty();   // v2.40
                 using (var f = File.Create(tmp)) new DataContractJsonSerializer(typeof(HubSettings), Opts()).WriteObject(f, this);
                 if (File.Exists(FilePath)) File.Replace(tmp, FilePath, null); else File.Move(tmp, FilePath);
             }
             catch { }
+        }
+        // v2.40: games you don't have installed get an entry the moment anything looks at them (For) - an untouched one isn't saved
+        public static HashSet<string> Transient = new HashSet<string>();
+        static string emptyGame;
+        static string GameJson(GameData g) { using (var m = new MemoryStream()) { new DataContractJsonSerializer(typeof(GameData), Opts()).WriteObject(m, g); return System.Text.Encoding.UTF8.GetString(m.ToArray()); } }
+        public void DropEmpty()
+        {
+            if (Transient.Count == 0) return;
+            try { if (emptyGame == null) emptyGame = GameJson(new GameData()); foreach (var id in System.Linq.Enumerable.ToList(System.Linq.Enumerable.Where(Games.Keys, k => Transient.Contains(k)))) if (GameJson(Games[id]) == emptyGame) Games.Remove(id); } catch { }
         }
         static DataContractJsonSerializerSettings Opts() { return new DataContractJsonSerializerSettings { UseSimpleDictionaryFormat = true }; }
 

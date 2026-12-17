@@ -13,6 +13,8 @@ namespace HallowHub
     {
         // Newest first. One or two short lines per version.
         public static readonly Tuple<string, string[]>[] Notes = {
+            Tuple.Create("2.40", new[] { "Your whole Steam library: the games you own but haven't installed show under Not installed in the library, greyed, with Steam's playtime - and Install hands one to Steam. A search finds them too, so you can check whether you own something",
+                "Turn it on in Settings > Steam (the same Steam key as Friends). Hub asks Steam for your games every 12 hours and fetches their covers from Steam's image server" }),
             Tuple.Create("2.39", new[] { "Steam friends: a Friends tab with who's playing what (Join when Steam allows it, Message, Profile), each friend's last two weeks, and your friends on every game's page - turn it on in Settings > Friends and paste your own free Steam key",
                 "A Friends playing sort, star your friends, and an optional note when a friend starts a game - held while you play" }),
             Tuple.Create("2.38.1", new[] { "Player counts for your phone: Hallow Hub for Android's widget shows your favourite or most-played game's players over the last 24 hours (with Hallow Remote 1.31.2). Hub keeps a day of its own checks for that, and still sends only app ids to Steam" }),

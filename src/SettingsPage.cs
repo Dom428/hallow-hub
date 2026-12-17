@@ -215,7 +215,7 @@ namespace HallowHub
 
             // ---- Sales
             AddSaleSettings(Section("Sales", "Alerts when games on your Steam wishlist go on sale."));   // v2.7
-            AddFriendsSettings(Section("Friends", "What your Steam friends are playing - with your own Steam key."));   // v2.39
+            AddFriendsSettings(Section("Steam", "Your friends and every game you own - with your own Steam key."));   // v2.39; v2.40: your whole Steam library
 
             // ---- Hallow apps
             var fam = Section("Hallow apps", "How Hub looks after the other Hallow apps.");

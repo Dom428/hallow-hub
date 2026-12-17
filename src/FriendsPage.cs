@@ -313,9 +313,10 @@ namespace HallowHub
                 if (k == null) { msg.Text = "That doesn't look like a Steam key - it's 32 letters and numbers."; msg.Foreground = B("#F0BE5A"); return; }
                 box.Clear();
                 if (!SteamKey.Save(k)) { msg.Text = "Hub couldn't save the key - try again."; msg.Foreground = B("#F0BE5A"); return; }
-                if (!S.FriendsOn) { S.FriendsOn = true; S.Save(); }
+                if (!S.FriendsOn && !S.OwnedOn) { S.FriendsOn = true; S.Save(); }
                 Friends.Forget(); friendsListAt = friendsStatusAt = DateTime.MinValue;
-                UpdateFriendsButton(); Status("Steam key saved - asking Steam for your friends...");
+                UpdateFriendsButton(); Status("Steam key saved - asking Steam...");
+                OwnedWork(true);   // v2.40
                 if (friendsPanel != null && friendsPanel.Visibility == Visibility.Visible) FillFriends();
                 FriendsWork(true); RebuildFriendsSettings();
             };
@@ -352,7 +353,17 @@ namespace HallowHub
                 if (sel != null) ShowLive(sel);
             };
             rows.Children.Add(on);
-            if (!S.FriendsOn) return;
+            // v2.40: your whole Steam library
+            var mineOn = SetSwitch("Games you haven't installed", "Every game you own on Steam in the library - under Not installed, and in a search - with Install (Steam downloads it). Uses your own Steam key.", S.OwnedOn);
+            mineOn.Click += (s, e) =>
+            {
+                S.OwnedOn = mineOn.IsChecked == true; S.Save(); RebuildFriendsSettings();
+                if (!S.OwnedOn && sel != null && sel.NotInstalled) sel = null;
+                RebuildOwned(); RebuildChips(); RebuildGrid(); if (sel == null) { sel = Sorted(games.Where(x => !S.For(x.Id).Hidden)).FirstOrDefault(); ShowHero(); }
+                if (S.OwnedOn && SteamKey.Have) OwnedWork(Owned.Of(MySteamId()).Count == 0);
+            };
+            rows.Children.Add(mineOn);
+            if (!S.FriendsOn && !S.OwnedOn) return;
             var key = SteamKey.Get();
             if (key == null)
             {
@@ -364,17 +375,36 @@ namespace HallowHub
                 var change = new Button { Content = "Change", Style = (Style)FindResource("Btn"), Padding = new Thickness(10, 4, 10, 4) };
                 change.Click += (s, e) => { SteamKey.Remove(); Friends.Forget(); UpdateFriendsButton(); RebuildFriendsSettings(); if (sel != null) ShowLive(sel); };
                 var remove = new Button { Content = "Remove", Style = (Style)FindResource("Btn"), Padding = new Thickness(10, 4, 10, 4), Margin = new Thickness(6, 0, 0, 0), ToolTip = "Delete the key from this PC (and what Hub kept about your friends)" };
-                remove.Click += (s, e) => { SteamKey.Remove(); Friends.Forget(); S.FriendsOn = false; S.Save(); UpdateFriendsButton(); if (friendsPanel != null) friendsPanel.Visibility = Visibility.Collapsed; RebuildFriendsSettings(); if (sel != null) ShowLive(sel); Status("Steam key removed from this PC."); };
+                remove.Click += (s, e) => { SteamKey.Remove(); Friends.Forget(); Owned.Forget(); S.FriendsOn = false; S.OwnedOn = false; S.Save(); if (sel != null && sel.NotInstalled) sel = null; RebuildOwned(); RebuildChips(); RebuildGrid(); if (sel == null) { sel = Sorted(games.Where(x => !S.For(x.Id).Hidden)).FirstOrDefault(); ShowHero(); } UpdateFriendsButton(); if (friendsPanel != null) friendsPanel.Visibility = Visibility.Collapsed; RebuildFriendsSettings(); if (sel != null) ShowLive(sel); Status("Steam key removed from this PC."); };
                 right.Children.Add(change); right.Children.Add(remove);
-                var n = Friends.All().Count; var p = Friends.Data.Problem;
-                SettingRow(rows, "Steam key", "Saved, encrypted for your Windows account (" + SteamKey.Masked(key) + "). " + (!string.IsNullOrEmpty(p) ? p : n > 0 ? n + " friends." : "Asking Steam..."), right);
+                var n = Friends.All().Count; var p = S.FriendsOn ? Friends.Data.Problem : ""; var op = S.OwnedOn ? Owned.Data.Problem : "";
+                var bits = new List<string>();
+                if (S.FriendsOn) bits.Add(!string.IsNullOrEmpty(p) ? p : n > 0 ? n + (n == 1 ? " friend." : " friends.") : "Asking Steam for your friends...");
+                if (S.OwnedOn) { var mine = Owned.Of(MySteamId()).Count; bits.Add(!string.IsNullOrEmpty(op) ? op : Owned.At() == null ? "Asking Steam for your games..." : mine + (mine == 1 ? " game" : " games") + " on Steam, " + owned.Count + " not installed."); }
+                SettingRow(rows, "Steam key", "Saved, encrypted for your Windows account (" + SteamKey.Masked(key) + "). " + string.Join(" ", bits), right);
             }
+            if (S.OwnedOn && key != null)
+            {
+                var inSearch = SetSwitch("Search finds them too", "A search on All shows the games you haven't installed after yours - to check whether you own something.", S.OwnedInSearch);
+                inSearch.Click += (s, e) => { S.OwnedInSearch = inSearch.IsChecked == true; S.Save(); RebuildGrid(); };
+                rows.Children.Add(inSearch);
+                var refresh = new Button { Content = "Refresh", Style = (Style)FindResource("Btn"), Padding = new Thickness(10, 4, 10, 4) };
+                refresh.Click += (s, e) => OwnedWork(true);
+                var at = Owned.At();
+                SettingRow(rows, "Your games", (at == null ? "Not asked yet." : "Asked Steam " + LowerFirst(HubSettings.Ago(at.Value)) + " - again every 12 hours.") + " Once a game is installed it shows with your others.", refresh);
+            }
+            if (!S.FriendsOn) { AddSteamAccountLine(rows); return; }
             var alerts = new ComboBox { Style = (Style)FindResource("Combo"), Width = 180 };
             foreach (var o in new[] { Tuple.Create("off", "Off"), Tuple.Create("starred", "Starred friends"), Tuple.Create("all", "All friends") })
             { var it = new ComboBoxItem { Content = o.Item2, Tag = o.Item1 }; alerts.Items.Add(it); if (S.FriendAlerts == o.Item1) alerts.SelectedItem = it; }
             if (alerts.SelectedItem == null) alerts.SelectedIndex = 0;
             alerts.SelectionChanged += (s, e) => { var it = alerts.SelectedItem as ComboBoxItem; if (it != null) { S.FriendAlerts = (string)it.Tag; S.Save(); } };
             SettingRow(rows, "Tell me when a friend starts a game", "A quiet note from Hub's icon. Held while you play, and dropped if they've already stopped. Star friends on the Friends tab.", alerts);
+            AddSteamAccountLine(rows);
+        }
+        static string LowerFirst(string t) { return string.IsNullOrEmpty(t) ? "" : char.ToLowerInvariant(t[0]) + t.Substring(1); }
+        void AddSteamAccountLine(StackPanel rows)
+        {
             var acct = SteamAccounts.Available ? SteamAccounts.Current(SteamAccounts.List()) : null;
             var who = MutedText(acct != null ? "Your Steam account: " + acct.Persona + " (signed in to Steam on this PC)." : "Hub uses the Steam account signed in on this PC - or the profile you typed in Settings > Sales.", 11);
             who.Margin = new Thickness(12, 2, 12, 10); rows.Children.Add(who);
@@ -432,9 +462,9 @@ namespace HallowHub
         {
             if (Snap.On || friendsTimer != null) return;
             friendsTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(10) };
-            friendsTimer.Tick += (s, e) => FriendsWork(false);
+            friendsTimer.Tick += (s, e) => { FriendsWork(false); OwnedWork(false); };   // v2.40: your games too
             friendsTimer.Start();
-            Dispatcher.BeginInvoke(new Action(() => FriendsWork(false)), DispatcherPriority.ApplicationIdle);
+            Dispatcher.BeginInvoke(new Action(() => { FriendsWork(false); OwnedWork(false); }), DispatcherPriority.ApplicationIdle);
         }
         // one step of work at a time: the list (every 30 min), everyone's status (every minute, 3 while you play), then one friend's
         // last two weeks (one every 8 seconds, each friend at most every 6 hours), then missing pictures

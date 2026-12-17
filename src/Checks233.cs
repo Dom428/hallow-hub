@@ -237,11 +237,11 @@ namespace HallowHub
                 var missing = want.Where(w => !st.Contains(w)).ToList();
                 ok(missing.Count == 0, "every setting is still there (" + (missing.Count == 0 ? want.Length + " items" : "missing: " + string.Join(", ", missing)) + ")");
                 var boxes = Find<CheckBox>(setBody).ToList();
-                ok(boxes.Count == 21 && boxes.All(c => c.Style == FindResource("SwitchRow")), "21 switches (2.39: Steam friends; 2.34: two in Game progress; 2.35: Compact rows in Look; 2.38: five in Live game info), all the same full-width row (label left, switch right)");
+                ok(boxes.Count == 22 && boxes.All(c => c.Style == FindResource("SwitchRow")), "22 switches (2.40: games you haven't installed; 2.39: Steam friends; 2.34: two in Game progress; 2.35: Compact rows in Look; 2.38: five in Live game info), all the same full-width row (label left, switch right)");
                 var btns = Find<Button>(setBody).Select(x => x.Content as string).ToList();
                 ok(new[] { "Check for updates", "Emulators...", "Back up library...", "Import library...", "Wishlist" }.All(btns.Contains) && lookBox != null && lookBox.Items.Count == 3 && startupBox != null && linkInfo != null,
                     "buttons kept: " + string.Join(", ", btns.Where(x => x != null)));
-                ok(string.Join("|", setSections.Select(s => s.Item1)) == "General|Look|Library|Game progress|Live game info|While you play|Sales|Friends|Hallow apps|Shortcuts|About", "sections: " + string.Join(", ", setSections.Select(s => s.Item1)));
+                ok(string.Join("|", setSections.Select(s => s.Item1)) == "General|Look|Library|Game progress|Live game info|While you play|Sales|Steam|Hallow apps|Shortcuts|About", "sections: " + string.Join(", ", setSections.Select(s => s.Item1)));
                 // nothing sticks out: every row and its control inside its card, at the smallest window
                 var cardsIn = setBody.Children.OfType<Border>().ToList(); var outside = new List<string>();
                 foreach (var card in cardsIn)

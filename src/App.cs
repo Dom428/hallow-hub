@@ -26,14 +26,14 @@ using WF = System.Windows.Forms;
 [assembly: AssemblyTitle("Hallow Hub")]
 [assembly: AssemblyProduct("Hallow Hub")]
 [assembly: AssemblyDescription("All your games in one place, with playtime, Hallow Mixer presets and Hallow Toolkit game sessions")]
-[assembly: AssemblyVersion("2.39.0.0")]
-[assembly: AssemblyFileVersion("2.39.0.0")]
+[assembly: AssemblyVersion("2.40.0.0")]
+[assembly: AssemblyFileVersion("2.40.0.0")]
 
 namespace HallowHub
 {
     public static class Program
     {
-        public const string Version = "2.39";
+        public const string Version = "2.40";
         [STAThread]
         public static void Main(string[] args)
         {
@@ -762,6 +762,7 @@ namespace HallowHub
         {
             var hadUpdate = AllCopies().GroupBy(c => c.Id).ToDictionary(x => x.Key, x => x.First().NeedsUpdate || x.First().Updating);   // v2.32
             games = found;
+            RebuildOwned();   // v2.40: the Steam games you own but haven't installed (an installed one drops out)
             foreach (var g in AllCopies())
             {
                 g.OriginalName = g.Name;
@@ -785,8 +786,8 @@ namespace HallowHub
                 if (g.Header == null && g.Hero == null) { g.Header = StoreArt.Banner(g); g.Hero = StoreArt.Hero(g); g.LauncherHero = g.Hero; }   // and a sharp page banner
             }
             ApplyKnownSizes(); SizeMergedCopies();
-            if (sel != null) sel = games.FirstOrDefault(x => x.Id == sel.Id);
-            if (sel == null) sel = games.FirstOrDefault(x => x.Id == S.Selected);
+            if (sel != null) sel = games.FirstOrDefault(x => x.Id == sel.Id) ?? OwnedById(sel.Id);
+            if (sel == null) sel = games.FirstOrDefault(x => x.Id == S.Selected) ?? OwnedById(S.Selected);
             if (sel == null) sel = Sorted(games.Where(x => !S.For(x.Id).Hidden)).FirstOrDefault();
             NoteUpdatesDone(hadUpdate);   // v2.32: "<game> is up to date." once its update is done
             RebuildChips(); RebuildGrid(); ShowHero(); UpdateStatus();
@@ -813,6 +814,7 @@ namespace HallowHub
             if (games.Any(g => g.NeedsUpdate || g.Updating)) opts.Add(Tuple.Create("upd", "Needs update"));
             if (games.Any(Stale)) opts.Add(Tuple.Create("stale", "Not played lately"));
             if (games.Any(NearDone)) opts.Add(Tuple.Create("near", "Close to 100%"));   // v2.34: 75% of the achievements or more
+            if (owned.Count > 0) opts.Add(Tuple.Create("notinst", "Not installed"));   // v2.40: Steam games you own but haven't installed
             foreach (var src in new[] { "steam", "battlenet", "epic", "ea", "ubisoft", "gog", "riot", "xbox", "itch", "amazon", "rockstar", "custom", "rom" })
                 if (games.Any(g => g.Source == src)) opts.Add(Tuple.Create(src, games.First(g => g.Source == src).SourceName));
             foreach (var c in S.Collections) if (games.Any(g => S.For(g.Id).Tags.Contains(c))) opts.Add(Tuple.Create("col:" + c, c));
@@ -841,10 +843,14 @@ namespace HallowHub
         List<Game> Visible()
         {
             var q = (search == null ? "" : search.Text ?? "").Trim();
-            return Sorted(games.Where(g =>
+            var mine = S.Filter == "notinst" ? owned : games;   // v2.40
+            var list = Sorted(mine.Where(g =>
                 (S.Filter == "hidden" ? S.For(g.Id).Hidden : (S.ShowHidden || !S.For(g.Id).Hidden)) && PassesFilters(g) &&
-                (S.Filter == "all" || S.Filter == "hidden" || (S.Filter == "fav" ? S.For(g.Id).Favorite : S.Filter == "upd" ? (g.NeedsUpdate || g.Updating) : S.Filter == "stale" ? Stale(g) : S.Filter == "near" ? NearDone(g) : S.Filter.StartsWith("col:") ? S.For(g.Id).Tags.Contains(S.Filter.Substring(4)) : g.Source == S.Filter)) &&
+                (S.Filter == "all" || S.Filter == "notinst" || S.Filter == "hidden" || (S.Filter == "fav" ? S.For(g.Id).Favorite : S.Filter == "upd" ? (g.NeedsUpdate || g.Updating) : S.Filter == "stale" ? Stale(g) : S.Filter == "near" ? NearDone(g) : S.Filter.StartsWith("col:") ? S.For(g.Id).Tags.Contains(S.Filter.Substring(4)) : g.Source == S.Filter)) &&
                 SearchMatch(g, q))).ToList();   // v2.10: names, genres, developer, notes, collections, status
+            if (S.Filter == "all" && q.Length > 0 && S.OwnedInSearch)   // v2.40: do I own it? - games you haven't installed come after yours
+                list.AddRange(owned.Where(g => !S.For(g.Id).Hidden && PassesFilters(g) && SearchMatch(g, q)).OrderBy(g => g.Name, StringComparer.CurrentCultureIgnoreCase));
+            return list;
         }
 
         void RebuildGrid()
@@ -1032,6 +1038,7 @@ namespace HallowHub
             {
                 var mi = new MenuItem { Header = text, Icon = Icons.Make(icon, 13, B("#ECE8F4")) }; mi.Click += (s, e) => act(); m.Items.Add(mi); return mi;
             };
+            if (g.NotInstalled) return OwnedMenu(g);   // v2.40
             item("Play", "play", () => Play(g));
             foreach (var alt in new[] { g }.Concat(g.Alts).Where(x => g.Alts.Count > 0))
             {
@@ -1191,9 +1198,11 @@ namespace HallowHub
                     Toolkit.Script == null ? "Needs Hallow Toolkit." : "Needs Hallow Toolkit 5.2 or newer.";
                 ShowChecklist(g, d);   // v2.12: what else happens (apps closed and opened)
                 ShowUpdateBox(g);   // v2.32
+                if (g.NotInstalled) ShowOwnedHero(g);   // v2.40
             }
             finally { loading = false; }
             ShowStartSection();   // v2.28
+            HideStartForOwned();   // v2.40
             ShowFamily(false);
             ShowProgress(sel);   // v2.34
             ShowCaptures(sel); ShowUpNextOffer();   // v2.36
@@ -1243,6 +1252,7 @@ namespace HallowHub
         void Play(Game g)
         {
             if (g == null) return;
+            if (g.NotInstalled) { InstallOwned(g); return; }   // v2.40: Steam installs it
             if (IsRunning(g)) { Status(g.Name + " is already running."); return; }
             try
             {
@@ -1856,6 +1866,9 @@ namespace HallowHub
             // v2.39: Steam friends - the Friends tab, the game page card, the sort, Settings > Friends, the notes
             try { File.WriteAllText(System.IO.Path.Combine(dir, "games-239-checks.txt"), Checks239(dir)); SnapAll239(dir); }
             catch (Exception ex) { File.WriteAllText(System.IO.Path.Combine(dir, "v239.err.txt"), ex.ToString()); }
+            // v2.40: your whole Steam library - Not installed, Install, pictures, Settings > Steam
+            try { File.WriteAllText(System.IO.Path.Combine(dir, "games-240-checks.txt"), Checks240(dir)); SnapAll240(dir); }
+            catch (Exception ex) { File.WriteAllText(System.IO.Path.Combine(dir, "v240.err.txt"), ex.ToString()); }
             // v2.32.1: menus with submenus (the More menu open, Steam account and Pick one from... open, a game's Links) and the Overlay card's switch
             try { SnapMenus2321(dir); File.WriteAllText(System.IO.Path.Combine(dir, "menus-2321-checks.txt"), Checks2321()); }
             catch (Exception ex) { File.WriteAllText(System.IO.Path.Combine(dir, "menus2321.err.txt"), ex.ToString()); }

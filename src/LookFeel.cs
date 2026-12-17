@@ -23,7 +23,7 @@ namespace HallowHub
     public partial class HubWindow
     {
         double K { get { return S.CardScale <= 0 ? 1 : S.CardScale; } }
-        Border CardFor(Game g) { return S.View == "list" ? ListRow(g) : Card(g); }
+        Border CardFor(Game g) { var b = S.View == "list" ? ListRow(g) : Card(g); if (g.NotInstalled) MarkNotInstalled(b); return b; }   // v2.40: greyed, with a download mark
 
         // ---- list view: one row per game
         Border ListRow(Game g)
