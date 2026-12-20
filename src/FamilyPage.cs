@@ -47,17 +47,17 @@ namespace HallowHub
     }
     public class PlacesHealth { public bool Ok; public string Version, Error; public DateTime At; }
 
-    public static class FamilyBoard
+    public static partial class FamilyBoard
     {
         public static readonly string[] Groups = { "Play", "Protect", "Everyday" };
         public static readonly string[][] Layout = {
             new[] { "Mixer", "Overlay", "Clips", "Vault", "Remote", "Browser", "Gear", "Net" },   // v2.26: Net (it watches your game's connection)
-            new[] { "Guard", "Shield", "VPN", "Keys", "Assist", "Doctor", "Updates" },   // v2.27: Doctor (crashes and PC health), Updates (every app patched)
-            new[] { "Tasks", "Torrents", "Email", "Financials", "Home", "Places", "Capture", "Display", "Find", "Switch", "Files", "Paint", "Notes", "Uninstall", "Clock", "Fonts", "Photos" } };   // v2.23: Capture and Display; v2.24: Find; v2.25: Files; v2.26: Paint, Notes, Uninstall; v2.27: Switch (next to Find), Clock, Fonts; v2.30: Photos
+            new[] { "Guard", "Shield", "VPN", "Keys", "Assist", "Doctor", "Updates", "NAS" },   // v2.42: NAS (its health and the Hallow services on it)   // v2.27: Doctor (crashes and PC health), Updates (every app patched)
+            new[] { "Tasks", "Torrents", "Email", "Financials", "Home", "Places", "Capture", "Display", "Find", "Switch", "Files", "Paint", "Notes", "Uninstall", "Clock", "Fonts", "Photos", "Messages", "Printer", "Calculator" } };   // v2.42: Messages, Printer, Calculator   // v2.23: Capture and Display; v2.24: Find; v2.25: Files; v2.26: Paint, Notes, Uninstall; v2.27: Switch (next to Find), Clock, Fonts; v2.30: Photos
         public static IEnumerable<string> AllApps { get { return Layout.SelectMany(x => x); } }
         // Shield is a browser extension (its bridge writes status.json) and Places a server on the NAS: no exe, no pipe
         public static bool WindowsApp(string app) { return app != "Shield" && app != "Places"; }
-        static readonly string[] WithSettings = { "Tasks", "VPN", "Torrents", "Financials", "Email", "Home", "Gear", "Display", "Files", "Net", "Uninstall", "Doctor", "Updates", "Switch", "Clock", "Fonts" };   // "open settings" on their pipes (v2.25: Files; v2.26: Net and Uninstall - Paint and Notes take "invoke settings"; v2.27: Doctor, Updates, Switch, Clock, Fonts)
+        static readonly string[] WithSettings = { "Tasks", "VPN", "Torrents", "Financials", "Email", "Home", "Gear", "Display", "Files", "Net", "Uninstall", "Doctor", "Updates", "Switch", "Clock", "Fonts", "Messages", "Printer", "Calculator", "NAS" };   // v2.42: all four take "open settings"   // "open settings" on their pipes (v2.25: Files; v2.26: Net and Uninstall - Paint and Notes take "invoke settings"; v2.27: Doctor, Updates, Switch, Clock, Fonts)
         public static bool HasSettings(string app) { return WithSettings.Contains(app); }
         public static string Icon(string app)
         {
@@ -71,6 +71,7 @@ namespace HallowHub
                 case "Net": return "gauge-high"; case "Paint": return "tool-brush"; case "Notes": return "file-lines"; case "Uninstall": return "broom";   // v2.26
                 case "Doctor": return "stethoscope"; case "Updates": return "arrows-rotate"; case "Switch": return "window-restore"; case "Clock": return "clock"; case "Fonts": return "font";   // v2.27
                 case "Photos": return "images";   // v2.30
+                case "Messages": return "comments"; case "Printer": return "print"; case "Calculator": return "calculator"; case "NAS": return "server";   // v2.42
             }
             return "gamepad";
         }
@@ -94,6 +95,8 @@ namespace HallowHub
                 case "Switch": return "A better Alt+Tab: live thumbnails, type to search"; case "Clock": return "Timers, alarms and reminders that work around your games";
                 case "Fonts": return "A better font manager: previews, compare, installs just for you";
                 case "Photos": return "Private photo backup from your phone to your PC";   // v2.30
+                case "Messages": return "Your phone's texts and notifications on the PC"; case "Printer": return "Printers, ink, the print queue and scanning - no vendor app";   // v2.42
+                case "Calculator": return "A calculator for percent, durations, units and game sensitivity"; case "NAS": return "Your NAS's health and the Hallow services on it";
             }
             return "";
         }
@@ -161,6 +164,17 @@ namespace HallowHub
             // backingUp and nas are small objects: o: reads only the listed fields inside them, flattened (backingUpDone, nasState ...)
             { "Photos", new[] { "running b", "photos n", "videos n", "bytes n", "albums n", "phones n", "waiting n", "lastBackup t", "receiving b", "scanning b",
                 "backingUp o:done n;total n", "nas o:on b;state e:off|waiting|ok|offline|error;pending n;lastCopy t" } },
+            // v2.42: Messages, Printer, Calculator and NAS - counts and states only (never a name, number, text, document, printer, file or address)
+            { "Messages", new[] { "running b", "link e:checking|notinstalled|notrunning|tooold|notpaired|messagesoff|nosmspermission|ready", "remoteInstalled b", "paired b",
+                "conversations n", "unread n", "notifications n", "scheduled n", "historyOn b", "sending n", "failed n", "callRinging b", "callOnPc b", "notificationsOn b", "quietNow b", "gameRunning b", "trayMode b" } },
+            { "Printer", new[] { "running b", "printers n", "offline n", "problems n", "defaultSet b", "duplicates n", "suppliesLow n", "suppliesEmpty n", "paperOut n", "jobs n", "stuckJobs n",
+                "scanners n", "checking b", "lastCheck t", "alerts n", "busy b", "gameRunning b", "trayMode b", "startWithWindows b", "buySoon n", "pagesThisWeek n" } },
+            { "Calculator", new[] { "running b", "page e:calc|programmer|date|gamer|units|graph|settings", "mini b", "history n", "pinned n", "memorySet b", "angle e:deg|rad", "scientific b",
+                "currency e:on|off", "hotkey b", "hotkeyTaken b", "trayMode b", "startWithWindows b" } },
+            { "NAS", new[] { "running b", "setUp b", "connection e:ssh|smb|none", "reachable b", "problem e:notsetup|unknown|changed|keyrefused|keymissing|unreachable|noclient|refused|failed",
+                "checking b", "lastCheck t", "volumes n", "volumesFull n", "fullestPercent n", "drives n", "driveWarnings n", "cpuPercent n", "memoryPercent n", "temperatureC n", "uptimeHours n",
+                "containers n", "containersRunning n", "hallowServices n", "servicesDown n", "serviceUpdates n", "phoneAppUpdates n", "backups n", "backupsStale n", "alerts n", "alertsNew n",
+                "storageFullSoon b", "fullSoonDays n", "updating b", "job e:agent|backup|down|drive|full|update", "agent b", "agentKeyOk b", "gameRunning b", "trayMode b" } },
             { "Vault", new[] { "running b", "busy b", "games c" } },
             { "Clips", new[] { "recording b", "seconds n", "clips c" } },
             { "Overlay", new[] { "visible b" } },
@@ -355,6 +369,8 @@ namespace HallowHub
                 case "Clock": ClockCard(c, st); break;
                 case "Fonts": FontsCard(c, st); break;
                 case "Photos": PhotosCard(c, st); break;
+                case "Messages": MessagesCard(c, st); break; case "Printer": PrinterCard(c, st); break;   // v2.42
+                case "Calculator": CalculatorCard(c, st); break; case "NAS": NasCard(c, st); break;
                 default: OlderCard(c, st); break;
             }
             if (st != null && (app == "Keys" || app == "Financials")) Offsite.Card(c, st, OffsiteNow ?? DateTime.Now);   // v2.37: the off-PC backup

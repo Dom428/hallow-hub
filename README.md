@@ -63,6 +63,10 @@ All your games in one place - part of the Hallow family with [Hallow Mixer](http
 
 Built with the C# compiler that ships with Windows (.NET Framework 4.8): run `build.ps1`. No admin needed to install or run.
 
+## What's new in 2.42
+
+- **Hallow Messages, Printer, Calculator and NAS on the Hallow apps page** (`FamilyCards242.cs`): NAS under Protect, the other three under Everyday; they start in the tray like Updates and Clock. Each card reads only counts and states from the app's status.json - its own allowed list drops names, numbers, texts, documents, printers, shares and addresses - and offers Open and Settings, plus Ink and paper / Check now (Printer), Mini (Calculator) and Check now (NAS). 39 checks run by `--snap` (`family-242-checks.txt`).
+
 ## Credits
 
 Icons: [Font Awesome Free](https://fontawesome.com) 7.3.1 by Fonticons, Inc., licensed [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) (see FontAwesome-LICENSE.txt). Only the icon outlines Hallow Hub uses are included.

@@ -6,6 +6,10 @@ HOW TO INSTALL
 3. Double-click INSTALL.bat (no admin needed - it installs to your user folder)
 4. Hallow Hub opens. It's in your Start menu and on your Desktop.
 
+WHAT'S NEW IN 2.42
+- Four new apps on the Hallow apps page: Hallow Messages, Printer and Calculator (Everyday) and Hallow NAS (Protect),
+  each with its live line (out of paper, unread texts, a drive that needs a look ...), Open and Settings.
+
 WHAT'S NEW IN 2.41
 - Friends and games together: a game's Friends card shows which friends own it, Compare puts your achievements next to a friend's,
   a Popular with your friends row in the library, and the wishlist says which friends own each game. Uses Steam friends (Settings > Steam).

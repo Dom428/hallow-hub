@@ -1,4 +1,4 @@
-﻿// Hallow Hub - "What's new": shown once after an update, with the versions you skipped.
+// Hallow Hub - "What's new": shown once after an update, with the versions you skipped.
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -13,6 +13,8 @@ namespace HallowHub
     {
         // Newest first. One or two short lines per version.
         public static readonly Tuple<string, string[]>[] Notes = {
+            Tuple.Create("2.42", new[] { "Four new family members on the Hallow apps page: Hallow Messages, Printer and Calculator (Everyday) and Hallow NAS (Protect) - each with its live line, Open and Settings.",
+                "Printer's card says when the paper is out or the ink is low, NAS's when a drive, a service or a backup needs a look, and Messages' how many texts are unread." }),
             Tuple.Create("2.41", new[] { "Friends and games together: each game's Friends card shows which other friends own it, and Compare puts your achievements next to a friend's - what only you have, and what only they have (worth asking how)",
                 "Popular with your friends: a row in the library with what your friends played most in the last 2 weeks, and the wishlist says which friends own each game" }),
             Tuple.Create("2.40", new[] { "Your whole Steam library: the games you own but haven't installed show under Not installed in the library, greyed, with Steam's playtime - and Install hands one to Steam. A search finds them too, so you can check whether you own something",
