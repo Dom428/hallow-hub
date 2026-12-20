@@ -1,4 +1,4 @@
-﻿// Hallow Hub v2.0 - Big Picture: a full-screen, controller-first view for the couch, and a quick launcher from the tray icon.
+// Hallow Hub v2.0 - Big Picture: a full-screen, controller-first view for the couch, and a quick launcher from the tray icon.
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -238,6 +238,16 @@ namespace HallowHub
 
         // ---- quick launcher: click the tray icon for your recent games, right next to the clock
         Window quick;
+        // 2.42.1: clicking Open / Play in the quick menu closes it and brings a window up - that deactivates the quick menu while it is
+        // still closing, and Deactivated used to close it again ("Cannot ... Close ... while a Window is closing", the 2.37.1 crash)
+        bool quickClosing;
+        void WireQuick(Window q)
+        {
+            q.Closing += (s, e) => { if (quick == q) quickClosing = true; };
+            q.Deactivated += (s, e) => QuickDeactivated(q);
+            q.Closed += (s, e) => { if (quick == q) { quick = null; quickClosing = false; } };
+        }
+        void QuickDeactivated(Window q) { if (quick == q && !quickClosing) q.Close(); }
         void ShowQuick()
         {
             if (quick != null) { quick.Close(); return; }
@@ -308,8 +318,7 @@ namespace HallowHub
             var shell = new Border { Background = (Brush)FindResource("Bg"), BorderBrush = (Brush)FindResource("Line"), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(12), Padding = new Thickness(12, 10, 12, 8), Child = sp, Margin = new Thickness(12),
                 Effect = HallowLook.Shadow(24, HallowLook.Light ? 0.25 : 0.6, 3) };
             quick.Content = shell;
-            quick.Deactivated += (s, e) => { if (quick != null) quick.Close(); };
-            quick.Closed += (s, e) => quick = null;
+            WireQuick(quick);   // 2.42.1
             quick.Loaded += (s, e) => { var wa = SystemParameters.WorkArea; quick.Left = wa.Right - quick.ActualWidth; quick.Top = wa.Bottom - quick.ActualHeight; };
             if (Snap.On) return;
             quick.Show(); quick.Activate();

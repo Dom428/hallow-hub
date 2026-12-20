@@ -26,14 +26,14 @@ using WF = System.Windows.Forms;
 [assembly: AssemblyTitle("Hallow Hub")]
 [assembly: AssemblyProduct("Hallow Hub")]
 [assembly: AssemblyDescription("All your games in one place, with playtime, Hallow Mixer presets and Hallow Toolkit game sessions")]
-[assembly: AssemblyVersion("2.42.0.0")]
-[assembly: AssemblyFileVersion("2.42.0.0")]
+[assembly: AssemblyVersion("2.42.1.0")]
+[assembly: AssemblyFileVersion("2.42.1.0")]
 
 namespace HallowHub
 {
     public static class Program
     {
-        public const string Version = "2.42";
+        public const string Version = "2.42.1";
         [STAThread]
         public static void Main(string[] args)
         {
@@ -1797,7 +1797,8 @@ namespace HallowHub
                 familyBtn.IsChecked = false;
                 File.WriteAllText(System.IO.Path.Combine(dir, "family-cards.txt"), FamilyCardsText());
                 File.WriteAllText(System.IO.Path.Combine(dir, "family-231-checks.txt"), FamilyChecks.Run231());
-                File.WriteAllText(System.IO.Path.Combine(dir, "family-242-checks.txt"), FamilyChecks242.Run());   // v2.42: the Messages, Printer, Calculator and NAS cards   // v2.31: the Updates and Clock cards against made-up status files
+                File.WriteAllText(System.IO.Path.Combine(dir, "family-242-checks.txt"), FamilyChecks242.Run());   // v2.42: the Messages, Printer, Calculator and NAS cards
+                File.WriteAllText(System.IO.Path.Combine(dir, "quick-2421-checks.txt"), Checks2421());   // v2.42.1: the tray quick menu closes once   // v2.31: the Updates and Clock cards against made-up status files
             }
             catch (Exception ex) { File.WriteAllText(System.IO.Path.Combine(dir, "family.err.txt"), ex.ToString()); }
             // v2.19: Restart family apps after updates (Settings, with one app opted out) and Start the apps I usually run (Family page)

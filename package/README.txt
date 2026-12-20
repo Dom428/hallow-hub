@@ -6,6 +6,9 @@ HOW TO INSTALL
 3. Double-click INSTALL.bat (no admin needed - it installs to your user folder)
 4. Hallow Hub opens. It's in your Start menu and on your Desktop.
 
+WHAT'S NEW IN 2.42.1
+- Fixed: clicking Open or Play in the tray's quick menu could make Hub crash instead of opening.
+
 WHAT'S NEW IN 2.42
 - Four new apps on the Hallow apps page: Hallow Messages, Printer and Calculator (Everyday) and Hallow NAS (Protect),
   each with its live line (out of paper, unread texts, a drive that needs a look ...), Open and Settings.
