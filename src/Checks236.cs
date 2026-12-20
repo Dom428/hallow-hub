@@ -22,6 +22,8 @@ namespace HallowHub
 {
     public partial class HubWindow
     {
+        // the Library note is made of runs (a bold title and the rest), so TextBlock.Text reads "" - join the runs
+        string NoteText236() { return string.Concat(recapNoteText.Inlines.OfType<System.Windows.Documents.Run>().Select(x => x.Text)); }
         static T Clone236<T>(T o)
         {
             var ser = new DataContractJsonSerializer(typeof(T), new DataContractJsonSerializerSettings { UseSimpleDictionaryFormat = true });
@@ -338,7 +340,7 @@ namespace HallowHub
                 recapWin = null;
                 // the note on the Library
                 S.RecapNoteSeen = ""; S.Filter = "all"; RebuildGrid();
-                ok(recapNoteBar.Visibility == Visibility.Visible && recapNoteText.Text.StartsWith("Your November in games") && recapNoteText.Text.Contains("mostly Delta Shift"), "3 Dec: \"" + recapNoteText.Text + "\" on the Library");
+                ok(recapNoteBar.Visibility == Visibility.Visible && NoteText236().StartsWith("Your November in games") && NoteText236().Contains("mostly Delta Shift"), "3 Dec: \"" + NoteText236() + "\" on the Library");
                 S.Filter = "steam"; RebuildGrid(); ok(recapNoteBar.Visibility == Visibility.Collapsed, "not with a filter on"); S.Filter = "all"; RebuildGrid();
                 var closeNote = Descend<Button>(recapNoteBar).First(b => (b.Content as string) == "x"); closeNote.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
                 ok(recapNoteBar.Visibility == Visibility.Collapsed && S.RecapNoteSeen == "2026-11", "closed: gone, and it doesn't come back for November");

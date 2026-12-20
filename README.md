@@ -63,6 +63,10 @@ All your games in one place - part of the Hallow family with [Hallow Mixer](http
 
 Built with the C# compiler that ships with Windows (.NET Framework 4.8): run `build.ps1`. No admin needed to install or run.
 
+## What's new in 2.42.2
+
+- The Hallow Printer card shows "N cartridges printing faint" (amber) from Printer 1.4's `suppliesSuspect` count - after empty cartridges and paper out, before stuck jobs and low ink.
+
 ## What's new in 2.42.1
 
 - **Fixed: a crash in the tray's quick menu.** Open / Play closed the quick menu and brought a window up, which deactivated the menu while it was still closing - and Deactivated closed it again. It now closes once (`Checks2421.cs`, `quick-2421-checks.txt`).

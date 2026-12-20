@@ -167,7 +167,7 @@ namespace HallowHub
             // v2.42: Messages, Printer, Calculator and NAS - counts and states only (never a name, number, text, document, printer, file or address)
             { "Messages", new[] { "running b", "link e:checking|notinstalled|notrunning|tooold|notpaired|messagesoff|nosmspermission|ready", "remoteInstalled b", "paired b",
                 "conversations n", "unread n", "notifications n", "scheduled n", "historyOn b", "sending n", "failed n", "callRinging b", "callOnPc b", "notificationsOn b", "quietNow b", "gameRunning b", "trayMode b" } },
-            { "Printer", new[] { "running b", "printers n", "offline n", "problems n", "defaultSet b", "duplicates n", "suppliesLow n", "suppliesEmpty n", "paperOut n", "jobs n", "stuckJobs n",
+            { "Printer", new[] { "running b", "printers n", "offline n", "problems n", "defaultSet b", "duplicates n", "suppliesLow n", "suppliesEmpty n", "suppliesSuspect n", "paperOut n", "jobs n", "stuckJobs n",
                 "scanners n", "checking b", "lastCheck t", "alerts n", "busy b", "gameRunning b", "trayMode b", "startWithWindows b", "buySoon n", "pagesThisWeek n" } },
             { "Calculator", new[] { "running b", "page e:calc|programmer|date|gamer|units|graph|settings", "mini b", "history n", "pinned n", "memorySet b", "angle e:deg|rad", "scientific b",
                 "currency e:on|off", "hotkey b", "hotkeyTaken b", "trayMode b", "startWithWindows b" } },

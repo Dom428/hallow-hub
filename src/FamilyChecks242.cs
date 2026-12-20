@@ -42,6 +42,10 @@ namespace HallowHub
                 // ---- Printer
                 var p = Card("Printer", "{\"running\":true,\"printers\":2,\"paperOut\":1,\"suppliesLow\":1,\"jobs\":1}");
                 ok(p.Line == "Out of paper" && p.LineLevel == 2, "Printer: out of paper first (" + p.Line + ")");
+                var pfa = Card("Printer", "{\"running\":true,\"printers\":2,\"suppliesSuspect\":1,\"suppliesLow\":1,\"jobs\":1}");
+                ok(pfa.Line == "1 cartridge printing faint" && pfa.LineLevel == 1, "Printer 1.4: a cartridge seen printing faint comes before printing / low ink (" + pfa.Line + ")");
+                var pe = Card("Printer", "{\"running\":true,\"printers\":2,\"suppliesEmpty\":1,\"suppliesSuspect\":2}");
+                ok(pe.Line == "1 cartridge empty", "Printer 1.4: empty still comes first (" + pe.Line + ")");
                 var pl = Card("Printer", "{\"running\":true,\"printers\":2,\"suppliesLow\":1,\"buySoon\":1,\"startWithWindows\":false}");
                 ok(pl.Line == "Ink low on 1 cartridge" && pl.Sub == "Buy soon: 1 cartridge" && pl.Tip.Contains("Doesn't start with Windows"), "Printer: low ink, buy soon, and where to turn on start with Windows");
                 ok(Card("Printer", "{\"running\":true,\"printers\":2,\"pagesThisWeek\":14}").Line == "2 printers ready", "Printer: all ready");

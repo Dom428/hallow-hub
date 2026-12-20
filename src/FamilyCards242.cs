@@ -37,10 +37,12 @@ namespace HallowHub
         {
             int printers = Int(st, "printers"), offline = Int(st, "offline"), paper = Int(st, "paperOut"), empty = Int(st, "suppliesEmpty"), low = Int(st, "suppliesLow");
             int jobs = Int(st, "jobs"), stuck = Int(st, "stuckJobs"), problems = Int(st, "problems"), dup = Int(st, "duplicates"), buy = Int(st, "buySoon");
+            int faint = Int(st, "suppliesSuspect");   // v2.42.2: Printer 1.4 - cartridges you saw print faint, whatever their level says
             if (!Has(st, "printers")) c.Line = Is(st, "checking") ? "Looking at your printers..." : "Running";
             else if (printers == 0) c.Line = "No printers yet";
             else if (paper > 0) { c.Line = paper == 1 ? "Out of paper" : Count(paper, "printer", "printers") + " out of paper"; c.LineLevel = 2; }
             else if (empty > 0) { c.Line = Count(empty, "cartridge", "cartridges") + " empty"; c.LineLevel = 2; }
+            else if (faint > 0) { c.Line = Count(faint, "cartridge", "cartridges") + " printing faint"; c.LineLevel = 1; }
             else if (stuck > 0) { c.Line = Count(stuck, "print job", "print jobs") + " stuck"; c.LineLevel = 2; }
             else if (jobs > 0) c.Line = "Printing " + Count(jobs, "job", "jobs");
             else if (low > 0) { c.Line = "Ink low on " + Count(low, "cartridge", "cartridges"); c.LineLevel = 1; }

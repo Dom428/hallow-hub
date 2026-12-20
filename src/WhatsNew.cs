@@ -13,6 +13,7 @@ namespace HallowHub
     {
         // Newest first. One or two short lines per version.
         public static readonly Tuple<string, string[]>[] Notes = {
+            Tuple.Create("2.42.2", new[] { "The Hallow Printer card says when a cartridge printed faint or nothing (Hallow Printer 1.4 asks after a quality report or a cleaning), even when its level looks fine." }),
             Tuple.Create("2.42.1", new[] { "Fixed: clicking Open or Play in the tray's quick menu could make Hub crash instead of opening." }),
             Tuple.Create("2.42", new[] { "Four new family members on the Hallow apps page: Hallow Messages, Printer and Calculator (Everyday) and Hallow NAS (Protect) - each with its live line, Open and Settings.",
                 "Printer's card says when the paper is out or the ink is low, NAS's when a drive, a service or a backup needs a look, and Messages' how many texts are unread." }),
