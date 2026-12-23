@@ -29,6 +29,7 @@ namespace HallowHub
         public string Text { get; private set; }
         public string[] Labels { get; private set; }   // the action(s) first, the safe choice last
         public bool Danger { get; private set; }
+        public FrameworkElement Extra { get; private set; }   // v2.44: something to show under the text (Hallow Vault's versions) - its own buttons keep Enter
         public bool InWindow { get; private set; }     // a window of its own (no app window to sit in)
         public FrameworkElement Card { get; private set; }
         public Button[] Buttons { get; private set; }  // same order as Labels
@@ -54,7 +55,13 @@ namespace HallowHub
         public static int Show(Window owner, string title, string text, bool danger, params string[] labels)
         {
             if (labels == null || labels.Length == 0) labels = new[] { "OK" };
-            var d = new HallowDialog { Title = title ?? "", Text = text ?? "", Labels = labels, Danger = danger };
+            return Show(owner, title, text, null, danger, labels);
+        }
+        // v2.44: the same with extra content under the text (a list the person reads or clicks in)
+        public static int Show(Window owner, string title, string text, FrameworkElement extra, bool danger, params string[] labels)
+        {
+            if (labels == null || labels.Length == 0) labels = new[] { "OK" };
+            var d = new HallowDialog { Title = title ?? "", Text = text ?? "", Labels = labels, Danger = danger, Extra = extra };
             bool inside = owner != null && owner.WindowState != WindowState.Minimized && owner.Content is UIElement && (Offscreen || (owner.IsVisible && owner.IsLoaded));
             var prev = Current; Current = d;
             try { return inside ? d.RunInside(owner) : d.RunWindow(owner); }
@@ -82,7 +89,7 @@ namespace HallowHub
         FrameworkElement Build(FrameworkElement at)
         {
             var card = new Border { Background = Res(at, "Panel", "#211E2A"), CornerRadius = new CornerRadius(10), Padding = new Thickness(22, 20, 22, 18),
-                MaxWidth = 440, Margin = new Thickness(16), HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
+                MaxWidth = Extra != null ? 560 : 440, Margin = new Thickness(16), HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
             var sp = new StackPanel();
             var head = new TextBlock { Text = Title, FontSize = 16, FontWeight = FontWeights.SemiBold, TextWrapping = TextWrapping.Wrap, Foreground = Res(at, "Text", "#ECE8F4") };
             sp.Children.Add(head);
@@ -92,6 +99,7 @@ namespace HallowHub
                 sp.Children.Add(new ScrollViewer { Content = body, MaxHeight = 340, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled,
                     Focusable = false, Margin = new Thickness(0, 8, 0, 0) });
             }
+            if (Extra != null) { Extra.Margin = new Thickness(0, 12, 0, 0); sp.Children.Add(Extra); }   // v2.44
             var row = new WrapPanel { HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 18, 0, 0) };
             KeyboardNavigation.SetDirectionalNavigation(row, KeyboardNavigationMode.Cycle);
             var btns = new Button[Labels.Length];
@@ -120,6 +128,7 @@ namespace HallowHub
             card.PreviewKeyDown += (s, e) =>
             {
                 if (e.Key == Key.Escape) { Cancel(); e.Handled = true; }
+                else if (e.Key == Key.Enter && Extra != null && Keyboard.FocusedElement is System.Windows.Controls.Primitives.ButtonBase && !Buttons.Contains(Keyboard.FocusedElement as Button)) { }   // v2.44: a button in the extra content takes its own Enter
                 else if (e.Key == Key.Enter) { int f = Array.IndexOf(Buttons, Keyboard.FocusedElement as Button); Press(f >= 0 ? f : Safe); e.Handled = true; }
             };
             // nothing behind the dialog reacts to keys while it's open (Tab and the arrows still move between its buttons)
@@ -131,7 +140,11 @@ namespace HallowHub
         // The card ready to draw on its own (snapshots of the tray / no-window form).
         public static FrameworkElement Preview(FrameworkElement at, string title, string text, bool danger, params string[] labels)
         {
-            var d = new HallowDialog { Title = title ?? "", Text = text ?? "", Labels = labels, Danger = danger };
+            return Preview(at, title, text, null, danger, labels);
+        }
+        public static FrameworkElement Preview(FrameworkElement at, string title, string text, FrameworkElement extra, bool danger, params string[] labels)   // v2.44
+        {
+            var d = new HallowDialog { Title = title ?? "", Text = text ?? "", Labels = labels, Danger = danger, Extra = extra };
             return d.Build(at);
         }
 

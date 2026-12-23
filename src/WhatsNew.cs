@@ -13,6 +13,8 @@ namespace HallowHub
     {
         // Newest first. One or two short lines per version.
         public static readonly Tuple<string, string[]>[] Notes = {
+            Tuple.Create("2.44", new[] { "Hallow Mixer's Hush on its card (what was muted, Hush / Bring sound back); Hallow Vault's versions, size and last backup per game with a read-only Versions list; Hallow Clips' library at a glance.",
+                "Install on a missing app's card lets Hallow Setup 1.18+ install that one app straight away." }),
             Tuple.Create("2.43", new[] { "Hallow Gear's card and tray line say how long each battery lasts (\"Mouse 64% - about 3 days left\") or when it's full, with each device's own low level.",
                 "Hallow Clock shows the sleep timer (start or cancel it from the card or the tray) and today's focus sessions; Hallow Fonts the activation sets that are on (Sets opens them); Switch and Photos share their new counts too." }),
             Tuple.Create("2.42.2", new[] { "The Hallow Printer card says when a cartridge printed faint or nothing (Hallow Printer 1.4 asks after a quality report or a cleaning), even when its level looks fine." }),

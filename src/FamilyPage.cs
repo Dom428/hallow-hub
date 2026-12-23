@@ -124,7 +124,8 @@ namespace HallowHub
             { "Financials", new[] { "running b", "vault b", "locked b", Offsite237 } },   // v2.37: Financials 1.4's off-PC backup
             { "Home", new[] { "running b", "configured b", "connected b", "entities n", "cameras n", "camerasOnline n", "alerts n", "demo b" } },
             { "Shield", new[] { "blockedToday n", "blockedWeek n", "browsers browsers" } },
-            { "Mixer", new[] { "spotifyAdMuted b", "adsMutedToday n" } },   // v2.20: Mixer 3.27 (counts only - never what played)
+            { "Mixer", new[] { "spotifyAdMuted b", "adsMutedToday n",   // v2.20: Mixer 3.27 (counts only - never what played)
+                "hushed b", "hushedChannels w:game|chat|music|media|other" } },   // v2.44: Mixer 3.31's Hush (Mixer's own channel words only)
             { "Gear", new[] { "running b", "game p", "devices gear" } },   // v2.20: model names and batteries only (never a Bluetooth id)
             { "Capture", new[] { "running b", "capturesToday n", "historyCount n", "paused b" } },   // v2.23: counts only - never clipboard content or a file name
             { "Display", new[] { "running b", "profileActive s", "game s", "profileCount n", "layoutKnown b", "testRunning b" } },   // v2.23: never window titles or programs
@@ -179,8 +180,9 @@ namespace HallowHub
                 "checking b", "lastCheck t", "volumes n", "volumesFull n", "fullestPercent n", "drives n", "driveWarnings n", "cpuPercent n", "memoryPercent n", "temperatureC n", "uptimeHours n",
                 "containers n", "containersRunning n", "hallowServices n", "servicesDown n", "serviceUpdates n", "phoneAppUpdates n", "backups n", "backupsStale n", "alerts n", "alertsNew n",
                 "storageFullSoon b", "fullSoonDays n", "updating b", "job e:agent|backup|down|drive|full|update", "agent b", "agentKeyOk b", "gameRunning b", "trayMode b" } },
-            { "Vault", new[] { "running b", "busy b", "games c" } },
-            { "Clips", new[] { "recording b", "seconds n", "clips c" } },
+            { "Vault", new[] { "running b", "busy b", "games vault", "lastBackupAt t", "lastBackupOk b" } },   // v2.44: per game (vaultGames) - its name and numbers only, never a path or a note
+            { "Clips", new[] { "recording b", "seconds n", "clips ct",   // v2.44: ct = the count and the newest clip's time (clipsNewest) - never a file, title or game
+                "library o:clips n;bytes z;favorites n;damaged n;freeBytes z;space e:ok|low|full|unknown" } },   // v2.44: Clips 1.18's library at a glance (libraryClips ...)
             { "Overlay", new[] { "visible b" } },
             { "Remote", new[] { "running b", "listening b", "paused b" } },
             { "Keys", new[] { "running b", "locked b", Offsite237 } },   // v2.37: Keys 2.26's off-PC backup
@@ -198,6 +200,8 @@ namespace HallowHub
                 foreach (var s in x.Substring(x.IndexOf(" o:") + 3).Split(';')) keys.Add(k + char.ToUpperInvariant(s[0]) + s.Substring(1, s.IndexOf(' ') - 1));
             }
             if (keys.Contains("accounts")) { keys.Add("accountErrors"); keys.Add("accountList"); }
+            foreach (var x in f.Where(x => x.EndsWith(" ct"))) keys.Add(x.Substring(0, x.IndexOf(' ')) + "Newest");   // v2.44: Clips' clipsNewest
+            if (f.Contains("games vault")) keys.Add("vaultGames");   // v2.44
             if (keys.Contains("needsUac")) { keys.Remove("needsUac"); keys.Add("uacConnect"); keys.Add("uacDisconnect"); }
             return keys;
         }
@@ -233,6 +237,10 @@ namespace HallowHub
                     else if (kind == "s") { if (s != null && ShortName.IsMatch(s.Trim()) && !s.Contains("@") && !s.Contains("://")) d[key] = s.Trim(); }
                     else if (kind == "p") d[key] = v is bool ? (bool)v : v != null && !(s != null && s.Trim().Length == 0);
                     else if (kind == "c") { var a = v as ArrayList; if (a != null) d[key] = (double)a.Count; }
+                    else if (kind == "z") { double x; if (v != null && !(v is string) && !(v is bool) && double.TryParse(Convert.ToString(v, CultureInfo.InvariantCulture), NumberStyles.Float, CultureInfo.InvariantCulture, out x) && x >= 0 && x < 1e16) d[key] = x; }   // v2.44: a size in bytes (past 1 TB too)
+                    else if (kind.StartsWith("w:")) { var a = v as ArrayList; if (a != null) { var ws = kind.Substring(2).Split('|'); d[key] = a.OfType<string>().Where(w => ws.Contains(w)).Distinct().ToList(); } }   // v2.44: a list of the app's own words
+                    else if (kind == "ct") { var a = v as ArrayList; if (a != null) { d[key] = (double)a.Count; var nw = NewestOf(a); if (nw != null) d[key + "Newest"] = nw.Value; } }   // v2.44
+                    else if (kind == "vault") { var a = v as ArrayList; if (a != null) { d[key] = (double)a.Count; d["vaultGames"] = VaultGames(a); } }   // v2.44
                     else if (kind == "accounts")
                     {
                         var a = v as ArrayList; if (a == null) continue;
@@ -291,7 +299,7 @@ namespace HallowHub
         }
 
         // what else a card needs to know (read by Describe(app), given straight to the pure Describe in tests)
-        public class Extra { public bool SetupThere, ShieldThere, BrowserShield; public string PlacesUrl; public PlacesHealth Places; }
+        public class Extra { public bool SetupThere, ShieldThere, BrowserShield; public string PlacesUrl; public PlacesHealth Places; public string SetupVersion; }   // v2.44: SetupVersion (only read for an app that isn't installed)
 
         // v2.20: Hallow Tasks 1.2+'s "quick" (a cached sample at most 5 s old) on a background thread, used while it's under 10 s old
         static Dictionary<string, object> quick; static DateTime quickAt; static bool quickBusy; static readonly object quickLock = new object();
@@ -317,6 +325,7 @@ namespace HallowHub
             var st = win || app == "Shield" ? Safe(app, Family.Status(app)) : null;
             if (app == "Tasks" && run && st != null) TasksQuick(st);   // v2.20
             var x = new Extra { SetupThere = Family.Installed("Setup"), PlacesUrl = placesUrl, Places = places };
+            if (x.SetupThere && !inst && app != "Places") x.SetupVersion = ExeVersion("Setup");   // v2.44
             if (app == "Shield") { try { x.ShieldThere = HubWindow.ShieldThere(); } catch { } }
             if (app == "Shield" && Family.Installed("Browser") && Family.Running("Browser")) x.BrowserShield = Str(Safe("Browser", Family.Status("Browser")), "shield") == "extension";
             return Describe(app, inst, run, inst ? ExeVersion(app) : null, st, x);
@@ -392,7 +401,7 @@ namespace HallowHub
         static CardAction InstallAction(string app, Extra x)
         {
             return new CardAction { Label = "Install", Kind = "install", Line = app,
-                Tip = x.SetupThere ? "Opens Hallow Setup - tick Hallow " + app + " there and click Install" : "Opens Hallow " + app + "'s releases page on GitHub - Hub downloads nothing itself" };
+                Tip = x.SetupThere ? (SetupInstallArgs(x.SetupVersion, app) != null ? "Hallow Setup installs Hallow " + app + " (its window opens and shows the progress; it downloads from the family's own GitHub releases)" : "Opens Hallow Setup - tick Hallow " + app + " there and click Install") : "Opens Hallow " + app + "'s releases page on GitHub - Hub downloads nothing itself" };
         }
 
         // v2.29.1: Hallow's own names for the VPN's protocols on screen (status.json and the pipe keep NordLynx / IKEv2)
@@ -552,6 +561,7 @@ namespace HallowHub
         {
             if (Is(st, "spotifyAdMuted")) { c.Line = "Spotify ad muted"; c.LineLevel = 1; } else c.Line = "Running";
             int n = Int(st, "adsMutedToday"); if (n > 0) c.Sub = Count(n, "ad muted today", "ads muted today");
+            MixerHush(c, st);   // v2.44: Mixer 3.31's Hush
         }
         // v2.20: Hallow Gear - its devices' batteries, "last known - 12 min ago" / "waiting for its battery report", and Refresh
         static readonly string[] GearKinds = { "mouse", "keyboard", "headset", "earbuds", "controller", "other" };
@@ -1145,8 +1155,10 @@ namespace HallowHub
                 case "Clips":
                     c.Line = Is(st, "recording") ? "Recording" + (Int(st, "seconds") > 0 ? " - keeps the last " + Int(st, "seconds") + " s" : "") : "Not recording";
                     if (Is(st, "recording")) c.LineLevel = 1;
-                    if (Has(st, "clips")) c.Sub = Count(Int(st, "clips"), "clip", "clips") + " saved"; break;
-                case "Vault": c.Line = Is(st, "busy") ? "Backing up..." : Has(st, "games") ? Count(Int(st, "games"), "game", "games") + " backed up" : "Running"; break;
+                    if (Has(st, "clips")) c.Sub = Count(Int(st, "clips"), "clip", "clips") + " saved";
+                    ClipsLibrary(c, st); break;   // v2.44: Clips 1.18's library
+                case "Vault": c.Line = Is(st, "busy") ? "Backing up..." : Has(st, "games") ? Count(Int(st, "games"), "game", "games") + " backed up" : "Running";
+                    VaultVersions(c, st); break;   // v2.44: versions, size and the last backup per game; Versions... (read only)
                 case "Remote": c.Line = Is(st, "paused") ? "Paused" : Has(st, "listening") ? (Is(st, "listening") ? "Your phone can connect" : "Not listening") : "Running"; break;
                 case "Keys": c.Line = Has(st, "locked") ? (Is(st, "locked") ? "Locked" : "Unlocked") : "Running"; break;
                 case "Guard":
@@ -1405,6 +1417,7 @@ namespace HallowHub
                     if (a.Line != null && (a.Line.StartsWith("https://") || a.Line.StartsWith("http://"))) OpenUrl(a.Line);
                     break;
                 case "places-set": placesEditing = true; FillFamily(true); break;
+                case "vault-versions": ShowVaultVersions(a.Line); break;   // v2.44: Hallow Vault's versions, read only (Line = a game, or null for the list of games)
             }
         }
         // v2.26: after an action that takes a while (Hallow Net's Diagnose), ask the app for "status" every 2 s - one background thread
@@ -1440,6 +1453,10 @@ namespace HallowHub
         {
             if (Family.Installed("Setup"))
             {
+                // v2.44: Hallow Setup 1.18+ takes "--install <App>" - its window opens and installs that one app (you watch it there)
+                var sa = FamilyBoard.SetupInstallArgs(FamilyBoard.ExeVersion("Setup"), app);
+                if (sa != null) try { Process.Start(new ProcessStartInfo(Family.Exe("Setup"), sa) { UseShellExecute = true }); Status("Hallow Setup is installing Hallow " + app + " - you can watch it there."); return; }
+                catch { }
                 try { Process.Start(new ProcessStartInfo(Family.Exe("Setup")) { UseShellExecute = true }); Status("Hallow Setup is open - tick Hallow " + app + " and click Install."); return; }
                 catch { }
             }

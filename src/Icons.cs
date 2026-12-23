@@ -33,6 +33,7 @@ namespace HallowHub
             { "New window", "plus" }, { "Downloads", "download" },                                                                                    // v2.25: Hallow Files' card
             { "Diagnose", "stethoscope" }, { "New image", "image" }, { "Open a picture...", "folder-open" }, { "New tab", "plus" }, { "Open a file...", "folder-open" }, { "Orphans", "broom" },   // v2.26: Net, Paint, Notes and Uninstall's cards
             { "Crashes", "triangle-exclamation" }, { "PC health", "heart-pulse" }, { "Switch windows", "window-restore" }, { "5-min timer", "hourglass-half" }, { "Dismiss", "bell" }, { "Snooze", "moon" }, { "Duplicates", "layer-group" },   // v2.27: Doctor, Switch, Clock and Fonts' cards (Updates' "Check now" is above)
+            { "Hush", "moon" }, { "Bring sound back", "volume-high" }, { "Versions...", "clock-rotate-left" }, { "Versions", "clock-rotate-left" }, { "All games", "list" },   // v2.44: Mixer's Hush, Vault's versions
             { "Sets", "tags" }, { "Sleep timer", "moon" }, { "Cancel sleep timer", "circle-xmark" },                                            // v2.43: Fonts' and Clock's cards
             { "Scan library", "arrows-rotate" }, { "Copy to NAS", "hard-drive" },                                                                     // v2.30: Hallow Photos' card
             { "Back up saves", "floppy-disk" }, { "Background and logo...", "image" }, { "A picture file...", "folder-open" },                          // v2.35: the game page

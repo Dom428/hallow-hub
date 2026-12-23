@@ -141,6 +141,13 @@ namespace HallowHub
             var rs = SmallBtn("Restore...", "Open Hallow Vault to pick a version to restore");
             rs.Click += (s, e) => StartApp("Vault");
             btns.Children.Add(bk); btns.Children.Add(rs);
+            // v2.44: Hallow Vault 1.18 lists every version of a game ("versions <game>") - read only, in Hub's own dialog
+            if (running && vg != null && Family.Num(vg, "versions") > 0 && FamilyBoard.VaultLists(vault))
+            {
+                var vb = new Button { Content = "Versions", Tag = "icon", Style = (Style)FindResource("Btn"), Width = 32, Height = 26, Padding = new Thickness(0), Margin = new Thickness(0, 0, 6, 0), ToolTip = "Versions - every saved version of " + name + " (when, size, why, its name - read only)" };
+                vb.Click += (s, e) => ShowVaultVersions(name);
+                btns.Children.Add(vb);
+            }
             body.Children.Add(btns);
             return card;
         }

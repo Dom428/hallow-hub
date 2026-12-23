@@ -6,6 +6,12 @@ HOW TO INSTALL
 3. Double-click INSTALL.bat (no admin needed - it installs to your user folder)
 4. Hallow Hub opens. It's in your Start menu and on your Desktop.
 
+WHAT'S NEW IN 2.44
+- Hallow Mixer's Hush: the card says when sound is hushed and what was muted, with Hush / Bring sound back.
+- Hallow Vault: versions, size and the last backup per game, and a read-only list of a game's versions (Versions...).
+- Hallow Clips: your clips library at a glance (how many, how big, the newest) and low space on the clips drive.
+- Install on a missing app's card lets Hallow Setup 1.18+ install that app straight away.
+
 WHAT'S NEW IN 2.43
 - Hallow Gear's card and tray line say how long each battery lasts ("Mouse 64% - about 3 days left") or when it's full.
 - Hallow Clock: the sleep timer (start it or cancel it from the card or the tray) and today's focus sessions; Hallow Fonts: the activation

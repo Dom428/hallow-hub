@@ -63,6 +63,14 @@ All your games in one place - part of the Hallow family with [Hallow Mixer](http
 
 Built with the C# compiler that ships with Windows (.NET Framework 4.8): run `build.ps1`. No admin needed to install or run.
 
+## What's new in 2.44
+
+This round's family follow-ups on the Hallow apps page and the game page (an older app looks exactly as before; `FamilyCards244.cs`, checks in `family-244-checks.txt`):
+- **Hallow Mixer 3.31's Hush:** when sound is hushed the card says so in amber - "Hushed - only Chat plays" and what Hush muted ("Game, Music and System muted by Hush"); a **Hush** button (`hush on`) or **Bring sound back** (`hush off`), with Mixer's own answer on the status line. Bring sound back unmutes only what Hush muted.
+- **Hallow Vault 1.18:** the card shows the versions, their size and the last backup ("21 versions · 2.5 GB · last 2 h ago"), a failed last backup or damaged saves first, and every game's versions, size and last backup in the tooltip. **Versions...** (and a new button on a game page's Saves card) opens a read-only list from `versions <game>`: when, size, why, pinned, its name and the last check - restoring stays in Hallow Vault.
+- **Hallow Clips 1.18:** the library at a glance on the card ("1,234 clips · 19.8 GB · newest 2 h ago"), the clips drive running low or full in amber, favourites, damaged clips and free space in the tooltip.
+- **Install with Hallow Setup 1.18+:** Install on a missing app's card hands that one app to Setup (`--install <App>` - its window opens and installs it, you watch it there) instead of asking you to tick it. Older Setups open as before.
+
 ## What's new in 2.43
 
 Catching up with this round's family apps on the Hallow apps page and in the tray (numbers only - an older app looks exactly as before; `FamilyCards243.cs`, checks in `family-243-checks.txt`):
