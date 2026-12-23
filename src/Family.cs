@@ -220,7 +220,8 @@ namespace HallowHub
         }
     }
     // v2.4: One Hallow icon - what Hub's tray menu shows for the other Hallow apps
-    public class FamilyApp { public string App; public bool Running; public List<Dictionary<string, object>> Items = new List<Dictionary<string, object>>(); public bool Answered; public bool Known = true; }
+    public class FamilyApp { public string App; public bool Running; public List<Dictionary<string, object>> Items = new List<Dictionary<string, object>>(); public bool Answered; public bool Known = true;
+        public Dictionary<string, object> Status; }   // v2.43: Gear / Clock / Fonts - their status (through the privacy filter) for the line Hub adds to their submenu
     public static class FamilyTray
     {
         // v2.11: Hallow Keys; v2.13: Hallow Guard and Hallow Assist. The known apps keep this order (and get "Start" while they're closed).
@@ -269,6 +270,7 @@ namespace HallowHub
                 var f = fa;
                 var th = new Thread(() =>
                 {
+                    try { if (FamilyBoard.HasTrayLine(f.App)) f.Status = FamilyBoard.Safe(f.App, Family.Status(f.App)); } catch { }   // v2.43
                     try
                     {
                         var r = Family.Send(f.App, "menu", 300, 300);

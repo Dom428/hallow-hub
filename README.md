@@ -63,6 +63,15 @@ All your games in one place - part of the Hallow family with [Hallow Mixer](http
 
 Built with the C# compiler that ships with Windows (.NET Framework 4.8): run `build.ps1`. No admin needed to install or run.
 
+## What's new in 2.43
+
+Catching up with this round's family apps on the Hallow apps page and in the tray (numbers only - an older app looks exactly as before; `FamilyCards243.cs`, checks in `family-243-checks.txt`):
+- **Hallow Gear 1.6:** the card's line is the lowest battery with how long it lasts - "Mouse 64% - about 3 days left" - and the next one below it ("Headset 80% - full in ~40 min"); amber at each device's own low level; every device's estimate in the tooltip. The same line sits at the top of Gear's submenu in Hub's tray menu (click: open Gear).
+- **Hallow Clock 1.6:** the sleep timer ("Sleep timer 24 min left", counted from when Clock wrote it) and today's focus sessions ("Focus: 3 today · 1 h 15 min"); a moon button starts a 30-minute sleep timer (what happens then is what you picked in Clock) or cancels the running one (`sleep cancel`). In the tray: "Sleep timer 24 min left - Cancel" and "Focus: 3 today" (opens Clock's Focus page). Clock 1.3+'s pomodoro shows its round ("Pomodoro 2 of 4 - 12:34 left"); pinned world clocks in the tooltip.
+- **Hallow Fonts 1.4:** "1 activation set on" on the card, a Sets button (`open sets`), sets and history in the tooltip; "Fonts: 1 set on" in the tray (opens the Sets page).
+- **Hallow Switch 1.5:** the larger preview, the per-game exceptions and several-at-once counts in the tooltip. **Hallow Photos 1.2:** favourites and the 30-day Trash ("Last backup 2 h ago · 3 in Trash").
+- A line Hub adds to an app's tray submenu replaces the app's own item for the same command, so nothing is listed twice.
+
 ## What's new in 2.42.2
 
 - The Hallow Printer card shows "N cartridges printing faint" (amber) from Printer 1.4's `suppliesSuspect` count - after empty cartridges and paper out, before stuck jobs and low ink.

@@ -152,17 +152,21 @@ namespace HallowHub
             // v2.27: Hallow Switch - counts and states only (window titles and app names never leave it; its pipe has no list command).
             // hotkey is a key name like "Alt+`" - the short-name rule (s) doesn't allow the backtick, so it has its own pattern
             { "Switch", new[] { "running b", "windows n", "monitors n", "switches n", "hotkey r:^[A-Za-z0-9+`]{1,24}$", "hotkeyFallback b", "replaceAltTab b", "altTabHook b", "altTabPausedForGame b",
-                "altTabGaveUp b", "altTabFallbacks n", "gameRunning b" } },
+                "altTabGaveUp b", "altTabFallbacks n", "gameRunning b",
+                "preview b", "neverGames n", "alwaysGames n", "batchCloses n", "minimizes n", "pinMoves n" } },   // v2.43: Switch 1.5 (counts only - never which games)
             // v2.27: Hallow Clock - numbers only, never a timer / alarm label, a reminder's words or a game's name (Hub never asks for its "list")
             { "Clock", new[] { "running b", "timers n", "timersRunning n", "nextTimerSeconds n", "alarms n", "alarmsOn n", "nextAlarmMinutes n", "reminders n", "ringing n", "stopwatchRunning b", "laps n",
                 "worldClocks n", "gaming b", "overlay b",
-                "nextTimerEndsUnixMs u", "nextTimerTotalSeconds n", "timersPaused n", "ringingTimers n", "nextAlarmUnixMs u", "trayHosted b" } },   // v2.31: Clock 1.2's times (UTC Unix ms) and counts
+                "nextTimerEndsUnixMs u", "nextTimerTotalSeconds n", "timersPaused n", "ringingTimers n", "nextAlarmUnixMs u", "trayHosted b",   // v2.31: Clock 1.2's times (UTC Unix ms) and counts
+                "pomodoroOn b", "pomodoroRound n", "pomodoroRounds n", "pomodoroBreak b",   // v2.43: Clock 1.3's pomodoro (round numbers only)
+                "focusToday n", "focusMinutesToday n", "sleepTimerOn b", "sleepTimerSeconds n", "sleepCountdown b", "worldClocksPinned n" } },   // v2.43: Clock 1.6 - focus today, the sleep timer, pinned world clocks (counts only)   // v2.31: Clock 1.2's times (UTC Unix ms) and counts
             // v2.27: Hallow Fonts - counts only, never a font name, a file name or a path
             { "Fonts", new[] { "running b", "families n", "styles n", "files n", "systemFiles n", "userFiles n", "variableFamilies n", "recentlyInstalled n", "duplicateGroups n", "favourites n", "collections n",
-                "comparing n", "installedThisSession n", "uninstalledThisSession n", "loading b", "busy b" } },
+                "comparing n", "installedThisSession n", "uninstalledThisSession n", "loading b", "busy b",
+                "sets n", "setsOn n", "historyEntries n" } },   // v2.43: Fonts 1.4's activation sets and history (counts only - never a set's name)
             // v2.30: Hallow Photos - counts, sizes and states only, never a file name, a folder, a phone's name, a place or the NAS path.
             // backingUp and nas are small objects: o: reads only the listed fields inside them, flattened (backingUpDone, nasState ...)
-            { "Photos", new[] { "running b", "photos n", "videos n", "bytes n", "albums n", "phones n", "waiting n", "lastBackup t", "receiving b", "scanning b",
+            { "Photos", new[] { "running b", "photos n", "videos n", "bytes n", "albums n", "phones n", "waiting n", "lastBackup t", "receiving b", "scanning b", "favourites n", "trash n",   // v2.43: Photos 1.2
                 "backingUp o:done n;total n", "nas o:on b;state e:off|waiting|ok|offline|error;pending n;lastCopy t" } },
             // v2.42: Messages, Printer, Calculator and NAS - counts and states only (never a name, number, text, document, printer, file or address)
             { "Messages", new[] { "running b", "link e:checking|notinstalled|notrunning|tooold|notpaired|messagesoff|nosmspermission|ready", "remoteInstalled b", "paired b",
@@ -563,7 +567,8 @@ namespace HallowHub
                 object b; double? bat = e.TryGetValue("battery", out b) && b != null && !(b is string) && !(b is bool) ? (double?)Math.Max(0, Math.Min(100, Family.Num(e, "battery"))) : null;
                 DateTime? at = Family.Time(e, "updated") ?? Family.Time(e, "lastSeen");
                 r.Add(new Dictionary<string, object> { { "kind", kind }, { "name", name }, { "battery", bat }, { "charging", Family.Bool(e, "charging") }, { "connected", Family.Bool(e, "connected") },
-                    { "asleep", Family.Bool(e, "asleep") }, { "lastKnown", Family.Bool(e, "lastKnown") }, { "waiting", Family.Bool(e, "waiting") }, { "at", at } });
+                    { "asleep", Family.Bool(e, "asleep") }, { "lastKnown", Family.Bool(e, "lastKnown") }, { "waiting", Family.Bool(e, "waiting") }, { "at", at },
+                    { "g16", e.ContainsKey("timeLeftMinutes") }, { "lowAt", GearNum(e, "lowAt", 100) }, { "leftMin", GearNum(e, "timeLeftMinutes", 60 * 1440) }, { "fullMin", GearNum(e, "fullInMinutes", 48 * 60) } });   // v2.43: Gear 1.6
             }
             return r;
         }
@@ -580,13 +585,17 @@ namespace HallowHub
             {
                 Func<Dictionary<string, object>, string> nm = d => Str(d, "name") ?? char.ToUpper(Str(d, "kind")[0]) + Str(d, "kind").Substring(1);
                 var withBat = devs.Where(d => d["battery"] != null).OrderBy(d => (double)d["battery"]).ToList();
-                c.Line = withBat.Count == 0 ? Count(devs.Count, "device", "devices") : string.Join(" \u00B7 ", withBat.Take(2).Select(d => nm(d) + " " + Math.Round((double)d["battery"]) + "%"));
-                if (withBat.Count > 0 && (double)withBat[0]["battery"] <= 20 && !Is(withBat[0], "charging")) c.LineLevel = 2;
+                // v2.43: Gear 1.6's estimate for the lowest one ("Mouse 64% - about 3 days left"); older Gears (or no estimate yet) as before
+                var est0 = withBat.Count > 0 ? GearEst(withBat[0]) : null;
+                c.Line = withBat.Count == 0 ? Count(devs.Count, "device", "devices") : est0 != null ? GearPct(withBat[0], nm) + " - " + est0 : string.Join(" \u00B7 ", withBat.Take(2).Select(d => nm(d) + " " + Math.Round((double)d["battery"]) + "%"));
+                if (withBat.Count > 0 && (double)withBat[0]["battery"] <= GearLowAt(withBat[0]) && !Is(withBat[0], "charging")) c.LineLevel = 2;
                 var waiting = devs.FirstOrDefault(d => Is(d, "waiting")); var known = withBat.FirstOrDefault(d => Is(d, "lastKnown"));
                 if (waiting != null) c.Sub = nm(waiting) + ": waiting for its battery report" + (game ? " (game running)" : "");
                 else if (known != null) { var at = When(known, "at"); c.Sub = nm(known) + ": last known" + (at != null ? " \u00B7 " + Ago(at.Value, DateTime.Now) : ""); }
+                else if (est0 != null && withBat.Count > 1) { var e1 = GearEst(withBat[1]); c.Sub = GearPct(withBat[1], nm) + (e1 != null ? " - " + e1 : "") + (withBat.Count > 2 ? " \u00B7 " + (withBat.Count - 2) + " more" : ""); }   // v2.43: the next one on the second line
                 else if (devs.Count > 2) c.Sub = Count(devs.Count, "device", "devices");
-                c.Tip = string.Join("\n", devs.Select(d => nm(d) + ": " + (d["battery"] != null ? Math.Round((double)d["battery"]) + "%" : "battery not known") + (Is(d, "charging") ? ", charging" : "") + (Is(d, "waiting") ? ", waiting for its battery report" : Is(d, "lastKnown") ? ", last known" : "")));
+                c.Tip = string.Join("\n", devs.Select(d => nm(d) + ": " + (d["battery"] != null ? Math.Round((double)d["battery"]) + "%" : "battery not known") + (Is(d, "charging") ? ", charging" : "") + (Is(d, "waiting") ? ", waiting for its battery report" : Is(d, "lastKnown") ? ", last known" : "")
+                    + (GearEst(d) != null ? ", " + GearEst(d) : "") + (Is(d, "g16") && Has(d, "lowAt") ? " (alerts at " + Int(d, "lowAt") + "%)" : "")));   // v2.43: Gear 1.6
             }
             c.Actions.Add(new CardAction { Label = "Refresh", Kind = "pipe", Line = "refresh", Enabled = !game, Tip = game ? "Hallow Gear doesn't read batteries during a game - it does after" : "Read the batteries now (at most once every 30 s)",
                 OkText = "Hallow Gear is reading the batteries.", FailText = "Hallow Gear didn't refresh", OkFrom = GearRefreshText });
@@ -959,6 +968,7 @@ namespace HallowHub
             if (win > 0) tip.Add(Count(win, "window", "windows") + (mon > 1 ? " on " + Count(mon, "monitor", "monitors") : "") + " the last time it opened");
             if (sw > 0) tip.Add(Count(sw, "switch", "switches") + " so far");
             int fb = Int(st, "altTabFallbacks"); if (fb > 0) tip.Add("Alt+Tab went to Windows' own " + Count(fb, "time", "times") + " (a game or a stuck hook)");
+            Switch243(tip, st);   // v2.43: Switch 1.5's preview, game exceptions and several-at-once
             tip.Add("Replace Alt+Tab is off unless you turn it on in Hallow Switch's Settings - never from Hub");
             tip.Add("Window titles and app names stay in Hallow Switch - Hub only sees counts");
             c.Tip = string.Join("\n", tip);
@@ -994,16 +1004,19 @@ namespace HallowHub
             DateTime? alarmAt = Has(st, "nextAlarmUnixMs") ? (DateTime?)Epoch.AddMilliseconds(Num(st, "nextAlarmUnixMs")) : null;
             int? alarmIn = alarmAt != null ? (int?)Math.Max(0, (int)Math.Ceiling((alarmAt.Value - now).TotalMinutes)) : Has(st, "nextAlarmMinutes") ? (int?)Int(st, "nextAlarmMinutes") : null;
             if (ringing > 0) { c.Line = ringingTimers > 0 && ringingTimers == ringing ? "Time's up" + (ringing > 1 ? " - " + ringing + " timers" : "") : ringing == 1 ? "Ringing now" : ringing + " ringing now"; c.LineLevel = 2; }
+            else if (Is(st, "pomodoroOn") && tr == 1) c.Line = ClockPomodoro(st) + (left != null ? " - " + ClockLeft(left.Value) + " left" : "");   // v2.43: Clock 1.3's pomodoro (the only timer running)
             else if (tr > 0) c.Line = Count(tr, "timer", "timers") + " running" + (left != null ? " - " + ClockLeft(left.Value) + " left" : "");
             else if (paused > 0) c.Line = Count(paused, "timer", "timers") + " paused";
             else if (Is(st, "stopwatchRunning")) c.Line = "Stopwatch running" + (laps > 0 ? " - " + Count(laps, "lap", "laps") : "");
             else c.Line = Has(st, "timers") ? "No timer running" : "Running";
             var parts = new List<string>();
+            var sleep = ClockSleep(st, now); if (sleep != null) parts.Add(sleep);   // v2.43: Clock 1.6's sleep timer first
             // v2.31: the alarm's time when Clock gives it ("Next alarm tomorrow 07:00"; today's also says how long until it) - the paused timers
             // and the countdown go in the tooltip, so the line fits a card
             string at = alarmAt != null ? ClockAt(alarmAt.Value.ToLocalTime(), now.ToLocalTime()) : null;
             if (alarmsOn > 0) parts.Add(alarmIn != null ? "Next alarm " + (at != null ? at + (at.Length <= 5 ? " (in " + ClockIn(alarmIn.Value) + ")" : "") : "in " + ClockIn(alarmIn.Value)) : Count(alarmsOn, "alarm on", "alarms on"));
             if (rem > 0) parts.Add(Count(rem, "reminder", "reminders"));
+            if (parts.Count == 0 && Int(st, "focusToday") > 0) parts.Add(ClockFocus(st));   // v2.43: Clock 1.6's focus sessions today
             if (parts.Count > 0) c.Sub = string.Join(" · ", parts);
             var tip = new List<string>();
             if (Has(st, "timers")) tip.Add("Timers: " + Int(st, "timers") + " (" + tr + " running" + (paused > 0 ? ", " + paused + " paused" : "") + "), alarms: " + Int(st, "alarms") + " (" + alarmsOn + " on), reminders: " + rem);
@@ -1012,6 +1025,7 @@ namespace HallowHub
             if (Is(st, "stopwatchRunning") && (ringing > 0 || tr > 0)) tip.Add("The stopwatch is running too");
             if (Is(st, "gaming")) tip.Add("A game is running: alerts never pop up over it" + (Is(st, "overlay") ? " - they show in the mini timer overlay" : ""));
             else if (Is(st, "overlay")) tip.Add("Mini timer overlay on");
+            Clock243Tip(tip, st);   // v2.43: focus today, pinned world clocks
             tip.Add("Labels and reminder words stay in Hallow Clock - Hub only sees numbers");
             c.Tip = string.Join("\n", tip);
             if (ringing > 0)
@@ -1024,6 +1038,7 @@ namespace HallowHub
                     OkText = "Hallow Clock: 5 more minutes.", FailText = "Hallow Clock didn't add the time", OkFrom = ClockQuickText });
             else c.Actions.Add(new CardAction { Label = "5-min timer", Kind = "pipe", Line = "timer 5", Tip = "Start a 5-minute timer in Hallow Clock (it rings even while you play - never over the game)",
                 OkText = "Hallow Clock started a 5-minute timer.", FailText = "Hallow Clock didn't start a timer" });
+            if (ringing == 0) ClockSleepAction(c, st);   // v2.43: Clock 1.6's sleep timer - start one, or cancel it
         }
         // v2.31: "07:00" today, "tomorrow 07:00", "Fri 07:00" within a week, else "12 Dec 07:00" (local time)
         public static string ClockAt(DateTime at, DateTime now)
@@ -1067,15 +1082,19 @@ namespace HallowHub
             else c.Line = Count(fam, "font family", "font families") + (sty > 0 ? " · " + Count(sty, "style", "styles") : "");
             if (Is(st, "busy")) { c.Sub = "Installing or removing fonts - let it finish"; c.SubLevel = 2; }
             else if (dup > 0) { c.Sub = Count(dup, "duplicate", "duplicates") + " to clean up"; c.SubLevel = 2; }
+            else if (Int(st, "setsOn") > 0) c.Sub = FontsSetsOn(st);   // v2.43: Fonts 1.4's activation sets
             else if (user > 0) c.Sub = Count(user, "font", "fonts") + " installed just for you";
             var tip = new List<string>();
             if (Has(st, "files")) tip.Add("Font files: " + Int(st, "files") + " (Windows: " + Int(st, "systemFiles") + ", just for you: " + user + ")");
             int vf = Int(st, "variableFamilies"), rec = Int(st, "recentlyInstalled"); if (vf > 0) tip.Add(Count(vf, "variable family", "variable families")); if (rec > 0) tip.Add(Count(rec, "family", "families") + " installed in the last 30 days");
             int fav = Int(st, "favourites"), col = Int(st, "collections"); if (fav > 0 || col > 0) tip.Add(Count(fav, "favourite", "favourites") + ", " + Count(col, "collection", "collections"));
+            Fonts243Tip(tip, st);   // v2.43: sets and history
             tip.Add("Windows' own fonts are never removed; font names stay in Hallow Fonts - Hub only sees counts");
             c.Tip = string.Join("\n", tip);
             c.Actions.Add(new CardAction { Label = "Duplicates", Kind = "pipe", Line = "open duplicates", Tip = "Duplicates - the same font in more than one file; Hallow Fonts keeps the newest (opens it - nothing is removed until you click there)",
                 OkText = "Opened the duplicates in Hallow Fonts.", FailText = "Hallow Fonts didn't open its Duplicates page" });
+            if (Has(st, "sets")) c.Actions.Add(new CardAction { Label = "Sets", Kind = "pipe", Line = "open sets", IconOnly = true, Tip = "Activation sets - fonts you turn on together for a project (opens Hallow Fonts' Sets page)",
+                OkText = "Opened the activation sets in Hallow Fonts.", FailText = "Hallow Fonts didn't open its Sets page" });   // v2.43: Fonts 1.4
         }
         // v2.30: Hallow Photos - how many photos and videos are backed up, a phone sending right now, the last backup and the NAS copy
         // (counts and states only - never a file name, a folder, a phone's name, a place or the NAS path)
@@ -1099,11 +1118,12 @@ namespace HallowHub
             else if (nasOn && nas == "offline") { c.Sub = "NAS not reachable - it tries again"; c.SubLevel = 2; }
             else if (nasOn && nas == "error") { c.Sub = "A NAS copy needs a look"; c.SubLevel = 2; }
             else if (Is(st, "scanning")) c.Sub = "Looking through your library";
-            else if (last != null) c.Sub = "Last backup " + Ago(last.Value, DateTime.Now);
+            else if (last != null) c.Sub = "Last backup " + Ago(last.Value, DateTime.Now) + (Int(st, "trash") > 0 ? " \u00B7 " + Int(st, "trash").ToString("#,0", CultureInfo.InvariantCulture) + " in Trash" : "");   // v2.43: Photos 1.2's 30-day Trash
             else if (Has(st, "phones") && phones == 0) c.Sub = "No phone set up yet";
             var tip = new List<string>();
             if (Has(st, "phones")) tip.Add(phones == 0 ? "No phone backs up here yet - pair Hallow Photos for Android with Hallow Remote's QR code" : Count(phones, "phone backs", "phones back") + " up here");
-            int albums = Int(st, "albums"), waiting = Int(st, "waiting"); if (albums > 0) tip.Add(Count(albums, "album", "albums"));
+            int albums = Int(st, "albums"), waiting = Int(st, "waiting"); if (albums > 0 || Int(st, "favourites") > 0) tip.Add(Photos243Albums(st));   // v2.43: + Photos 1.2's favourites
+            if (Int(st, "trash") > 0) tip.Add(Count(Int(st, "trash"), "item", "items") + " in Trash - Hallow Photos empties it after 30 days");
             if (waiting > 0) tip.Add(Count(waiting, "file", "files") + " waiting to be put in your library");
             if (nasOn)
             {

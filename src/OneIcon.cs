@@ -103,10 +103,21 @@ namespace HallowHub
             open.Click += (s, e) => FamilyMenuSend(fa.App, "open");
             sub.DropDownItems.Add(open);
             var items = fa.Answered ? fa.Items : new List<Dictionary<string, object>>();
+            // v2.43: Gear 1.6 / Clock 1.6 / Fonts 1.4 - a line from their status ("Mouse 64% - about 3 days left", "Sleep timer 25 min left - Cancel",
+            // "Fonts: 1 set on"); a click sends its command. The app's own item for the same command is left out. Older apps: nothing added.
+            var extras = FamilyBoard.TrayExtras(fa.App, fa.Status, items.Select(d => Family.Str(d, "id")));
+            foreach (var x in extras)
+            {
+                var line = x.Line; var mi = new WF.ToolStripMenuItem(Family.Pct(x.Label));
+                mi.Click += (s, e) => FamilyMenuSend(fa.App, line);
+                sub.DropDownItems.Add(mi);
+            }
+            var hide = new HashSet<string>(extras.Where(x => x.Hide != null).Select(x => x.Hide));
             if (items.Count > 0) sub.DropDownItems.Add(new WF.ToolStripSeparator());
             foreach (var d in items)
             {
                 var id = Family.Str(d, "id"); if (string.IsNullOrEmpty(id)) continue;
+                if (hide.Contains(id)) continue;
                 if (id == "-") { sub.DropDownItems.Add(new WF.ToolStripSeparator()); continue; }
                 var mi = new WF.ToolStripMenuItem(Family.Pct(Family.Str(d, "label")) ?? id);
                 object v;
