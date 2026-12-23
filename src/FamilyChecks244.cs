@@ -163,6 +163,9 @@ namespace HallowHub
                 var old = FamilyBoard.Describe("Clips", false, false, null, null, new FamilyBoard.Extra { SetupThere = true, SetupVersion = "1.10" });
                 ok(old.Actions.Any(a => a.Kind == "install" && a.Tip.StartsWith("Opens Hallow Setup - tick")), "Install's tooltip with an older Setup: as before");
 
+                // a check run never gets a real app's pipe name, even with no test folder set
+                ok(Snap.On && Family.PostFor(true, null).EndsWith(".test") && Family.PostFor(false, "x").EndsWith(".test") && !Family.PostFor(false, null).EndsWith(".test") && Family.PipeName("Mixer").EndsWith(".test"), "pipe names: a check run always gets the .test ones (" + Family.PipeName("Mixer") + ")");
+
                 // ---- the pipes (made-up Mixer and Vault)
                 if (!string.IsNullOrEmpty(Environment.GetEnvironmentVariable("HALLOW_FAMILY_TEST")))
                 {

@@ -37,7 +37,10 @@ namespace HallowHub
             if (TestDir != null) return Path.Combine(TestDir, "Hallow" + app);
             return Path.Combine(app == "Clips" ? Local : Roaming, "Hallow" + app);
         }
-        public static string PipeName(string app) { return "HallowFamily." + app + "." + Environment.UserName + (TestDir != null ? ".test" : ""); }
+        // v2.44: a snapshot/check run (Snap.On) always uses the ".test" names, whatever HALLOW_FAMILY_TEST says at that moment
+        public static string PostFor(bool snap, string testDir) { return "." + Environment.UserName + (snap || !string.IsNullOrEmpty(testDir) ? ".test" : ""); }
+        static string PipePost { get { return PostFor(Snap.On, TestDir); } }
+        public static string PipeName(string app) { return "HallowFamily." + app + PipePost; }
 
         // the app's status.json, or null (missing, half-written or not JSON)
         public static Dictionary<string, object> Status(string app)
@@ -80,7 +83,7 @@ namespace HallowHub
         {
             var r = new List<string>();
             const string pre = "HallowFamily.";
-            var post = "." + Environment.UserName + (TestDir != null ? ".test" : "");
+            var post = PipePost;
             FindData d; var h = FindFirstFile(@"\\.\pipe\*", out d);
             if (h == IntPtr.Zero || h == new IntPtr(-1)) return r;
             try
