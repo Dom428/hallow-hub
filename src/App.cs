@@ -26,14 +26,14 @@ using WF = System.Windows.Forms;
 [assembly: AssemblyTitle("Hallow Hub")]
 [assembly: AssemblyProduct("Hallow Hub")]
 [assembly: AssemblyDescription("All your games in one place, with playtime, Hallow Mixer presets and Hallow Toolkit game sessions")]
-[assembly: AssemblyVersion("2.44.0.0")]
-[assembly: AssemblyFileVersion("2.44.0.0")]
+[assembly: AssemblyVersion("2.45.0.0")]
+[assembly: AssemblyFileVersion("2.45.0.0")]
 
 namespace HallowHub
 {
     public static class Program
     {
-        public const string Version = "2.44";
+        public const string Version = "2.45";
         [STAThread]
         public static void Main(string[] args)
         {

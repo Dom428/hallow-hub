@@ -13,6 +13,7 @@ namespace HallowHub
     {
         // Newest first. One or two short lines per version.
         public static readonly Tuple<string, string[]>[] Notes = {
+            Tuple.Create("2.45", new[] { "Hallow Updates' card says how many waiting updates are big new versions, and its tooltip how many apps can't be updated from there (their own launcher does it)." }),
             Tuple.Create("2.44", new[] { "Hallow Mixer's Hush on its card (what was muted, Hush / Bring sound back); Hallow Vault's versions, size and last backup per game with a read-only Versions list; Hallow Clips' library at a glance.",
                 "Install on a missing app's card lets Hallow Setup 1.18+ install that one app straight away." }),
             Tuple.Create("2.43", new[] { "Hallow Gear's card and tray line say how long each battery lasts (\"Mouse 64% - about 3 days left\") or when it's full, with each device's own low level.",

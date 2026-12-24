@@ -42,6 +42,13 @@ namespace HallowHub
                 ok(off.Tip.Contains("Doesn't start with Windows"), "Updates 1.3: not starting with Windows says where to turn it on");
                 var nw = Card("Updates", "{\"running\":true,\"wingetFound\":false}");
                 ok(nw.Line.Contains("App Installer is missing") && !nw.Actions.First(a => a.Label == "Check now").Enabled, "Updates: no winget - Check now greyed");
+                // v2.45: Updates 1.4 / 1.4.1
+                var bigs = Card("Updates", "{\"running\":true,\"wingetFound\":true,\"updatesAvailable\":3,\"majorUpdates\":1,\"cantUpdateHere\":2}");
+                ok(bigs.Line == "3 updates available - 1 big" && bigs.Tip.Contains("1 is a big new version") && bigs.Tip.Contains("2 apps can't be updated from there"), "Updates 1.4: big and stuck updates (" + bigs.Line + ")");
+                var settled = Card("Updates", "{\"running\":true,\"wingetFound\":true,\"updatesAvailable\":0,\"majorUpdates\":0,\"cantUpdateHere\":1}");
+                ok(settled.Line == "Everything is up to date" && settled.LineLevel == 1 && settled.Tip.Contains("1 app can't be updated from there"), "Updates 1.4.1: a stuck app is only in the tooltip, never an alarm");
+                ok(old.Line.IndexOf("big") < 0 && !old.Tip.Contains("big new") && !old.Tip.Contains("from there"), "Updates 1.1 to 1.3: no mention of either");
+                ok(!FamilyBoard.Safe("Updates", Raw("{\"majorUpdates\":\"Contoso Secret\",\"cantUpdateHere\":[\"Contoso Secret\"]}")).Keys.Any(k => k == "majorUpdates" || k == "cantUpdateHere"), "Updates: names in the new fields are dropped");
                 var leak = FamilyBoard.Safe("Updates", Raw("{\"updatesAvailable\":1,\"apps\":[\"Contoso Secret\"],\"lastApp\":\"Contoso Secret\",\"startWithWindows\":\"C:\\\\x\\\\HallowUpdates.exe\",\"restartNeeded\":\"two\"}"));
                 ok(!leak.ContainsKey("apps") && !leak.ContainsKey("lastApp") && !leak.ContainsKey("startWithWindows") && !leak.ContainsKey("restartNeeded"), "Updates: the privacy filter drops names, paths and wrong types");
                 ok(new[] { "restartNeeded", "idleUpdate", "updatingWhileIdle", "startWithWindows" }.All(k => FamilyBoard.AllowedKeys("Updates").Contains(k)), "Updates: the new fields are on the allowed list");

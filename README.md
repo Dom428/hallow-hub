@@ -63,6 +63,10 @@ All your games in one place - part of the Hallow family with [Hallow Mixer](http
 
 Built with the C# compiler that ships with Windows (.NET Framework 4.8): run `build.ps1`. No admin needed to install or run.
 
+## What's new in 2.45
+
+- **Hallow Updates 1.4+:** the card says how many waiting updates are big new versions ("3 updates available - 1 big"); the tooltip says how many apps can't be updated from there and need their own launcher. Counts only, never an app name.
+
 ## What's new in 2.44
 
 This round's family follow-ups on the Hallow apps page and the game page (an older app looks exactly as before; `FamilyCards244.cs`, checks in `family-244-checks.txt`):

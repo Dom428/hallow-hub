@@ -149,7 +149,8 @@ namespace HallowHub
             // v2.27: Hallow Updates - counts and states only, never an app name, id, version or path
             { "Updates", new[] { "running b", "wingetFound b", "updatesAvailable n", "wingetUpdates n", "storeUpdates n", "hallowUpdates n", "ignored n", "pinned n", "agreementsNeeded b", "checking b",
                 "lastCheck t", "updating b", "queued n", "doneThisRun n", "failedThisRun n", "paused b", "waitingForGame b", "gameRunning b", "historyEntries n", "trayMode b",
-                "idleUpdate b", "updatingWhileIdle b", "restartNeeded n", "startWithWindows b" } },   // v2.31: Updates 1.2's idle / restart and 1.3's start with Windows
+                "idleUpdate b", "updatingWhileIdle b", "restartNeeded n", "startWithWindows b",   // v2.31: Updates 1.2's idle / restart and 1.3's start with Windows
+                "majorUpdates n", "cantUpdateHere n" } },   // v2.45: Updates 1.4 / 1.4.1 (counts only)
             // v2.27: Hallow Switch - counts and states only (window titles and app names never leave it; its pipe has no list command).
             // hotkey is a key name like "Alt+`" - the short-name rule (s) doesn't allow the backtick, so it has its own pattern
             { "Switch", new[] { "running b", "windows n", "monitors n", "switches n", "hotkey r:^[A-Za-z0-9+`]{1,24}$", "hotkeyFallback b", "replaceAltTab b", "altTabHook b", "altTabPausedForGame b",
@@ -936,7 +937,7 @@ namespace HallowHub
             if (noWinget) { c.Line = "Windows' App Installer is missing"; c.LineLevel = 2; }
             else if (!Has(st, "updatesAvailable")) c.Line = checking ? "Looking for updates..." : "Running";
             else if (n == 0) { c.Line = "Everything is up to date"; c.LineLevel = 1; }
-            else { c.Line = Count(n, "update", "updates") + " available"; c.LineLevel = 2; }
+            else { c.Line = Count(n, "update", "updates") + " available" + (Math.Min(n, Int(st, "majorUpdates")) > 0 ? " - " + Math.Min(n, Int(st, "majorUpdates")) + " big" : ""); c.LineLevel = 2; }
             int restart = Int(st, "restartNeeded");   // v2.31: Updates 1.2+
             if (updating && Is(st, "waitingForGame")) c.Sub = "Updating after your game closes";
             else if (updating && Is(st, "paused")) c.Sub = "Updates paused" + (q > 0 ? " - " + q + " left" : "");
@@ -949,6 +950,9 @@ namespace HallowHub
             else { var last = When(st, "lastCheck"); if (last != null) c.Sub = "Checked " + Ago(last.Value, DateTime.Now); }
             var tip = new List<string>();
             if (n > 0) tip.Add("Other apps: " + Int(st, "wingetUpdates") + ", Microsoft Store: " + Int(st, "storeUpdates") + ", Hallow apps: " + Int(st, "hallowUpdates"));
+            int big = Math.Min(n, Int(st, "majorUpdates")), stuck = Int(st, "cantUpdateHere");   // v2.45: Updates 1.4 / 1.4.1
+            if (big > 0) tip.Add(Count(big, "is a big new version", "are big new versions") + " - worth a look before updating");
+            if (stuck > 0) tip.Add(Count(stuck, "app", "apps") + " can't be updated from there - open the app itself, its own launcher updates it");
             if (done > 0) tip.Add(Count(done, "update", "updates") + " installed this time");
             int ign = Int(st, "ignored"), pin = Int(st, "pinned"); if (ign > 0 || pin > 0) tip.Add("Hidden: " + ign + " ignored, " + pin + " pinned");
             int hist = Int(st, "historyEntries"); if (hist > 0) tip.Add(Count(hist, "update", "updates") + " in its History");
