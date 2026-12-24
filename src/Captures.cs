@@ -166,7 +166,7 @@ namespace HallowHub
                 foreach (var o in new[] { Tuple.Create("all", "All " + (shots.Count + clips.Count)), Tuple.Create("shot", "Screenshots " + shots.Count), Tuple.Create("clip", "Clips " + clips.Count) })
                 {
                     var key = o.Item1;
-                    var p = new ToggleButton { Content = new TextBlock { Text = o.Item2 }, Style = (Style)FindResource("Pill"), Margin = new Thickness(4, 0, 0, 0), IsChecked = capShow == key, Padding = new Thickness(10, 3, 10, 4), FontSize = 11.5 };
+                    var p = new SwitchToggle { Content = new TextBlock { Text = o.Item2 }, Style = (Style)FindResource("Pill"), Margin = new Thickness(4, 0, 0, 0), IsChecked = capShow == key, Padding = new Thickness(10, 3, 10, 4), FontSize = 11.5 };
                     p.Click += (s, e) => { capShow = key; capAll = false; ShowCaptures(sel); };
                     pills.Children.Add(p);
                 }

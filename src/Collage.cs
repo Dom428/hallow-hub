@@ -146,7 +146,7 @@ namespace HallowHub
             foreach (var n in new[] { 3, 4, 5 }) collageGrid.Items.Add(new ComboBoxItem { Content = n + " × " + n, Tag = n });
             collageGrid.SelectedItem = collageGrid.Items.Cast<ComboBoxItem>().FirstOrDefault(i => (int)i.Tag == S.CollageGrid) ?? collageGrid.Items[1];
             opts.Children.Add(labelled("Grid", collageGrid));
-            collageTime = new CheckBox { Content = new TextBlock { Text = "Playtime", TextWrapping = TextWrapping.Wrap }, Style = (Style)FindResource("Switch"), IsChecked = S.CollageTime, Margin = new Thickness(0, 4, 0, 0) };
+            collageTime = new SwitchBox { Content = new TextBlock { Text = "Playtime", TextWrapping = TextWrapping.Wrap }, Style = (Style)FindResource("Switch"), IsChecked = S.CollageTime, Margin = new Thickness(0, 4, 0, 0) };
             opts.Children.Add(labelled("Under each cover", collageTime));
             sp.Children.Add(opts);
             // the preview

@@ -162,7 +162,7 @@ namespace HallowHub
             foreach (var o in new[] { Tuple.Create("all", "All"), Tuple.Create("done", "Unlocked"), Tuple.Create("locked", "Locked") })
             {
                 var key = o.Item1;
-                var p = new ToggleButton { Content = new TextBlock { Text = o.Item2 }, Style = (Style)FindResource("Pill"), Margin = new Thickness(4, 0, 0, 0), IsChecked = achListShow == key, Padding = new Thickness(10, 3, 10, 4), FontSize = 11.5 };
+                var p = new SwitchToggle { Content = new TextBlock { Text = o.Item2 }, Style = (Style)FindResource("Pill"), Margin = new Thickness(4, 0, 0, 0), IsChecked = achListShow == key, Padding = new Thickness(10, 3, 10, 4), FontSize = 11.5 };
                 p.Click += (s, e) => { achListShow = key; FillAchList(set); };
                 pills.Children.Add(p);
             }
@@ -306,7 +306,7 @@ namespace HallowHub
             foreach (var n in new[] { 30, 90 })
             {
                 var days = n;
-                var p = new ToggleButton { Content = new TextBlock { Text = n + " days" }, Style = (Style)FindResource("Pill"), Margin = new Thickness(4, 0, 0, 0), IsChecked = playDays == n, Padding = new Thickness(10, 3, 10, 4), FontSize = 11.5 };
+                var p = new SwitchToggle { Content = new TextBlock { Text = n + " days" }, Style = (Style)FindResource("Pill"), Margin = new Thickness(4, 0, 0, 0), IsChecked = playDays == n, Padding = new Thickness(10, 3, 10, 4), FontSize = 11.5 };
                 p.Click += (s, e) => { playDays = days; FillPlaytime(g); };
                 pills.Children.Add(p);
             }

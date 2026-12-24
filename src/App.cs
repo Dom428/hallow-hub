@@ -26,14 +26,14 @@ using WF = System.Windows.Forms;
 [assembly: AssemblyTitle("Hallow Hub")]
 [assembly: AssemblyProduct("Hallow Hub")]
 [assembly: AssemblyDescription("All your games in one place, with playtime, Hallow Mixer presets and Hallow Toolkit game sessions")]
-[assembly: AssemblyVersion("2.45.0.0")]
-[assembly: AssemblyFileVersion("2.45.0.0")]
+[assembly: AssemblyVersion("2.46.0.0")]
+[assembly: AssemblyFileVersion("2.46.0.0")]
 
 namespace HallowHub
 {
     public static class Program
     {
-        public const string Version = "2.45";
+        public const string Version = "2.46";
         [STAThread]
         public static void Main(string[] args)
         {
@@ -234,25 +234,25 @@ namespace HallowHub
             var more = moreBtn = new Button { Content = "More", Tag = "icon", Width = 36, Height = 36, Padding = new Thickness(0), Style = (Style)FindResource("Ghost"), ToolTip = "More: Big Picture, Surprise me, Storage, emulators, Steam account, refresh" };
             more.Click += (s, e) => { var m = MoreMenu(); m.PlacementTarget = more; m.Placement = PlacementMode.Bottom; m.IsOpen = true; };
             right.Children.Add(more);
-            gearBtn = new ToggleButton { Content = "Settings", Tag = "icon", Width = 36, Height = 36, Padding = new Thickness(0), Style = (Style)FindResource("Ghost"), ToolTip = "Settings" };
+            gearBtn = new SwitchToggle { Content = "Settings", Tag = "icon", Width = 36, Height = 36, Padding = new Thickness(0), Style = (Style)FindResource("Ghost"), ToolTip = "Settings" };
             gearBtn.Checked += (s, e) => { newsPanel.Visibility = Visibility.Collapsed; aboutPanel.Visibility = Visibility.Collapsed; wishPanel.Visibility = Visibility.Collapsed; if (friendsPanel != null) friendsPanel.Visibility = Visibility.Collapsed; if (statsBtn != null) statsBtn.IsChecked = false; if (storageBtn != null) storageBtn.IsChecked = false; if (familyBtn != null) familyBtn.IsChecked = false; settingsPanel.Visibility = Visibility.Visible; CheckLinks(); };
             gearBtn.Unchecked += (s, e) => settingsPanel.Visibility = Visibility.Collapsed;
             right.Children.Add(gearBtn);
             DockPanel.SetDock(right, Dock.Right); head.Children.Add(right);
             // the pages, as tabs
             var tabs = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Stretch };
-            libTab = new ToggleButton { Content = "LIBRARY", Style = (Style)FindResource("Tab"), IsChecked = true, ToolTip = "Your games" };
+            libTab = new SwitchToggle { Content = "LIBRARY", Style = (Style)FindResource("Tab"), IsChecked = true, ToolTip = "Your games" };
             libTab.Click += (s, e) => ShowLibrary();
             tabs.Children.Add(libTab);
             familyBtn = BuildFamilyButton();   // v2.17: the Hallow family page
             familyBtn.Content = "HALLOW APPS"; familyBtn.Style = (Style)FindResource("Tab"); familyBtn.Tag = null;
             foreach (var p in new[] { WidthProperty, HeightProperty, PaddingProperty, MarginProperty }) familyBtn.ClearValue(p);
             tabs.Children.Add(familyBtn);
-            statsBtn = new ToggleButton { Content = "STATS", Style = (Style)FindResource("Tab"), ToolTip = "Your playtime" };
+            statsBtn = new SwitchToggle { Content = "STATS", Style = (Style)FindResource("Tab"), ToolTip = "Your playtime" };
             statsBtn.Checked += (s, e) => { newsPanel.Visibility = Visibility.Collapsed; aboutPanel.Visibility = Visibility.Collapsed; wishPanel.Visibility = Visibility.Collapsed; if (friendsPanel != null) friendsPanel.Visibility = Visibility.Collapsed; gearBtn.IsChecked = false; if (storageBtn != null) storageBtn.IsChecked = false; if (familyBtn != null) familyBtn.IsChecked = false; FillStats(); statsPanel.Visibility = Visibility.Visible; };
             statsBtn.Unchecked += (s, e) => statsPanel.Visibility = Visibility.Collapsed;
             tabs.Children.Add(statsBtn);
-            storageBtn = new ToggleButton { Content = "STORAGE", Style = (Style)FindResource("Tab"), ToolTip = "Storage: what's on each drive, and what you could free up" };
+            storageBtn = new SwitchToggle { Content = "STORAGE", Style = (Style)FindResource("Tab"), ToolTip = "Storage: what's on each drive, and what you could free up" };
             storageBtn.Checked += (s, e) => { newsPanel.Visibility = Visibility.Collapsed; aboutPanel.Visibility = Visibility.Collapsed; wishPanel.Visibility = Visibility.Collapsed; if (friendsPanel != null) friendsPanel.Visibility = Visibility.Collapsed; gearBtn.IsChecked = false; statsBtn.IsChecked = false; if (familyBtn != null) familyBtn.IsChecked = false; FillStorage(); storagePanel.Visibility = Visibility.Visible; };
             storageBtn.Unchecked += (s, e) => storagePanel.Visibility = Visibility.Collapsed;
             tabs.Children.Add(storageBtn);
@@ -309,7 +309,7 @@ namespace HallowHub
             DockPanel.SetDock(playBtn, Dock.Left); bar1.Children.Add(playBtn);
             var acts = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
             Func<string, string, Button> ghost = (label, tip) => new Button { Content = label, Tag = "icon", Width = 38, Height = 38, Padding = new Thickness(0), Style = (Style)FindResource("Ghost"), Margin = new Thickness(2, 0, 0, 0), ToolTip = tip };
-            favBtn = new ToggleButton { Content = "Favorite", Tag = "icon", Width = 38, Height = 38, Padding = new Thickness(0), Style = (Style)FindResource("Ghost"), ToolTip = "Favorite" };
+            favBtn = new SwitchToggle { Content = "Favorite", Tag = "icon", Width = 38, Height = 38, Padding = new Thickness(0), Style = (Style)FindResource("Ghost"), ToolTip = "Favorite" };
             favBtn.Click += (s, e) => { if (sel == null) return; S.For(sel.Id).Favorite = favBtn.IsChecked == true; S.Save(); RefreshCard(sel); ShowHero(); if (S.Filter == "fav") RebuildGrid(); };
             acts.Children.Add(favBtn);
             var gset = ghost("Game settings", "Game settings: launch options, run as admin, collections, apps to close");
@@ -363,7 +363,7 @@ namespace HallowHub
                 Status(S.For(sel.Id).Preset == "" ? sel.Name + " leaves your mixer as it is." : sel.Name + " switches Hallow Mixer to \"" + S.For(sel.Id).Preset + "\" when it starts.");
             };
             c1.Children.Add(presetBox);
-            sessionBox = new CheckBox { Content = new TextBlock { Text = "Hallow Toolkit game session", TextWrapping = TextWrapping.Wrap }, Style = (Style)FindResource("Switch"), Margin = new Thickness(0) };
+            sessionBox = new SwitchBox { Content = new TextBlock { Text = "Hallow Toolkit game session", TextWrapping = TextWrapping.Wrap }, Style = (Style)FindResource("Switch"), Margin = new Thickness(0) };
             sessionBox.Click += (s, e) =>
             {
                 if (sel == null) return; S.For(sel.Id).GameSession = sessionBox.IsChecked == true; S.Save(); ShowStartSection();
@@ -416,8 +416,8 @@ namespace HallowHub
             foreach (var o in new[] { Tuple.Create(0.8, "Small"), Tuple.Create(1.0, "Medium"), Tuple.Create(1.25, "Large") }) sizeBox.Items.Add(new ComboBoxItem { Content = o.Item2, Tag = o.Item1 });
             sizeBox.SelectedItem = sizeBox.Items.Cast<ComboBoxItem>().OrderBy(i => Math.Abs((double)i.Tag - S.CardScale)).First();
             sizeBox.SelectionChanged += (s, e) => { var it = sizeBox.SelectedItem as ComboBoxItem; if (it == null || loading) return; S.CardScale = (double)it.Tag; S.Save(); RebuildGrid(); };
-            var gridV = new ToggleButton { Content = "Grid view", Tag = "icon", Width = 32, Height = 30, Padding = new Thickness(0), Style = (Style)FindResource("Ghost"), ToolTip = "Covers", IsChecked = S.View != "list" };
-            var listV = new ToggleButton { Content = "List view", Tag = "icon", Width = 32, Height = 30, Padding = new Thickness(0), Style = (Style)FindResource("Ghost"), ToolTip = "List", IsChecked = S.View == "list" };
+            var gridV = new SwitchToggle { Content = "Grid view", Tag = "icon", Width = 32, Height = 30, Padding = new Thickness(0), Style = (Style)FindResource("Ghost"), ToolTip = "Covers", IsChecked = S.View != "list" };
+            var listV = new SwitchToggle { Content = "List view", Tag = "icon", Width = 32, Height = 30, Padding = new Thickness(0), Style = (Style)FindResource("Ghost"), ToolTip = "List", IsChecked = S.View == "list" };
             densityBox = new ComboBox { Style = (Style)FindResource("Combo"), Width = 120, Margin = new Thickness(0, 0, 4, 0), ToolTip = "Row size (also the game list on the left)" };   // v2.35
             foreach (var o in new[] { Tuple.Create(false, "Comfortable"), Tuple.Create(true, "Compact") }) densityBox.Items.Add(new ComboBoxItem { Content = o.Item2, Tag = o.Item1 });
             densityBox.SelectedIndex = S.Compact ? 1 : 0;
@@ -535,7 +535,7 @@ namespace HallowHub
             foreach (var m in new[] { Tuple.Create("days", "14 days"), Tuple.Create("weeks", "Weeks"), Tuple.Create("months", "Months") })
             {
                 var key = m.Item1;
-                var chip = new ToggleButton { Content = m.Item2, Style = (Style)FindResource("Chip"), Padding = new Thickness(10, 2, 10, 3), FontSize = 11, Margin = new Thickness(6, 0, 0, 0), IsChecked = mode == key };
+                var chip = new SwitchToggle { Content = m.Item2, Style = (Style)FindResource("Chip"), Padding = new Thickness(10, 2, 10, 3), FontSize = 11, Margin = new Thickness(6, 0, 0, 0), IsChecked = mode == key };
                 chip.Click += (s, e) => { statsMode = key; FillStats(); };
                 seg.Children.Add(chip);
             }
@@ -831,7 +831,7 @@ namespace HallowHub
                     var ti = new System.Windows.Shapes.Path { Data = Icons.Get("tag"), Stretch = Stretch.Uniform, Width = 12, Height = 12, Margin = new Thickness(0, 0, 7, 0), VerticalAlignment = VerticalAlignment.Center };
                     cp.Children.Add(ti); cp.Children.Add(new TextBlock { Text = o.Item2, VerticalAlignment = VerticalAlignment.Center }); content = cp; ti.Width = 10; ti.Height = 10; ti.Margin = new Thickness(0, 0, 6, 0);
                 }
-                var c = new ToggleButton { Content = content, Style = (Style)FindResource("Pill"), Margin = new Thickness(0, 0, 4, 4), IsChecked = S.Filter == key };
+                var c = new SwitchToggle { Content = content, Style = (Style)FindResource("Pill"), Margin = new Thickness(0, 0, 4, 4), IsChecked = S.Filter == key };
                 if (key.StartsWith("col:")) ((System.Windows.Shapes.Path)((StackPanel)content).Children[0]).SetBinding(System.Windows.Shapes.Shape.FillProperty, new System.Windows.Data.Binding("Foreground") { Source = c });
                 c.Click += (s, e) => { S.Filter = key; S.Save(); foreach (ToggleButton x in chips.Children) x.IsChecked = x == c; RebuildGrid(); };
                 chips.Children.Add(c);
@@ -1144,7 +1144,7 @@ namespace HallowHub
                     {
                         var cp = copy;
                         var cl = CopyLast(copy);
-                        var chip = new ToggleButton { Content = copy.SourceName, Style = (Style)FindResource("Chip"), Margin = new Thickness(0, 0, 6, 0), IsChecked = copy == cur, Padding = new Thickness(10, 4, 10, 4),
+                        var chip = new SwitchToggle { Content = copy.SourceName, Style = (Style)FindResource("Chip"), Margin = new Thickness(0, 0, 6, 0), IsChecked = copy == cur, Padding = new Thickness(10, 4, 10, 4),
                             ToolTip = (copy.Drive != null ? copy.Drive + "  " : "") + copy.InstallDir + "\nLast played on this copy: " + (cl == null ? "not that Hub knows" : AgoLow(cl)) +
                                 (copy.SizeBytes > 0 ? "\n" + Size(copy.SizeBytes) : "") + (copy.UpdatedAt > DateTime.MinValue ? "\nUpdated " + copy.UpdatedAt.ToString("d MMM yyyy") : "") };
                         chip.Click += (o, e2) => { S.For(g.Id).PlayOn = cp.Id; S.Save(); ShowHero(); Status("Play starts " + g.Name + " on " + cp.SourceName + "."); };

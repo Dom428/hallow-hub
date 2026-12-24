@@ -205,7 +205,7 @@ namespace HallowHub
             // v2.32.1: the label is one line in the room next to the switch (it used to wrap word by word into a sliver of a column):
             // shorter words, cut with ... if it still doesn't fit, and the whole sentence in the tooltip
             var label = new TextBlock { Text = compactCards ? "This game" : "Show in this game", TextWrapping = TextWrapping.NoWrap, TextTrimming = TextTrimming.CharacterEllipsis };
-            var sw = new CheckBox { Content = label, Style = (Style)FindResource("Switch"), IsChecked = offName == null, Margin = new Thickness(0, -2, 0, 2), ToolTip = "Show Hallow Overlay in " + g.Name };
+            var sw = new SwitchBox { Content = label, Style = (Style)FindResource("Switch"), IsChecked = offName == null, Margin = new Thickness(0, -2, 0, 2), ToolTip = "Show Hallow Overlay in " + g.Name };
             ToolTipService.SetShowOnDisabled(sw, true);
             sw.IsEnabled = running;
             sw.Click += (s, e) =>

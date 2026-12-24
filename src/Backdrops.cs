@@ -114,7 +114,7 @@ namespace HallowHub
                 var file = new Button { Content = "A picture file...", Style = (Style)FindResource("Ghost"), HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(-6, 2, 0, 8), ToolTip = "Use a picture of your own (it's copied into Hub's folder)" };
                 file.Click += (s, e) => { lookPop.IsOpen = false; PickBackdropFile(lookFor); };
                 sp.Children.Add(file);
-                lookLogo = new CheckBox { Content = new TextBlock { Text = "Show the game's logo", TextWrapping = TextWrapping.Wrap }, Style = (Style)FindResource("Switch"), Margin = new Thickness(0, 2, 0, 0) };
+                lookLogo = new SwitchBox { Content = new TextBlock { Text = "Show the game's logo", TextWrapping = TextWrapping.Wrap }, Style = (Style)FindResource("Switch"), Margin = new Thickness(0, 2, 0, 0) };
                 lookLogo.Click += (s, e) => { if (lookFor == null || lookFilling) return; S.For(lookFor.Id).NoLogo = lookLogo.IsChecked != true; S.Save(); ShowHero(); FillLook(); };
                 sp.Children.Add(lookLogo);
                 lookNote = new TextBlock { Foreground = (Brush)FindResource("Muted"), FontSize = 11, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(52, 2, 0, 10) };

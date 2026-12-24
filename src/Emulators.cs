@@ -154,7 +154,7 @@ namespace HallowHub
                 var rm = new Button { Content = "Remove", Style = (Style)FindResource("Btn"), Padding = new Thickness(10, 3, 10, 3) };
                 rm.Click += (o, e) => { list.Remove(e0); Fill(); };
                 DockPanel.SetDock(rm, Dock.Right); bottom.Children.Add(rm);
-                var sub = new CheckBox { Content = new TextBlock { Text = "Also look one folder down" }, IsChecked = e0.Subfolders, Style = (Style)FindResource("Switch"), Margin = new Thickness(0) };
+                var sub = new SwitchBox { Content = new TextBlock { Text = "Also look one folder down" }, IsChecked = e0.Subfolders, Style = (Style)FindResource("Switch"), Margin = new Thickness(0) };
                 sub.Click += (o, e) => e0.Subfolders = sub.IsChecked == true;
                 bottom.Children.Add(sub);
                 Grid.SetRow(bottom, row); Grid.SetColumnSpan(bottom, 3); g.Children.Add(bottom);

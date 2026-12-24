@@ -78,7 +78,7 @@ namespace HallowHub
                 Foreground = (Brush)FindResource("Muted"), FontSize = 11, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 5, 0, 14) });
             args.IsEnabled = argsWork;
             // admin
-            var admin = new CheckBox { Content = new TextBlock { Text = "Run as administrator", TextWrapping = TextWrapping.Wrap }, Style = (Style)FindResource("Switch"), IsChecked = d.Admin, IsEnabled = exeLaunch };
+            var admin = new SwitchBox { Content = new TextBlock { Text = "Run as administrator", TextWrapping = TextWrapping.Wrap }, Style = (Style)FindResource("Switch"), IsChecked = d.Admin, IsEnabled = exeLaunch };
             sp.Children.Add(admin);
             sp.Children.Add(new TextBlock { Text = exeLaunch ? "Windows asks you to allow it each time (only some old games need this)." : "Only for games started from their .exe - Steam, Battle.net and Epic start games themselves.",
                 Foreground = (Brush)FindResource("Muted"), FontSize = 11, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(52, 0, 0, 14) });
@@ -108,7 +108,7 @@ namespace HallowHub
                 foreach (var c in all)
                 {
                     var name = c;
-                    var chip = new ToggleButton { Content = name, Style = (Style)FindResource("Chip"), Margin = new Thickness(0, 0, 6, 6), IsChecked = chosen.Contains(name), Padding = new Thickness(12, 5, 12, 5) };
+                    var chip = new SwitchToggle { Content = name, Style = (Style)FindResource("Chip"), Margin = new Thickness(0, 0, 6, 6), IsChecked = chosen.Contains(name), Padding = new Thickness(12, 5, 12, 5) };
                     chip.Click += (o, e) => { if (chip.IsChecked == true) chosen.Add(name); else chosen.Remove(name); };
                     tags.Children.Add(chip);
                 }
@@ -161,7 +161,7 @@ namespace HallowHub
                 if (dlg.ShowDialog(this) == true && !apps.Contains(dlg.FileName, StringComparer.OrdinalIgnoreCase)) { apps.Add(dlg.FileName); fillApps(); }
             };
             sp.Children.Add(addApp);
-            var keep = new CheckBox { Content = new TextBlock { Text = "Leave them open when the game closes", TextWrapping = TextWrapping.Wrap }, Style = (Style)FindResource("Switch"), IsChecked = d.KeepOpen };
+            var keep = new SwitchBox { Content = new TextBlock { Text = "Leave them open when the game closes", TextWrapping = TextWrapping.Wrap }, Style = (Style)FindResource("Switch"), IsChecked = d.KeepOpen };
             sp.Children.Add(keep);
             sp.Children.Add(new TextBlock { Text = "Apps that were already running are never closed. Closing is like clicking X, so they can still ask to save.", Foreground = (Brush)FindResource("Muted"), FontSize = 11, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(52, 0, 0, 14) });
             // v2.12: apps to close when the game starts (a launch checklist), opened again after
@@ -208,7 +208,7 @@ namespace HallowHub
             };
             shutBtns.Children.Add(addRunning); shutBtns.Children.Add(addShut); sp.Children.Add(shutBtns);
             // v2.38: ask first (on unless you turn it off), and open them again / ask / leave them closed when the game closes
-            var askFirst = new CheckBox { Content = new TextBlock { Text = "Ask me before closing them", TextWrapping = TextWrapping.Wrap }, Style = (Style)FindResource("Switch"), IsChecked = !d.CloseNoAsk };
+            var askFirst = new SwitchBox { Content = new TextBlock { Text = "Ask me before closing them", TextWrapping = TextWrapping.Wrap }, Style = (Style)FindResource("Switch"), IsChecked = !d.CloseNoAsk };
             sp.Children.Add(askFirst);
             sp.Children.Add(new TextBlock { Text = "When you press Play, Hub asks before it closes anything that's open (an app might have unsaved work). Off: they close without asking.", Foreground = (Brush)FindResource("Muted"), FontSize = 11, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(52, 0, 0, 10) });
             var reopenRow = new DockPanel { Margin = new Thickness(0, 0, 0, 4) };

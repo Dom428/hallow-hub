@@ -22,7 +22,7 @@ namespace HallowHub
             var t = new StackPanel();
             t.Children.Add(new TextBlock { Text = title, FontSize = 13, TextWrapping = TextWrapping.Wrap });
             if (!string.IsNullOrEmpty(desc)) t.Children.Add(new TextBlock { Text = desc, FontSize = 11.5, Foreground = (Brush)FindResource("Muted"), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 2, 0, 0), LineHeight = 16 });
-            return new CheckBox { Content = t, IsChecked = on, Style = (Style)FindResource("SwitchRow") };
+            return new SwitchBox { Content = t, IsChecked = on, Style = (Style)FindResource("SwitchRow") };
         }
         CheckBox Sw(Panel rows, string title, string desc, bool on, Action<bool> set)
         {

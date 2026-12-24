@@ -58,7 +58,7 @@ namespace HallowHub
 
         FrameworkElement BuildFilterButton()
         {
-            filterBtn = new ToggleButton { Style = (Style)FindResource("Chip"), Margin = new Thickness(0, 0, 10, 0), VerticalAlignment = VerticalAlignment.Center, ToolTip = "Filter by store, size, last played and playtime - together" };
+            filterBtn = new SwitchToggle { Style = (Style)FindResource("Chip"), Margin = new Thickness(0, 0, 10, 0), VerticalAlignment = VerticalAlignment.Center, ToolTip = "Filter by store, size, last played and playtime - together" };
             filterBody = new StackPanel();
             filterPop = new Popup { StaysOpen = false, AllowsTransparency = true, Placement = PlacementMode.Bottom, VerticalOffset = 8, PlacementTarget = filterBtn,
                 Child = new Border { Width = 380, Background = B("#241E2E"), BorderBrush = B("#3A3248"), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(12), Padding = new Thickness(16, 12, 16, 14), Child = filterBody,
@@ -91,7 +91,7 @@ namespace HallowHub
             {
                 var one = AllCopies().FirstOrDefault(c => c.Source == src); if (one == null) continue;
                 var key = src;
-                var t = new ToggleButton { Content = one.SourceName, Style = (Style)FindResource("Chip"), Margin = new Thickness(0, 0, 6, 6), Padding = new Thickness(10, 3, 10, 3), IsChecked = S.FStores.Contains(src) };
+                var t = new SwitchToggle { Content = one.SourceName, Style = (Style)FindResource("Chip"), Margin = new Thickness(0, 0, 6, 6), Padding = new Thickness(10, 3, 10, 3), IsChecked = S.FStores.Contains(src) };
                 t.Click += (s, e) => { if (t.IsChecked == true) { if (!S.FStores.Contains(key)) S.FStores.Add(key); } else S.FStores.Remove(key); S.Save(); RebuildGrid(); UpdateFilterButton(); };
                 stores.Children.Add(t);
             }
@@ -112,7 +112,7 @@ namespace HallowHub
                 foreach (var t0 in grp.Item2)
                 {
                     var tag = t0;
-                    var tb = new ToggleButton { Content = tag, Style = (Style)FindResource("Chip"), Margin = new Thickness(0, 0, 6, 6), Padding = new Thickness(10, 3, 10, 3), IsChecked = S.FTags.Contains(tag) };
+                    var tb = new SwitchToggle { Content = tag, Style = (Style)FindResource("Chip"), Margin = new Thickness(0, 0, 6, 6), Padding = new Thickness(10, 3, 10, 3), IsChecked = S.FTags.Contains(tag) };
                     tb.Click += (s, e) => { if (tb.IsChecked == true) { if (!S.FTags.Contains(tag)) S.FTags.Add(tag); } else S.FTags.Remove(tag); S.Save(); RebuildGrid(); UpdateFilterButton(); };
                     wp.Children.Add(tb);
                 }
@@ -130,7 +130,7 @@ namespace HallowHub
             for (int i = 0; i + 1 < opts.Length; i += 2)
             {
                 var val = opts[i];
-                var t = new ToggleButton { Content = opts[i + 1], Style = (Style)FindResource("Chip"), Margin = new Thickness(0, 0, 6, 6), Padding = new Thickness(10, 3, 10, 3), IsChecked = get() == val };
+                var t = new SwitchToggle { Content = opts[i + 1], Style = (Style)FindResource("Chip"), Margin = new Thickness(0, 0, 6, 6), Padding = new Thickness(10, 3, 10, 3), IsChecked = get() == val };
                 t.Click += (s, e) => { set(val); S.Save(); foreach (var x in all) x.IsChecked = x == t; RebuildGrid(); UpdateFilterButton(); };
                 all.Add(t); wp.Children.Add(t);
             }

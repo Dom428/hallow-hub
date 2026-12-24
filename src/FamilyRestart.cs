@@ -61,7 +61,7 @@ namespace HallowHub
             foreach (var kv in inst)
             {
                 var app = kv.Key; bool on; lock (S.RestartOptOut) on = !S.RestartOptOut.Contains(app, StringComparer.OrdinalIgnoreCase);
-                var t = new ToggleButton { Content = app, IsChecked = on, Style = (Style)FindResource("Chip"), Margin = new Thickness(0, 0, 5, 5), Padding = new Thickness(9, 3, 9, 3), FontSize = 11,
+                var t = new SwitchToggle { Content = app, IsChecked = on, Style = (Style)FindResource("Chip"), Margin = new Thickness(0, 0, 5, 5), Padding = new Thickness(9, 3, 9, 3), FontSize = 11,
                     ToolTip = FamilyRestarter.NoteOnly.Contains(app) ? "Hallow " + app + " is never reopened by itself - Hub only tells you it was updated (off: not even that)" :
                         FamilyTray.IsWindowed(app) ? "Open Hallow " + app + " again after an update" + (app == "Paint" ? ", with the unsaved pictures it kept" : app == "Notes" ? ", with its tabs and unsaved text" : app == "Uninstall" || app == "Doctor" || app == "Fonts" ? "" : ", with the tabs it saved") + " (off: leave it closed)" : "Start Hallow " + app + " again after an update (off: leave it closed)" };   // v2.25: Files; v2.26: Paint, Notes, Uninstall; v2.27: Doctor, Fonts
                 t.Click += (s, e) =>

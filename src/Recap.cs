@@ -118,7 +118,7 @@ namespace HallowHub
             foreach (var m in modes)
             {
                 var key = m.Item1;
-                var p = new ToggleButton { Content = new TextBlock { Text = m.Item2 }, Style = (Style)FindResource("Pill"), Margin = new Thickness(4, 0, 0, 0), IsChecked = recapMode == key, Padding = new Thickness(10, 3, 10, 4), FontSize = 11.5 };
+                var p = new SwitchToggle { Content = new TextBlock { Text = m.Item2 }, Style = (Style)FindResource("Pill"), Margin = new Thickness(4, 0, 0, 0), IsChecked = recapMode == key, Padding = new Thickness(10, 3, 10, 4), FontSize = 11.5 };
                 p.Click += (s, e) => { recapMode = key; FillStats(); };
                 right.Children.Add(p);
             }

@@ -6,6 +6,10 @@ HOW TO INSTALL
 3. Double-click INSTALL.bat (no admin needed - it installs to your user folder)
 4. Hallow Hub opens. It's in your Start menu and on your Desktop.
 
+WHAT'S NEW IN 2.46
+- Switches, tabs and option buttons work for screen readers and other accessibility tools: flipping one saves the
+  setting or opens the page, just like a click.
+
 WHAT'S NEW IN 2.45
 - Hallow Updates: its card says how many waiting updates are big new versions, and how many apps need their own launcher to update.
 
