@@ -84,7 +84,7 @@ namespace HallowHub
                 foreach (var id in got.Distinct())
                 {
                     var g = OwnedById("steam:" + id); if (g == null) continue;
-                    Owned.FillArt(g, id); g.LauncherHero = g.Hero; RefreshCard(g); if (sel == g) ShowHero();
+                    Owned.FillArt(g, id); g.LauncherHero = g.Hero; RefreshCard(g); if (IsSel(g)) ShowHero();
                 }
             };
             if (friendsSync) { try { work(); } catch { } done(); return; }

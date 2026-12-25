@@ -148,6 +148,7 @@ namespace HallowHub
                 FillBigCards(g);   // v2.36
             };
             bigJump = jg => { int ji = list.IndexOf(jg); if (ji < 0) { S.Filter = "all"; S.Save(); RebuildChips(); RebuildGrid(); list = Visible(); fill(); ji = list.IndexOf(jg); } if (ji >= 0) go(ji, true); };   // v2.36: an Up next game from the cards
+            bigRefresh = () => { var at = list.Count > 0 ? list[index].Id : null; list = Visible(); if (list.Count == 0) list = games.ToList(); fill(); go(Math.Max(0, list.FindIndex(x => x.Id == at)), false); };   // v2.47: a game started or stopped
             Action<int> filter = step =>
             {
                 var keys = BigFilters();
@@ -201,7 +202,7 @@ namespace HallowHub
             };
             big.Loaded += (s, e) => { fill(); go(index, false); timer.Start(); };
             big.SizeChanged += (s, e) => go(index, false);
-            big.Closed += (s, e) => { timer.Stop(); big = null; bsView = null; afterSizing = null; bigJump = null; bigCards = null; bigCardIdx = -1; ShowFromTray(); };
+            big.Closed += (s, e) => { timer.Stop(); big = null; bsView = null; afterSizing = null; bigJump = null; bigRefresh = null; bigCards = null; bigCardIdx = -1; ShowFromTray(); };
             HallowLook.Dress(big);
             big.WindowState = WindowState.Maximized;
             // snapshots: 1 = a collection, 2 = Storage, 3 = its "are you sure?" box

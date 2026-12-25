@@ -359,7 +359,7 @@ namespace HallowHub
                         if (s == null) continue;
                         var name = s.GetValue("gameName") as string; var dir = s.GetValue("path") as string; var exe = s.GetValue("exe") as string;
                         if (name == null || dir == null || !Directory.Exists(dir) || exe == null || !File.Exists(exe)) continue;
-                        yield return new Game { Id = "gog:" + id, Name = Clean(name), Source = "gog", InstallDir = dir.TrimEnd('\\'), Launch = exe, IconExe = exe };
+                        yield return new Game { Id = "gog:" + id, Name = Clean(name), Source = "gog", InstallDir = dir.TrimEnd('\\'), Launch = exe, IconExe = exe, Uninstall = s.GetValue("uninstallCommand") as string };
                     }
             }
         }
@@ -381,7 +381,7 @@ namespace HallowHub
                 var dir = m.Groups[1].Value.Trim().Replace('/', '\\'); if (!Directory.Exists(dir)) continue;
                 string name; if (!RiotNames.TryGetValue(product, out name)) name = product.Replace('_', ' ');
                 var exe = Directory.GetFiles(dir, "*.exe").OrderByDescending(f => new FileInfo(f).Length).FirstOrDefault();
-                yield return new Game { Id = "riot:" + product, Name = name, Source = "riot", InstallDir = dir.TrimEnd('\\'), Launch = client, Args = "--launch-product=" + product + " --launch-patchline=live", IconExe = exe };
+                yield return new Game { Id = "riot:" + product, Name = name, Source = "riot", InstallDir = dir.TrimEnd('\\'), Launch = client, Args = "--launch-product=" + product + " --launch-patchline=live", IconExe = exe, Uninstall = "\"" + client + "\" --uninstall-product=" + product + " --uninstall-patchline=live" };
             }
         }
         // ---- Xbox app (PC Game Pass): <drive>:\XboxGames\<game>\Content\MicrosoftGame.config, started through Windows' app list

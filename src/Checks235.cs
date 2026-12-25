@@ -181,8 +181,8 @@ namespace HallowHub
                 var opened = new List<string>(); GameUpdates.Open = (t, a) => { opened.Add((t + " " + a).Trim()); return null; };
                 StartUninstall(lk); StartUninstall(games.First(x => x.Source == "rockstar"));
                 var itchG = games.First(x => x.Id == "itch:4401"); StartUninstall(itchG); var itchSaid = statusText.Text;
-                ok(opened.Count == 2 && opened[0] == "C:\\Program Files (x86)\\Amazon Games\\App\\Amazon Game Remover.exe -m Game -p amzn1.adg.product.1111-2222" && opened[1].EndsWith("uninstall.exe -uninstall=hheist") && itchSaid.Contains("in the itch app") && games.Any(x => x.Id == "itch:4401"),
-                    "Uninstall hands Amazon and Rockstar games to their own uninstaller (recorded here: " + string.Join(" ; ", opened) + "); itch.io: says to use the itch app, removes nothing");
+                ok(opened.Count == 3 && opened[2] == "itch://games/4401" && opened[0] == "C:\\Program Files (x86)\\Amazon Games\\App\\Amazon Game Remover.exe -m Game -p amzn1.adg.product.1111-2222" && opened[1].EndsWith("uninstall.exe -uninstall=hheist") && itchSaid.Contains("in the itch app") && games.Any(x => x.Id == "itch:4401"),
+                    "Uninstall hands Amazon and Rockstar games to their own uninstaller (recorded here: " + string.Join(" ; ", opened) + "); itch.io: its page in the itch app, removes nothing itself");
                 GameUpdates.Open = keepOpen;
                 ok(GameUpdates.Plan(itchG).Target == null && GameUpdates.Plan(itchG).Says.Contains("itch app") && GameUpdates.Plan(lk).Says.Contains("Amazon Games"), "updates: left to their own apps, said in words (" + GameUpdates.Plan(itchG).Says + ")");
                 // playtime by process (made-up processes running from their folders)

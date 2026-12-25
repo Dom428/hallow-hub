@@ -6,6 +6,12 @@ HOW TO INSTALL
 3. Double-click INSTALL.bat (no admin needed - it installs to your user folder)
 4. Hallow Hub opens. It's in your Start menu and on your Desktop.
 
+WHAT'S NEW IN 2.47
+- A game you closed no longer stays on "Playing": the game list, its page and Big Picture all go back to Play
+  within seconds.
+- Storage > Remove works for EA app, Ubisoft, GOG and Riot games (it only opened their folder before), and opens the
+  right page for itch.io. The button says what it does, and the game leaves the list by itself once it is gone.
+
 WHAT'S NEW IN 2.46
 - Switches, tabs and option buttons work for screen readers and other accessibility tools: flipping one saves the
   setting or opens the page, just like a click.

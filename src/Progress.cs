@@ -207,7 +207,7 @@ namespace HallowHub
                     if (problem != null && !problem.Contains("today")) { S.HltbProblem = problem; S.Save(); }
                     else if (k2 && S.HltbProblem != "") { S.HltbProblem = ""; S.Save(); }
                     ShowHltbState();
-                    if (sel == g && !hltbEditing) FillHltb(g);
+                    if (IsSel(g) && !hltbEditing) FillHltb(g);
                 }));
             }) { IsBackground = true, Priority = ThreadPriority.BelowNormal }.Start();
         }

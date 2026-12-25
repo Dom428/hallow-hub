@@ -26,14 +26,14 @@ using WF = System.Windows.Forms;
 [assembly: AssemblyTitle("Hallow Hub")]
 [assembly: AssemblyProduct("Hallow Hub")]
 [assembly: AssemblyDescription("All your games in one place, with playtime, Hallow Mixer presets and Hallow Toolkit game sessions")]
-[assembly: AssemblyVersion("2.46.0.0")]
-[assembly: AssemblyFileVersion("2.46.0.0")]
+[assembly: AssemblyVersion("2.47.0.0")]
+[assembly: AssemblyFileVersion("2.47.0.0")]
 
 namespace HallowHub
 {
     public static class Program
     {
-        public const string Version = "2.46";
+        public const string Version = "2.47";
         [STAThread]
         public static void Main(string[] args)
         {
@@ -163,14 +163,14 @@ namespace HallowHub
             };
             SizeChanged += (s, e) => { if (WindowState == WindowState.Normal && IsLoaded) { S.WinW = ActualWidth; S.WinH = ActualHeight; } };
 
-            tracker.Started = g0 => { var m = Main(g0); if (m.Alts.Count > 0) { var dc = S.For(m.Id); dc.LastCopy = g0.Id; dc.LastCopyAt = DateTime.Now.ToString("o"); } OnStarted(m); }; tracker.Stopped = (g, since) => OnStopped(Main(g), since);
-            tracker.Counted = (g0, m) => { var g = Main(g0); S.For(g.Id).AddMinutes(m, DateTime.Now); S.Save(); RefreshCard(g); if (sel == g) ShowHero(); UpdateStatus(); };
+            tracker.Started = g0 => { var m = Current(g0); if (m.Alts.Count > 0) { var dc = S.For(m.Id); dc.LastCopy = g0.Id; dc.LastCopyAt = DateTime.Now.ToString("o"); } OnStarted(m); }; tracker.Stopped = (g, since) => OnStopped(Current(g), since);
+            tracker.Counted = (g0, m) => { var g = Current(g0); S.For(g.Id).AddMinutes(m, DateTime.Now); S.Save(); RefreshCard(g); if (IsSel(g)) ShowHero(); UpdateStatus(); };
             Rescan();
             if (!Snap.On)
             {
                 SetupTray();
                 poll = new DispatcherTimer { Interval = TimeSpan.FromSeconds(4) };
-                poll.Tick += (s, e) => { try { tracker.Poll(AllCopies().ToList()); CheckReminders(); } catch { } try { FlushRestartNotes(); } catch { } try { PollUpdates(); } catch { } if (starting != null && (DateTime.Now - startingAt).TotalSeconds > 90) { starting = null; ShowHero(); } };
+                poll.Tick += (s, e) => { PollGames(); try { CheckReminders(); } catch { } try { FlushRestartNotes(); } catch { } try { PollUpdates(); } catch { } if (starting != null && (DateTime.Now - startingAt).TotalSeconds > 90) { starting = null; ShowHero(); } };
                 poll.Start();
                 PreviewKeyDown += OnKey;
                 var padTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(60) }; padTimer.Tick += (s, e) => { try { TickPad(); } catch { } }; padTimer.Start();
@@ -178,7 +178,7 @@ namespace HallowHub
                 slow.Tick += (s, e) => { CheckLinks(); ShowFamily(false); WatchTheme(); CheckSales(false); IdleMeta(); CheckRecap(); RefreshPc(); WriteRecent(); if (sel != null && IsRunning(sel)) ShowHero(); };
                 slow.Start();
                 StartFriends();   // v2.39
-                Dispatcher.BeginInvoke(new Action(() => { try { tracker.Poll(AllCopies().ToList()); } catch { } CheckLinks(); RefreshPc(); WriteRecent(); }), DispatcherPriority.ApplicationIdle);
+                Dispatcher.BeginInvoke(new Action(() => { PollGames(); CheckLinks(); RefreshPc(); WriteRecent(); }), DispatcherPriority.ApplicationIdle);
                 IsVisibleChanged += (s, e) => { if (IsVisible) RefreshPc(); };
                 if (!startHidden) Show();
                 StartWatching(); StartFamilyServer(); WatchTheme(); PowerAfterStart(); StartRestarter();   // v2.19: keep the family running after updates
@@ -792,6 +792,7 @@ namespace HallowHub
             if (sel == null) sel = Sorted(games.Where(x => !S.For(x.Id).Hidden)).FirstOrDefault();
             NoteUpdatesDone(hadUpdate);   // v2.32: "<game> is up to date." once its update is done
             RebuildChips(); RebuildGrid(); ShowHero(); UpdateStatus();
+            SettleStorage();   // v2.47: an uninstalled game leaves Storage too
         }
 
         IEnumerable<Game> Sorted(IEnumerable<Game> list) { return SortedInner(list).OrderByDescending(g => S.For(g.Id).Pinned); }   // stable: pins first, rest as sorted
@@ -1296,7 +1297,7 @@ namespace HallowHub
             did.AddRange(PriorityOnStart(g, d));   // v2.38: the CPU priority you picked (never with kernel-level anti-cheat)
             OpenCompanions(g); ShareStart(g);
             Status(g.Name + " started" + (did.Count > 0 ? " - " + string.Join(", ", did) : "") + ".");
-            RefreshCard(g); if (g == sel) ShowHero(); UpdateTrayMenu();
+            DrawPlaying();   // v2.47: the game list and Big Picture too, also after a rescan
         }
         void OnStopped(Game g, DateTime since)
         {
@@ -1307,7 +1308,7 @@ namespace HallowHub
             var back = ReopenAfter(g);   // v2.12
             var pw = PowerOnStop(g);   // v2.14
             Status(g.Name + " closed" + (ended ? " - game session ended, everything is back" : "") + (back.Count > 0 ? " - opened " + string.Join(", ", back) + " again" : "") + (pw != null ? " - " + pw : "") + (d.Minutes >= 1 ? ". " + HubSettings.Duration(d.Minutes) + " played in total." : "."));
-            RefreshCard(g); if (g == sel) ShowHero(); UpdateTrayMenu();
+            DrawPlaying();   // v2.47: the game list and Big Picture too, also after a rescan
             if (updateAfter.Count > 0) Dispatcher.BeginInvoke(new Action(UpdatesAfterGame), DispatcherPriority.Background);   // v2.32: updates that waited for the game
         }
 
@@ -1799,6 +1800,8 @@ namespace HallowHub
                 File.WriteAllText(System.IO.Path.Combine(dir, "family-231-checks.txt"), FamilyChecks.Run231());
                 File.WriteAllText(System.IO.Path.Combine(dir, "family-242-checks.txt"), FamilyChecks242.Run());   // v2.42: the Messages, Printer, Calculator and NAS cards
                 File.WriteAllText(System.IO.Path.Combine(dir, "quick-2421-checks.txt"), Checks2421());
+                File.WriteAllText(System.IO.Path.Combine(dir, "playing-247-checks.txt"), Checks247());   // v2.47: nothing stays "Playing"
+                File.WriteAllText(System.IO.Path.Combine(dir, "remove-247-checks.txt"), RemoveChecks247());
                 try { Snap244(dir); } catch (Exception ex244) { File.WriteAllText(System.IO.Path.Combine(dir, "family244.err.txt"), ex244.ToString()); }   // v2.44: Mixer's Hush, Vault's versions, Clips' library, Setup --install
                 try { Snap243(dir); } catch (Exception ex243) { File.WriteAllText(System.IO.Path.Combine(dir, "family243.err.txt"), ex243.ToString()); }   // v2.43: Gear 1.6, Fonts 1.4, Clock 1.6, Switch 1.5, Photos 1.2 on the cards and in the tray   // v2.42.1: the tray quick menu closes once   // v2.31: the Updates and Clock cards against made-up status files
             }

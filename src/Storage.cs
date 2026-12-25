@@ -164,7 +164,7 @@ namespace HallowHub
             }
             var open = new Button { Content = "Open folder", Tag = "icon", Width = 30, Height = 28, Padding = new Thickness(0), Style = (Style)FindResource("Btn"), Margin = new Thickness(6, 0, 0, 0), ToolTip = "Open its folder" };
             open.Click += (s, e) => OpenFolder(c);
-            var un = new Button { Content = "Remove", Tag = "icon", Width = 30, Height = 28, Padding = new Thickness(0), Style = (Style)FindResource("Btn"), Margin = new Thickness(6, 0, 0, 0), ToolTip = "Uninstall through " + c.SourceName };
+            var un = new Button { Content = "Remove", Tag = "icon", Width = 30, Height = 28, Padding = new Thickness(0), Style = (Style)FindResource("Btn"), Margin = new Thickness(6, 0, 0, 0), ToolTip = c.Source == "custom" || c.Source == "rom" ? Removal.Plan(c).Button : "Uninstall through " + c.SourceName };
             un.Click += (s, e) => Uninstall(c);
             btns.Children.Add(open); btns.Children.Add(un);
             DockPanel.SetDock(btns, Dock.Right); row.Children.Add(btns);
@@ -175,7 +175,7 @@ namespace HallowHub
             DockPanel.SetDock(th, Dock.Left); row.Children.Add(th);
             var txt = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
             txt.Children.Add(new TextBlock { Text = main.Name + (main.Alts.Count > 0 ? "  (" + c.SourceName + ")" : ""), TextTrimming = TextTrimming.CharacterEllipsis });
-            txt.Children.Add(new TextBlock { Text = why ?? ((c.NeedsUpdate ? "update waiting   ·   " : "") + (RowLast(c) == null ? "no playtime recorded" : "last played " + AgoLow(RowLast(c)))), Foreground = (Brush)FindResource("Muted"), FontSize = 11, TextTrimming = TextTrimming.CharacterEllipsis });
+            txt.Children.Add(new TextBlock { Text = GoingNote(c) ?? why ?? ((c.NeedsUpdate ? "update waiting   ·   " : "") + (RowLast(c) == null ? "no playtime recorded" : "last played " + AgoLow(RowLast(c)))), Foreground = (Brush)FindResource("Muted"), FontSize = 11, TextTrimming = TextTrimming.CharacterEllipsis });
             row.Children.Add(txt);
             row.MouseLeftButtonUp += (s, e) => { if (e.OriginalSource is TextBlock || e.OriginalSource is Border) Select(main); };
             return row;
@@ -263,63 +263,11 @@ namespace HallowHub
             Status(err == null ? "Steam is checking " + Main(c).Name + "'s files and puts back what's missing." : "Couldn't open Steam: " + err);
         }
 
-        // uninstalling always goes through the game's own launcher, which asks again before it deletes anything
-        static string UninstallHow(Game c)
-        {
-            return c.Source == "steam" ? "Steam opens its own uninstall box - confirm there to remove it." :
-                c.Source == "battlenet" ? "Battle.net's uninstaller opens - follow it to remove this copy." :
-                c.Source == "epic" ? "Epic Games doesn't let other apps uninstall. Hub opens your Epic library so you can do it there." :
-                c.Source == "xbox" ? "Windows Settings opens this game's page - press Uninstall there. Hub doesn't remove packages itself." :   // v2.34
-                c.Source == "amazon" ? "Amazon Games' own remover opens - follow it to remove the game." :   // v2.35
-                c.Source == "rockstar" ? "The Rockstar Games Launcher's uninstaller opens - follow it to remove the game." :
-                c.Source == "itch" ? "Uninstall it in the itch app (the game's menu > Manage > Uninstall) - Hub doesn't delete game folders." :
-                "Hub only removes it from your library and opens its folder - delete the folder yourself if you want the space back.";
-        }
         // v2.34: Windows Settings' page for a Store package (its Advanced options, with Uninstall); the app list when the family isn't known
         public static string StoreUninstallLink(Game c) { return string.IsNullOrEmpty(c.PackageFamily) ? "ms-settings:appsfeatures" : "ms-settings:appsfeatures-app?" + c.PackageFamily; }
         string UninstallTitle(Game c) { var main = Main(c); return main.Name + (main.Alts.Count > 0 ? " (" + c.SourceName + " copy)" : "") + (c.SizeBytes > 0 ? " - " + Size(c.SizeBytes) : ""); }
-        void Uninstall(Game c)
-        {
-            if (!HallowDialog.Confirm(this, "Uninstall " + UninstallTitle(c) + "?", UninstallHow(c) + "\n\nYour playtime in Hub is kept.", "Uninstall", "Keep it", true)) return;
-            StartUninstall(c);
-        }
-        // after you said yes (here, or in Big Picture): hand it to the launcher
-        void StartUninstall(Game c)
-        {
-            var main = Main(c);
-            try
-            {
-                if (c.Source == "steam") Process.Start(new ProcessStartInfo("steam://uninstall/" + c.Id.Substring(6)) { UseShellExecute = true });
-                else if (c.Source == "battlenet")
-                {
-                    var u = (c.Uninstall ?? "").Trim(); string exe, args;
-                    if (u.StartsWith("\"")) { int q = u.IndexOf('"', 1); exe = u.Substring(1, q - 1); args = u.Substring(q + 1).Trim(); }
-                    else { int x = u.IndexOf(".exe", StringComparison.OrdinalIgnoreCase); exe = x > 0 ? u.Substring(0, x + 4) : u; args = x > 0 ? u.Substring(x + 4).Trim() : ""; }
-                    if (exe.Length > 0 && File.Exists(exe)) Process.Start(new ProcessStartInfo(exe, args) { UseShellExecute = true });
-                    else { Status("Couldn't find Battle.net's uninstaller - uninstall " + main.Name + " in Battle.net (gear next to Play > Uninstall)."); return; }
-                }
-                else if (c.Source == "epic") Process.Start(new ProcessStartInfo("com.epicgames.launcher://library") { UseShellExecute = true });
-                else if (c.Source == "xbox")   // v2.34: the package's own page in Windows Settings (Uninstall is there) - 2.33 only dropped it from the list
-                {
-                    var err = GameUpdates.Open(StoreUninstallLink(c), "");
-                    Status(err == null ? "Opened " + main.Name + " in Windows Settings - press Uninstall there. Your library updates by itself when it's gone." : "Couldn't open Windows Settings: " + err);
-                    return;
-                }
-                else if (c.Source == "amazon" || c.Source == "rockstar")   // v2.35: the store's own uninstaller (it asks before it removes anything)
-                {
-                    string exe, args; SplitCommand(c.Uninstall, out exe, out args);
-                    if (exe.Length == 0 || !(TestLibrary.On || File.Exists(exe))) { Status("Couldn't find " + c.SourceName + "'s uninstaller - uninstall " + main.Name + " in " + (c.Source == "amazon" ? "the Amazon Games app." : "the Rockstar Games Launcher.")); return; }
-                    var err = GameUpdates.Open(exe, args);
-                    if (err != null) { Status("Couldn't start the uninstall: " + err); return; }
-                }
-                else if (c.Source == "itch") { Status("Uninstall " + main.Name + " in the itch app: the game's menu > Manage > Uninstall. Hub doesn't delete game folders."); return; }
-                else { S.Custom.RemoveAll(x => x.Id == c.Id); S.Save(); OpenFolder(c); Rescan(); }
-                Status("Uninstall of " + main.Name + " started in " + c.SourceName + " - your library updates by itself when it's done.");
-            }
-            catch (Exception ex) { Status("Couldn't start the uninstall: " + ex.Message); }
-        }
         // v2.35: an uninstall command line -> its exe and its arguments ("C:\x\remover.exe" -m Game -p id)
-        static void SplitCommand(string cmd, out string exe, out string args)
+        public static void SplitCommand(string cmd, out string exe, out string args)
         {
             var u = (cmd ?? "").Trim();
             if (u.StartsWith("\"")) { int q = u.IndexOf('"', 1); if (q < 0) q = u.Length; exe = u.Substring(1, Math.Max(0, q - 1)); args = q < u.Length ? u.Substring(q + 1).Trim() : ""; }

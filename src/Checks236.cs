@@ -408,7 +408,7 @@ namespace HallowHub
                 ok(reps.Count == 1 && openedU.SequenceEqual(new[] { "steam://validate/3200001" }), "Repair (Steam only): Steam's Verify files for Rusty Rails (recorded: " + string.Join(", ", openedU) + ")");
                 GameUpdates.Open = keepOpen;
                 var removes = Descend<Button>(storageBody).Where(b => (b.Content as string) == "Remove").ToList();
-                ok(removes.Count > 0 && removes.All(b => ((string)b.ToolTip).StartsWith("Uninstall through ")), "each row's Remove is the usual Uninstall through its launcher (asks first)");
+                ok(removes.Count > 0 && removes.All(b => ((string)b.ToolTip).StartsWith("Uninstall through ") || (string)b.ToolTip == "Remove from Hub" || (string)b.ToolTip == "Open its folder"), "each row's Remove is the usual Uninstall through its launcher (asks first)");
                 storagePanel.Visibility = Visibility.Collapsed;
                 ok(cState() == cBefore, "the game folders are only looked at - all files unchanged, nothing deleted");
                 Apply(keepGames.ToList());

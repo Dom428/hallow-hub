@@ -49,7 +49,7 @@ namespace HallowHub
         {
             string name; var why = SavesBlock(g, out name);
             if (why != null) { Status(why); ShowSavesButton(sel); return; }
-            if (savesBtn != null && g == sel) savesBtn.IsEnabled = false;   // until Vault answers (the page is drawn again then)
+            if (savesBtn != null && IsSel(g)) savesBtn.IsEnabled = false;   // until Vault answers (the page is drawn again then)
             (sendFamily ?? FamilySend)("Vault", "backup " + name, "Hallow Vault is backing up " + name + "'s saves...", "Hallow Vault couldn't back up " + name);
         }
     }

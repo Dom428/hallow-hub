@@ -173,9 +173,9 @@ namespace HallowHub
         {
             var c = bsAsk; bsAsk = null; bsAskBox.Visibility = Visibility.Collapsed;
             if (!yes || c == null) return;
-            StartUninstall(c);
-            bsNote.Foreground = B("#6ED28C");
-            bsNote.Text = c.Source == "steam" || c.Source == "battlenet" ? c.SourceName + "'s uninstaller is open - finish it there (it may be behind this screen: B, then Alt+Tab)." : statusText.Text;
+            var err = StartUninstall(c);
+            bsNote.Foreground = B(err == null ? "#6ED28C" : "#F0BE5A");
+            bsNote.Text = err ?? (going.ContainsKey(c.Id) ? going[c.Id].Next + " (it may be behind this screen: B, then Alt+Tab)." : statusText.Text);
         }
         // keyboard and controller while Storage is open; true = handled
         bool BsKey(Key k)
