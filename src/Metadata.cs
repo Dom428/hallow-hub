@@ -41,6 +41,11 @@ namespace HallowHub
         static string FileFor(string id) { return Path.Combine(Dir, id + ".json"); }
         public static string ShotDir(string id) { return Path.Combine(Dir, id); }
         public static bool Fresh(string id) { try { var f = FileFor(id); return File.Exists(f) && (DateTime.Now - File.GetLastWriteTime(f)).TotalDays < 30; } catch { return false; } }
+        // v2.48: "Valve Anti-Cheat enabled" on the store page (category 8), from the saved copy - nothing is fetched here
+        public static bool HasVac(string id)
+        {
+            try { return Regex.IsMatch(id ?? "", "^[0-9]{1,10}$") && File.Exists(FileFor(id)) && Regex.IsMatch(File.ReadAllText(FileFor(id), Encoding.UTF8), "\"categories\"\\s*:\\s*\\[[^\\]]*\"id\"\\s*:\\s*8\\s*[,}]"); } catch { return false; }
+        }
         public static bool Have(string id) { try { return File.Exists(FileFor(id)); } catch { return false; } }
 
         public static GameMeta Cached(string id)
@@ -133,7 +138,7 @@ namespace HallowHub
             new Thread(() =>
             {
                 var m = SteamMeta.Fetch(id);
-                Dispatcher.BeginInvoke(new Action(() => { metaBusy.Remove(id); if (m != null) metas[id] = m; if (after != null) after(); }));
+                Dispatcher.BeginInvoke(new Action(() => { metaBusy.Remove(id); if (m != null) metas[id] = m; lock (acCache) acCache.Remove("steam:" + id); ScanAntiCheat(); if (sel != null && SteamId(sel) == id) ShowLive(sel); if (after != null) after(); }));
             }) { IsBackground = true, Priority = ThreadPriority.BelowNormal }.Start();
         }
         // ShowHero: the About button, and the details fetched a moment after you stop on a game

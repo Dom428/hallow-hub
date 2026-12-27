@@ -189,7 +189,7 @@ namespace HallowHub
             riotBox.SelectedItem = riotBox.Items.Cast<ComboBoxItem>().FirstOrDefault(i => (string)i.Tag == (S.RiotRegion ?? "")) ?? riotBox.Items[0];
             riotBox.SelectionChanged += (s, e) => { var it = riotBox.SelectedItem as ComboBoxItem; if (it != null) { S.RiotRegion = (string)it.Tag; S.Save(); ShowLive(sel); } };
             SettingRow(live, "Riot region", "Which of Riot's status pages to read for League of Legends and VALORANT.", riotBox);
-            Sw(live, "Anti-cheat badges", "Which anti-cheat a game ships, from the names of the files in its folder - nothing is opened, started or changed. Kernel-level ones are marked.", S.AntiCheatOn, v => { S.AntiCheatOn = v; if (v) ScanAntiCheat(); ShowLive(sel); });
+            Sw(live, "Anti-cheat badges", "Which anti-cheat a game ships, from its files, its Steam install script and its Steam store page - nothing is started or changed. Kernel-level ones are marked.", S.AntiCheatOn, v => { S.AntiCheatOn = v; if (v) ScanAntiCheat(); ShowLive(sel); });
             setBody.Children.Add(new TextBlock { Text = "Every lookup goes over HTTPS with only a Steam app id (nothing about you), and waits longer when a site asks Hub to slow down. Offline, the last known numbers stay, with their age.",
                 Foreground = (Brush)FindResource("Muted"), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(2, 8, 0, 0), FontSize = 11.5 });
 

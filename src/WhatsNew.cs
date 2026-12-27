@@ -13,6 +13,7 @@ namespace HallowHub
     {
         // Newest first. One or two short lines per version.
         public static readonly Tuple<string, string[]>[] Notes = {
+            Tuple.Create("2.48", new[] { "Anti-cheat is found in many more games: Hub looks deeper into the game's folder (Delta Force) and reads its Steam install script (THE FINALS)", "Counter-Strike 2 and other VAC games, and Overwatch, show the anti-cheat that's built in" }),
             Tuple.Create("2.47", new[] { "A game you closed no longer stays on \"Playing\": the game list, its page and Big Picture all go back to Play within seconds", "Storage > Remove works for EA app, Ubisoft, GOG and Riot games (it only opened their folder before) and opens the right page for itch.io; the button says what it does, and the game leaves the list by itself once it is gone" }),
             Tuple.Create("2.46", new[] { "Switches, tabs and option buttons work for screen readers and other accessibility tools: flipping one saves the setting or opens the page, just like a click" }),
             Tuple.Create("2.45", new[] { "Hallow Updates' card says how many waiting updates are big new versions, and its tooltip how many apps can't be updated from there (their own launcher does it)." }),

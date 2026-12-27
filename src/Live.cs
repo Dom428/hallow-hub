@@ -410,7 +410,7 @@ namespace HallowHub
         }
     }
 
-    // ================================================================ anti-cheat a game ships - READ ONLY: only the names in its folder
+    // ================================================================ anti-cheat a game uses - READ ONLY: the names in its folder, its own Steam install script, and Steam's store details Hub already has
     public static class AntiCheat
     {
         public class Found { public string Name, Evidence; public bool Kernel; }
@@ -418,7 +418,7 @@ namespace HallowHub
         static readonly object[][] Rules = {
             new object[] { "Easy Anti-Cheat", true, new[] { "easyanticheat", "easyanticheat_*", "easyanticheat*.exe", "easyanticheat*.sys", "easyanticheat*.dll", "start_protected_game.exe", "easyanticheat_eos*" } },
             new object[] { "BattlEye", true, new[] { "battleye", "beservice*.exe", "beclient*.dll", "bedaisy.sys" } },
-            new object[] { "ACE (Anti-Cheat Expert)", true, new[] { "anticheatexpert", "ace-base*.sys", "ace-*.sys", "sguard*.exe", "acebase*" } },
+            new object[] { "ACE (Anti-Cheat Expert)", true, new[] { "anticheatexpert", "ace-base*.sys", "ace-*.sys", "sguard*.exe", "acebase*", "ace-service*.exe", "ace-setup*.exe" } },
             new object[] { "nProtect GameGuard", true, new[] { "gameguard", "gamemon*.des", "gameguard.des", "npgamemon*", "npggnt*" } },
             new object[] { "Denuvo Anti-Cheat", true, new[] { "denuvo anti-cheat", "denuvo-anti-cheat*", "denuvoanticheat*" } },
             new object[] { "Ricochet", true, new[] { "randgrid.sys" } },
@@ -426,16 +426,25 @@ namespace HallowHub
             new object[] { "XIGNCODE3", true, new[] { "xigncode", "xigncode3", "x3.xem" } },
             new object[] { "EQU8", true, new[] { "equ8", "equ8_*" } },
             new object[] { "mhyprot", true, new[] { "mhyprot*.sys" } },
+            new object[] { "Elytra", false, new[] { "elytra-setup.exe", "elytra*.exe" } },   // v2.48: Embark's (THE FINALS) - a service, no driver
             new object[] { "PunkBuster", false, new[] { "pnkbstra.exe", "pnkbstrb.exe", "pbsvc*.exe" } },
         };
-        public const int MaxDepth = 3, MaxEntries = 6000;
+        // v2.48: 7 levels, not 3 - Unreal games keep it in Game\Binaries\Win64 (Delta Force: five folders down). Past the third level the
+        // folders that only hold art, sound and caches are skipped, and nearer folders always go first, so it stays quick.
+        public const int MaxDepth = 7, EveryFolder = 3, MaxEntries = 12000;
+        static readonly HashSet<string> Skip = new HashSet<string> { "content", "paks", "movies", "cache", "caches", "logs", "saved", "locales", "localization", "shaders", "shadercache", "sounds", "music", "textures" };
+        // what a game's Steam install script calls them (THE FINALS: "Install Denuvo Anti-Cheat" runs a plain AntiCheatInstaller.exe)
+        static readonly string[][] Scripted = {
+            new[] { "Easy Anti-Cheat", "easyanticheat|easy anti-cheat" }, new[] { "BattlEye", "battleye" }, new[] { "ACE (Anti-Cheat Expert)", "anticheatexpert|anti-cheat expert" }, new[] { "nProtect GameGuard", "gameguard|nprotect" },
+            new[] { "Denuvo Anti-Cheat", "denuvoanticheat|denuvo anti-cheat" }, new[] { "EA Javelin", "eaanticheat|ea anticheat" }, new[] { "XIGNCODE3", "xigncode" }, new[] { "EQU8", "equ8" }, new[] { "Elytra", "elytra" }, new[] { "PunkBuster", "punkbuster|pnkbstr" } };
+        static bool IsKernel(string name) { var r = Rules.FirstOrDefault(x => (string)x[0] == name); return r != null && (bool)r[1]; }
 
         static bool Like(string name, string pattern)
         {
             if (!pattern.Contains("*")) return name == pattern;
             return Regex.IsMatch(name, "^" + Regex.Escape(pattern).Replace("\\*", ".*") + "$");
         }
-        // walks the folder's names (up to 3 levels, 6000 entries, links not followed); nothing is opened or changed
+        // walks the folder's names (links not followed), and reads the game's own Steam install script; nothing is started or changed
         public static List<Found> Detect(string dir)
         {
             var found = new List<Found>();
@@ -454,17 +463,28 @@ namespace HallowHub
                         if (++seen > MaxEntries) break;
                         var name = Path.GetFileName(e).ToLowerInvariant(); bool isDir = false;
                         try { var at = File.GetAttributes(e); isDir = (at & FileAttributes.Directory) != 0; if ((at & FileAttributes.ReparsePoint) != 0) isDir = false; } catch { }
+                        if (!isDir && cur.Item2 == 0 && name.EndsWith(".vdf")) FromScript(e, found);
                         foreach (var r in Rules)
                         {
                             var n = (string)r[0]; if (found.Any(f => f.Name == n)) continue;
                             if (((string[])r[2]).Any(p => Like(name, p))) found.Add(new Found { Name = n, Kernel = (bool)r[1], Evidence = e.Substring(dir.TrimEnd('\\').Length).TrimStart('\\') });
                         }
-                        if (isDir && cur.Item2 + 1 < MaxDepth) queue.Enqueue(Tuple.Create(e, cur.Item2 + 1));
+                        if (isDir && cur.Item2 + 1 < MaxDepth && (cur.Item2 + 1 < EveryFolder || !Skip.Contains(name))) queue.Enqueue(Tuple.Create(e, cur.Item2 + 1));
                     }
                 }
                 catch { }
             }
             return found;
+        }
+        static void FromScript(string file, List<Found> found)
+        {
+            try
+            {
+                if (new FileInfo(file).Length > 256 * 1024) return;
+                var t = File.ReadAllText(file); if (t.IndexOf("InstallScript", StringComparison.OrdinalIgnoreCase) < 0) return;
+                foreach (var s in Scripted) if (!found.Any(f => f.Name == s[0]) && Regex.IsMatch(t, s[1], RegexOptions.IgnoreCase)) found.Add(new Found { Name = s[0], Kernel = IsKernel(s[0]), Evidence = "the game's Steam install script (" + Path.GetFileName(file) + ")" });
+            }
+            catch { }
         }
         // Riot's games need Vanguard (it lives in Program Files, not the game's folder) - known from the game, not guessed from files
         public static List<Found> For(Game g)
@@ -473,6 +493,9 @@ namespace HallowHub
             foreach (var c in new[] { g }.Concat(g.Alts))
             {
                 if (c.Id == "riot:valorant" || c.Id == "riot:league_of_legends") { if (!l.Any(f => f.Name == "Riot Vanguard")) l.Add(new Found { Name = "Riot Vanguard", Kernel = true, Evidence = "Riot requires it for this game" }); continue; }
+                // v2.48: built into the game or Steam, so there is no file to find
+                if ((c.Id == "steam:2357570" || c.Id == "bnet:Overwatch") && !l.Any(f => f.Name == "Blizzard's own")) l.Add(new Found { Name = "Blizzard's own", Evidence = "built into Overwatch, not a separate file" });
+                if ((c.Id ?? "").StartsWith("steam:") && !l.Any(f => f.Name == "VAC (Valve Anti-Cheat)") && SteamMeta.HasVac(c.Id.Substring(6))) l.Add(new Found { Name = "VAC (Valve Anti-Cheat)", Evidence = "Steam's store page says \"Valve Anti-Cheat enabled\"; it's part of Steam, not a file in the game's folder" });
                 foreach (var f in Detect(c.InstallDir)) if (!l.Any(x => x.Name == f.Name)) l.Add(f);
             }
             return l;

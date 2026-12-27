@@ -50,7 +50,10 @@ namespace HallowHub
             f("javelin", @"__Installer\EAAntiCheat\EAAntiCheat.Installer.exe"); f("denuvo", "denuvo-anti-cheat-update-service.exe");
             dirOnly("xigncode", "XIGNCODE"); dirOnly("equ8", "equ8"); f("mhyprot", "mhyprot3.sys");
             f("punkbuster", @"pb\PnkBstrA.exe"); f("clean", "Game.exe"); f("clean", @"Sound\ricochet_hit.wav"); f("clean", @"Data\anticheat_notes.txt");
-            f("deep", @"a\b\c\d\EasyAntiCheat\x.dll"); f("third", @"a\b\EasyAntiCheat\x.dll");
+            f("deep", @"a\b\c\d\e\f\g\EasyAntiCheat\x.dll"); dirOnly("unreal", @"Game\DeltaShift\Binaries\Win64\AntiCheatExpert"); f("unreal", @"Game\DeltaShift\Content\Paks\a.pak");   // v2.48: Delta Force's layout
+            f("art", @"a\b\Content\c\EasyAntiCheat\x.dll");
+            Directory.CreateDirectory(Path.Combine(root, "script")); File.WriteAllText(Path.Combine(root, "script", "steam_install.vdf"), "\"InstallScript\"\n{\n\t\"Run Process\"\n\t{\n\t\t\"Install Denuvo Anti-Cheat\" { \"Process 1\" \"Installers/AntiCheatInstaller.exe\" }\n\t\t\"Install Elytra Anti-Cheat\" { \"Process 1\" \"Installers/Elytra-Setup.exe\" }\n\t}\n}\n");
+            Directory.CreateDirectory(Path.Combine(root, "plainscript")); File.WriteAllText(Path.Combine(root, "plainscript", "installscript.vdf"), "\"InstallScript\"\n{\n\t\"Run Process\" { \"DirectX\" { \"Process 1\" \"_CommonRedist/DXSETUP.exe\" } }\n}\n"); f("third", @"a\b\EasyAntiCheat\x.dll");
             return root;
         }
 
@@ -259,7 +262,20 @@ namespace HallowHub
                     new[] { "ricochet", "Ricochet (kernel-level)" }, new[] { "javelin", "EA Javelin (kernel-level)" }, new[] { "denuvo", "Denuvo Anti-Cheat (kernel-level)" }, new[] { "xigncode", "XIGNCODE3 (kernel-level)" },
                     new[] { "equ8", "EQU8 (kernel-level)" }, new[] { "mhyprot", "mhyprot (kernel-level)" }, new[] { "punkbuster", "PunkBuster" }, new[] { "clean", "None found" } };
                 foreach (var x in expect) { var got1 = det(x[0]); ok(got1 == x[1], "anti-cheat in a made-up \"" + x[0] + "\" folder: " + got1); }
-                ok(det("third") == "Easy Anti-Cheat (kernel-level)" && det("deep") == "None found", "three folders deep is looked at, deeper isn't (a big game's folder stays quick)");
+                ok(det("third") == "Easy Anti-Cheat (kernel-level)" && det("deep") == "None found", "three folders deep is looked at, eight isn't (a big game's folder stays quick)");
+                // v2.48: Delta Force keeps ACE five folders down; THE FINALS only names its two in Steam's install script; VAC and Blizzard's have no file
+                ok(det("unreal") == "ACE (Anti-Cheat Expert) (kernel-level)" && det("art") == "None found", "an Unreal game's Binaries\\Win64 is looked at; art folders further down are skipped");
+                ok(det("script") == "Denuvo Anti-Cheat (kernel-level), Elytra" && det("plainscript") == "None found", "Steam install script: " + det("script") + "; one that only installs DirectX: none");
+                ok(AntiCheat.Line(AntiCheat.For(new Game { Id = "steam:2357570" })) == "Blizzard's own" && AntiCheat.Line(AntiCheat.For(new Game { Id = "bnet:Overwatch" })) == "Blizzard's own", "Overwatch: Blizzard's own, on Steam and Battle.net");
+                if (!string.IsNullOrEmpty(Environment.GetEnvironmentVariable("HALLOW_FAMILY_TEST")))
+                {
+                    Directory.CreateDirectory(SteamMeta.Dir); string v1 = Path.Combine(SteamMeta.Dir, "999000001.json"), v2 = Path.Combine(SteamMeta.Dir, "999000002.json");
+                    File.WriteAllText(v1, "{\"999000001\":{\"data\":{\"categories\":[{\"id\":1,\"description\":\"Multi-player\"},{\"id\":8,\"description\":\"Valve Anti-Cheat enabled\"}],\"genres\":[]}}}");
+                    File.WriteAllText(v2, "{\"999000002\":{\"data\":{\"categories\":[{\"id\":28,\"description\":\"x\"}],\"genres\":[{\"id\":8,\"description\":\"y\"}]}}}");
+                    ok(AntiCheat.Line(AntiCheat.For(new Game { Id = "steam:999000001" })) == "VAC (Valve Anti-Cheat)" && AntiCheat.For(new Game { Id = "steam:999000002" }).Count == 0 && AntiCheat.For(new Game { Id = "steam:999000003" }).Count == 0, "VAC from Steam's store details; another number 8 or no details: none");
+                    File.Delete(v1); File.Delete(v2);
+                }
+                else ok(false, "HALLOW_FAMILY_TEST is set");
                 ok(det("nope") == "None found" && AntiCheat.Detect(null).Count == 0, "a missing folder: nothing found, no error");
                 ok(AntiCheat.For(riotVal).Any(f => f.Name == "Riot Vanguard" && f.Kernel) && AntiCheat.For(riotLor).Count == 0, "VALORANT / League: Riot Vanguard (Riot requires it; it lives outside the game's folder)");
                 ok(filesState() == stateBefore, "only the names were read - every file and folder unchanged");
@@ -268,7 +284,7 @@ namespace HallowHub
                 {
                     var code = File.ReadAllText(src); var acCode = code.Substring(code.IndexOf("public static class AntiCheat"));
                     var bad = new[] { "Process.", "File.Write", "File.Delete", "File.Move", "File.Copy", "File.Open", "File.Create", "Directory.Delete", "Directory.Move", "Registry", "ServiceController", "DeviceIoControl", "CreateFile" }.Where(w => acCode.Contains(w)).ToList();
-                    ok(bad.Count == 0, "the anti-cheat code has no way to start, stop, open, change or query anything - only directory listings (" + (bad.Count == 0 ? "none of Process / File writes / services / drivers" : string.Join(", ", bad)) + ")");
+                    ok(bad.Count == 0, "the anti-cheat code has no way to start, stop, open, change or query anything - only directory listings and reading the install script (" + (bad.Count == 0 ? "none of Process / File writes / services / drivers" : string.Join(", ", bad)) + ")");
                 }
                 else ok(false, "src\\Live.cs next to the exe (run --snap from the repo)");
                 ok(AntiCheat.IsAntiCheatExe("EasyAntiCheat_EOS.exe") && AntiCheat.IsAntiCheatExe("BEService_x64") && AntiCheat.IsAntiCheatExe("start_protected_game.exe") && AntiCheat.IsAntiCheatExe("vgc.exe") && !AntiCheat.IsAntiCheatExe("DeltaShift.exe"), "anti-cheat process names are known (never given a priority)");
@@ -284,7 +300,7 @@ namespace HallowHub
                 ok(ftxt.Contains("ANTI-CHEAT") && ftxt.Contains("Kernel-level") && ftxt.Contains("None found"), "the filters pop-up has Anti-cheat");
                 Select(ds); var act = AllText(acCard);
                 ok(acCard.Visibility == Visibility.Visible && act.Contains("Easy Anti-Cheat") && act.Contains("kernel-level") && act.Contains("never starts, stops or changes anti-cheat"), "page: " + act);
-                Select(mm); ok(AllText(acCard).Contains("None found in the game's folder"), "page, none: \"None found in the game's folder\"");
+                Select(mm); ok(AllText(acCard).Contains("None found") && AllText(acCard).Contains("can still have its own built in"), "page, none: says a game can still have its own");
                 S.AntiCheatOn = false; Select(ds); ok(acCard.Visibility == Visibility.Collapsed, "Anti-cheat badges off: no card"); S.AntiCheatOn = true;
 
                 // ---------------------------------------------------------------- 6. launch options

@@ -244,6 +244,7 @@ namespace HallowHub
             if (g == null) return null; List<AntiCheat.Found> l;
             lock (acCache) if (acCache.TryGetValue(g.Id, out l)) return l;
             if (!wait) return null;
+            if (g.NotInstalled) return new List<AntiCheat.Found>();   // v2.48: not remembered - it may be installed later
             l = AntiCheat.For(g); lock (acCache) acCache[g.Id] = l; return l;
         }
         bool KernelAc(Game g) { var l = AcOf(g, true); return l != null && l.Any(f => f.Kernel); }
@@ -252,7 +253,7 @@ namespace HallowHub
         void ScanAntiCheat()
         {
             if (!S.AntiCheatOn || acScanning) return;
-            var todo = games.Where(x => AcOf(x, false) == null).ToList(); if (todo.Count == 0) return;
+            var todo = games.Where(x => !x.NotInstalled && AcOf(x, false) == null).ToList(); if (todo.Count == 0) return;
             if (Snap.On) { foreach (var g in todo) AcOf(g, true); return; }
             acScanning = true;
             new Thread(() =>
@@ -271,7 +272,7 @@ namespace HallowHub
             if (g.NotInstalled) { sp.Children.Add(MutedText("Not installed - Hub reads it from the game's folder once it's installed.", 12)); return; }   // v2.40
             var l = AcOf(g, Snap.On);
             if (l == null) { sp.Children.Add(MutedText("Looking in the game's folder...", 12)); ScanAntiCheat(); return; }
-            if (l.Count == 0) sp.Children.Add(new TextBlock { Text = "None found in the game's folder", FontSize = 13, FontWeight = FontWeights.SemiBold });
+            if (l.Count == 0) sp.Children.Add(new TextBlock { Text = "None found", FontSize = 13, FontWeight = FontWeights.SemiBold });
             foreach (var f in l)
             {
                 var row = new WrapPanel { Margin = new Thickness(0, 0, 0, 6) };
@@ -281,8 +282,8 @@ namespace HallowHub
                     Child = new TextBlock { Text = "kernel-level", FontSize = 11, Foreground = BI("#F0BE5A") }, ToolTip = "It runs a driver inside Windows itself (ring 0) while you play." });
                 sp.Children.Add(row);
             }
-            var note = MutedText(l.Any(f => f.Kernel) ? "Kernel-level anti-cheat runs a driver inside Windows while you play. Hub only reads the names of the game's files - it never starts, stops or changes anti-cheat, and leaves the game's CPU priority alone." :
-                "From the names of the files in the game's folder - nothing is opened, started or changed.", 11);
+            var note = MutedText(l.Any(f => f.Kernel) ? "Kernel-level anti-cheat runs a driver inside Windows while you play. Hub only reads the names of the game's files and its Steam install script - it never starts, stops or changes anti-cheat, and leaves the game's CPU priority alone." :
+                (l.Count == 0 ? "Not in the game's files, its Steam install script or its Steam store page. A game can still have its own built in." : "From the game's files, its Steam install script and its Steam store page.") + " Nothing is started or changed.", 11);
             note.Margin = new Thickness(0, 6, 0, 0); sp.Children.Add(note);
         }
         // the Anti-cheat filter: any / kernel-level / none found (games not looked at yet don't match)

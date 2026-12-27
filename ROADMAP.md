@@ -61,6 +61,7 @@
 | **2.45** | Updates 1.4 / 1.4.1 on its card: `majorUpdates n` in the line, `cantUpdateHere n` in the tooltip (counts only, privacy filter extended) |
 | **2.46** | Accessibility: `Switches.cs` - `SwitchBox`, `SwitchToggle` and `SwitchRadio` raise Click when a UI Automation client flips them (WPF's own only change `IsChecked`), used wherever Click saves or opens something |
 | **2.47** | Stuck "Playing" (`PlayingNow.cs`): a rescan mid-game swapped the Game objects, so the closed game was no longer `sel` and its page stayed; the game list never followed at all. Looked up by id, everything redrawn, and compared with the tracker after every poll. Remove (`Removal.cs`): one plan per store (EA / GOG / Riot by their stored uninstall command, Ubisoft by link, itch.io and Epic to their app; itch app gone = the folder), errors in a dialog, and a 10-second watch until the game is gone |
+| **2.48** | Anti-cheat found where it was missed: folders 7 deep instead of 3 (art and cache folders skipped past the third), the Steam install script in the game's top folder, VAC from the saved store details (category 8), Overwatch's own; Elytra added |
 
 ## Next
 
