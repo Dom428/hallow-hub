@@ -17,7 +17,7 @@ namespace HallowHub
             new[] { "completed", "Completed" }, new[] { "hold", "On hold" }, new[] { "abandoned", "Abandoned" } };
         static int StatusOrder(string k) { var o = new[] { "playing", "plan", "hold", "beaten", "completed", "abandoned", "" }; var i = Array.IndexOf(o, k ?? ""); return i < 0 ? 99 : i; }
         static string StatusName(string k) { var s = Statuses.FirstOrDefault(x => x[0] == (k ?? "")); return s == null ? "" : s[1]; }
-        static string StatusColor(string k) { return k == "playing" ? "#6ED28C" : k == "beaten" ? "#5AB4F0" : k == "completed" ? "#F0BE5A" : k == "hold" ? "#A98BE0" : k == "abandoned" ? "#F05A5A" : k == "plan" ? "#CFC8DC" : "#8F88A0"; }
+        static string StatusColor(string k) { return k == "playing" ? "#6ED28C" : k == "beaten" ? "#5AB4F0" : k == "completed" ? "#F0BE5A" : k == "hold" ? "#A98BE0" : k == "abandoned" ? "#F05A5A" : k == "plan" ? "#C8CCD3" : "#8F959F"; }
 
         StackPanel statusRow; ComboBox statusBox; StackPanel starRow;
         FrameworkElement BuildStatusRow()
@@ -38,7 +38,7 @@ namespace HallowHub
             for (int i = 1; i <= 5; i++)
             {
                 var n = i;
-                var st = new Border { Width = 22, Height = 22, Background = Brushes.Transparent, Cursor = Cursors.Hand, Child = Icons.Make("star", 15, B("#5A5268")) };
+                var st = new Border { Width = 22, Height = 22, Background = Brushes.Transparent, Cursor = Cursors.Hand, Child = Icons.Make("star", 15, B("#4A505A")) };
                 st.MouseLeftButtonUp += (o, e) => { if (sel == null) return; var d = S.For(sel.Id); d.Rating = d.Rating == n ? 0 : n; S.Save(); ShowStatus(sel); if (S.Sort == "rating") RebuildGrid(); };
                 starRow.Children.Add(st);
             }
@@ -53,7 +53,7 @@ namespace HallowHub
             statusBox.SelectedItem = statusBox.Items.Cast<ComboBoxItem>().FirstOrDefault(i => (string)i.Tag == (d.Status ?? "")) ?? statusBox.Items[0];
             loading = was;
             for (int i = 0; i < starRow.Children.Count; i++)
-                ((Border)starRow.Children[i]).Child = Icons.Make("star", 15, i < d.Rating ? BI("#F0BE5A") : B("#5A5268"));
+                ((Border)starRow.Children[i]).Child = Icons.Make("star", 15, i < d.Rating ? BI("#F0BE5A") : B("#4A505A"));
         }
         // a game you planned to play counts as Playing once it starts
         void StatusOnStart(Game g) { var d = S.For(g.Id); if (d.Status == "plan") SetStatusData(d, "playing"); }

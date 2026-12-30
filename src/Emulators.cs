@@ -120,7 +120,7 @@ namespace HallowHub
             foreach (var em in list)
             {
                 var e0 = em;
-                var card = new Border { Background = B("#211B2A"), CornerRadius = new CornerRadius(12), Padding = new Thickness(14, 10, 14, 12), Margin = new Thickness(0, 0, 0, 10), BorderBrush = B("#3A3248"), BorderThickness = new Thickness(1) };
+                var card = new Border { Background = B("#16191D"), CornerRadius = new CornerRadius(16), Padding = new Thickness(14, 10, 14, 12), Margin = new Thickness(0, 0, 0, 10), BorderBrush = B("#292E35"), BorderThickness = new Thickness(1) };
                 var g = new Grid();
                 g.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(110) }); g.ColumnDefinitions.Add(new ColumnDefinition()); g.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
                 int row = 0;

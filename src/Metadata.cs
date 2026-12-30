@@ -165,7 +165,7 @@ namespace HallowHub
 
         Border BuildAbout()
         {
-            var b = new Border { Background = B("#211B2A"), BorderBrush = B("#3A3248"), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(16),
+            var b = new Border { Background = B("#16191D"), BorderBrush = B("#292E35"), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(16),
                 Padding = new Thickness(24, 16, 12, 18), Width = 800, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Top,
                 Margin = new Thickness(0, 62, 0, 24), Visibility = Visibility.Collapsed };
             b.Effect = HallowLook.Shadow(30, 0.6, 4);
@@ -206,7 +206,7 @@ namespace HallowHub
             if (m.Publisher.Length > 0 && m.Publisher != m.Developer) facts.Add("Publisher: " + m.Publisher);
             if (m.Released.Length > 0) facts.Add("Released: " + m.Released);
             if (m.Metacritic > 0) facts.Add("Metacritic: " + m.Metacritic);
-            if (facts.Count > 0) aboutBody.Children.Add(new TextBlock { Text = string.Join("   ·   ", facts), Foreground = B("#CFC8DC"), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 12) });
+            if (facts.Count > 0) aboutBody.Children.Add(new TextBlock { Text = string.Join("   ·   ", facts), Foreground = B("#C8CCD3"), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 12) });
             Action<string, string, List<string>> chips = (label, icon, list) =>
             {
                 if (list.Count == 0) return;
@@ -231,7 +231,7 @@ namespace HallowHub
                 {
                     var img = Img(f, 400); if (img == null) continue;
                     var file = f;
-                    var t = new Border { Width = 176, Height = 99, CornerRadius = new CornerRadius(8), Margin = new Thickness(0, 0, 8, 8), Cursor = Cursors.Hand, Background = new ImageBrush(img) { Stretch = Stretch.UniformToFill }, ToolTip = "Open it bigger" };
+                    var t = new Border { Width = 176, Height = 99, CornerRadius = new CornerRadius(12), Margin = new Thickness(0, 0, 8, 8), Cursor = Cursors.Hand, Background = new ImageBrush(img) { Stretch = Stretch.UniformToFill }, ToolTip = "Open it bigger" };
                     t.MouseLeftButtonUp += (s, e) => OpenUrl(file);
                     wp.Children.Add(t);
                 }

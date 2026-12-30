@@ -43,7 +43,7 @@ namespace HallowHub
             var dv = new DrawingVisual();
             using (var dc = dv.RenderOpen())
             {
-                dc.DrawRectangle(new LinearGradientBrush(Color.FromRgb(0x1C, 0x16, 0x26), Color.FromRgb(0x12, 0x0F, 0x18), 90), null, new Rect(0, 0, w, h));
+                dc.DrawRectangle(new LinearGradientBrush(Color.FromRgb(0x1C, 0x16, 0x26), Color.FromRgb(0x0C, 0x0D, 0x0F), 90), null, new Rect(0, 0, w, h));
                 dc.DrawRectangle(new SolidColorBrush(accent), null, new Rect(Pad, 30, 4, 34));
                 dc.DrawText(T(title, bold, 24, Brushes.White, w - Pad * 2 - 16), new Point(Pad + 16, 26));
                 dc.DrawText(T(sub, face, 13, new SolidColorBrush(Color.FromRgb(0xB9, 0xB1, 0xC8)), w - Pad * 2 - 16), new Point(Pad + 16, 56));
@@ -151,7 +151,7 @@ namespace HallowHub
             sp.Children.Add(opts);
             // the preview
             collagePic = new Image { Stretch = Stretch.Uniform, MaxHeight = 420, HorizontalAlignment = HorizontalAlignment.Center };
-            sp.Children.Add(new Border { Background = (Brush)FindResource("Panel"), CornerRadius = new CornerRadius(10), Padding = new Thickness(10), Child = collagePic, Margin = new Thickness(0, 0, 0, 10) });
+            sp.Children.Add(new Border { Background = (Brush)FindResource("Panel"), CornerRadius = new CornerRadius(16), Padding = new Thickness(10), Child = collagePic, Margin = new Thickness(0, 0, 0, 10) });
             collageNote = new TextBlock { Foreground = (Brush)FindResource("Muted"), FontSize = 11.5, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 12) };
             sp.Children.Add(collageNote);
             var foot = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right };

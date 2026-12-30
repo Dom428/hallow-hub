@@ -53,7 +53,7 @@ namespace HallowHub
 
         Border BuildStorage()
         {
-            var b = new Border { Background = B("#211B2A"), BorderBrush = B("#3A3248"), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(16),
+            var b = new Border { Background = B("#16191D"), BorderBrush = B("#292E35"), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(16),
                 Padding = new Thickness(24, 16, 12, 18), Width = 820, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Top,
                 Margin = new Thickness(0, 62, 0, 24), Visibility = Visibility.Collapsed };
             b.Effect = HallowLook.Shadow(30, 0.6, 4);
@@ -92,7 +92,7 @@ namespace HallowHub
             var all = CleanupList();
             if (all.Count > 0)
             {
-                var box = new Border { Background = B("#2A2333"), CornerRadius = new CornerRadius(12), Padding = new Thickness(16, 12, 16, 8), Margin = new Thickness(0, 0, 0, 18),
+                var box = new Border { Background = B("#1E2227"), CornerRadius = new CornerRadius(16), Padding = new Thickness(16, 12, 16, 8), Margin = new Thickness(0, 0, 0, 18),
                     BorderBrush = new SolidColorBrush(Color.FromArgb(90, CI("#F0BE5A").R, CI("#F0BE5A").G, CI("#F0BE5A").B)), BorderThickness = new Thickness(1) };
                 var bs = new StackPanel();
                 var hd = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 0, 0, 4) };
@@ -136,8 +136,8 @@ namespace HallowHub
                     var fill = new LinearGradientBrush { StartPoint = new Point(0, 0), EndPoint = new Point(1, 0) };
                     fill.GradientStops.Add(new GradientStop(C("#FF9A45"), 0)); fill.GradientStops.Add(new GradientStop(C("#F05A8C"), 1));
                     var g1 = new Border { Background = fill, CornerRadius = new CornerRadius(6, 0, 0, 6), ToolTip = "Games: " + Size(onDrive) };
-                    var g2 = new Border { Background = B("#5A5268"), ToolTip = "Everything else" };
-                    var g3 = new Border { Background = B("#2E2639"), CornerRadius = new CornerRadius(0, 6, 6, 0), ToolTip = "Free: " + Size(di.AvailableFreeSpace) };
+                    var g2 = new Border { Background = B("#4A505A"), ToolTip = "Everything else" };
+                    var g3 = new Border { Background = B("#1F2329"), CornerRadius = new CornerRadius(0, 6, 6, 0), ToolTip = "Free: " + Size(di.AvailableFreeSpace) };
                     Grid.SetColumn(g2, 1); Grid.SetColumn(g3, 2); bar.Children.Add(g1); bar.Children.Add(g2); bar.Children.Add(g3);
                     storageBody.Children.Add(bar);
                     var legend = new TextBlock { Foreground = (Brush)FindResource("Muted"), FontSize = 10.5, Margin = new Thickness(0, 0, 0, 8), Text = "orange = games   ·   grey = everything else   ·   " + (HallowLook.Light ? "light" : "dark") + " = free" };
@@ -171,7 +171,7 @@ namespace HallowHub
             var size = new TextBlock { Text = c.SizeBytes > 0 ? Size(c.SizeBytes) : (sizing ? "..." : "?"), Width = 70, TextAlignment = TextAlignment.Right, FontWeight = FontWeights.SemiBold, VerticalAlignment = VerticalAlignment.Center };
             DockPanel.SetDock(size, Dock.Right); row.Children.Add(size);
             var thumb = Img(main.Header, 160);
-            var th = new Border { Width = 64, Height = 30, CornerRadius = new CornerRadius(5), Margin = new Thickness(0, 0, 10, 0), Background = thumb != null ? (Brush)new ImageBrush(thumb) { Stretch = Stretch.UniformToFill } : B("#2E2639") };
+            var th = new Border { Width = 64, Height = 30, CornerRadius = new CornerRadius(5), Margin = new Thickness(0, 0, 10, 0), Background = thumb != null ? (Brush)new ImageBrush(thumb) { Stretch = Stretch.UniformToFill } : B("#1F2329") };
             DockPanel.SetDock(th, Dock.Left); row.Children.Add(th);
             var txt = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
             txt.Children.Add(new TextBlock { Text = main.Name + (main.Alts.Count > 0 ? "  (" + c.SourceName + ")" : ""), TextTrimming = TextTrimming.CharacterEllipsis });

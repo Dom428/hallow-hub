@@ -125,7 +125,7 @@ namespace HallowHub
                 foot.Children.Add(new TextBlock { Text = "Saved for this game only.", Foreground = (Brush)FindResource("Muted"), FontSize = 11, VerticalAlignment = VerticalAlignment.Center, TextWrapping = TextWrapping.Wrap });
                 sp.Children.Add(foot);
                 lookPop = new Popup { StaysOpen = false, AllowsTransparency = true, Placement = PlacementMode.Bottom, VerticalOffset = 8,
-                    Child = new Border { Width = 404, Background = (Brush)FindResource("Panel"), BorderBrush = (Brush)FindResource("Line"), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(12), Padding = new Thickness(14, 12, 14, 12), Child = sp } };
+                    Child = new Border { Width = 404, Background = (Brush)FindResource("Panel"), BorderBrush = (Brush)FindResource("Line"), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(16), Padding = new Thickness(14, 12, 14, 12), Child = sp } };
             }
             lookFor = sel; FillLook();
             lookPop.PlacementTarget = anchor; lookPop.IsOpen = true;
@@ -154,7 +154,7 @@ namespace HallowHub
         {
             var sp = new StackPanel { Margin = new Thickness(0, 0, 8, 8), Cursor = Cursors.Hand, ToolTip = key == "" ? "The background Hub picks: the banner, else the header or cover" : label };
             var img = Img(pic, 240);
-            var tile = new Border { Width = 116, Height = 52, CornerRadius = new CornerRadius(7), BorderThickness = new Thickness(2), BorderBrush = on ? B("#F07820") : Brushes.Transparent,
+            var tile = new Border { Width = 116, Height = 52, CornerRadius = new CornerRadius(10), BorderThickness = new Thickness(2), BorderBrush = on ? B("#F07820") : Brushes.Transparent,
                 Background = img != null ? (Brush)new ImageBrush(img) { Stretch = Stretch.UniformToFill } : (Brush)FindResource("PanelHi") };
             if (on) tile.Child = new Border { Width = 18, Height = 18, CornerRadius = new CornerRadius(9), Background = BF("#F07820"), HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(0, 4, 4, 0), Child = Icons.Make("check", 9, Brushes.White) };
             sp.Children.Add(tile);

@@ -42,7 +42,7 @@ namespace HallowHub
         // ---------------------------------------------------------------- the tab
         Button BuildFriendsButton()
         {
-            friendsBtn = new Button { Content = "FRIENDS", Style = (Style)FindResource("Tab"), ToolTip = "Your Steam friends: who's playing what" };
+            friendsBtn = new Button { Content = "FRIENDS", Style = (Style)FindResource("Rail"), ToolTip = "Your Steam friends: who's playing what" };
             friendsBtn.Click += (s, e) => OpenFriends();
             UpdateFriendsButton();
             return friendsBtn;
@@ -115,7 +115,7 @@ namespace HallowHub
             {
                 if (l.Count == 0) return;
                 var lb = Label11(title + "  " + l.Count); lb.Margin = new Thickness(2, 10, 0, 8); friendsBody.Children.Add(lb);
-                var card = new Border { Background = (Brush)FindResource("Panel"), CornerRadius = new CornerRadius(10), Padding = new Thickness(4) };
+                var card = new Border { Background = (Brush)FindResource("Panel"), CornerRadius = new CornerRadius(16), Padding = new Thickness(4) };
                 var sp = new StackPanel(); foreach (var f in l) sp.Children.Add(FriendRow(f)); card.Child = sp; friendsBody.Children.Add(card);
             };
             group("PLAYING", playing); group("ONLINE", online); group("AWAY", away);
@@ -130,7 +130,7 @@ namespace HallowHub
                 friendsBody.Children.Add(tg);
                 if (open)
                 {
-                    var card = new Border { Background = (Brush)FindResource("Panel"), CornerRadius = new CornerRadius(10), Padding = new Thickness(4) };
+                    var card = new Border { Background = (Brush)FindResource("Panel"), CornerRadius = new CornerRadius(16), Padding = new Thickness(4) };
                     var sp = new StackPanel(); foreach (var f in offline.Take(300)) sp.Children.Add(FriendRow(f)); card.Child = sp; friendsBody.Children.Add(card);
                 }
             }
@@ -141,7 +141,7 @@ namespace HallowHub
         FrameworkElement Notice(string text, bool strong)
         {
             var t = new TextBlock { Text = text, TextWrapping = TextWrapping.Wrap, FontSize = 12.5, Foreground = strong ? B("#F0BE5A") : (Brush)FindResource("Muted") };
-            return new Border { Background = (Brush)FindResource("Panel"), CornerRadius = new CornerRadius(10), Padding = new Thickness(14, 10, 14, 10), Margin = new Thickness(0, 0, 0, 12), Child = t };
+            return new Border { Background = (Brush)FindResource("Panel"), CornerRadius = new CornerRadius(16), Padding = new Thickness(14, 10, 14, 10), Margin = new Thickness(0, 0, 0, 12), Child = t };
         }
 
         static readonly string[] AvatarHues = { "#7A5AF0", "#F07820", "#3FA7D6", "#6ED28C", "#E0607E", "#C9A227", "#4BB3A6", "#A06CD5" };
@@ -202,7 +202,7 @@ namespace HallowHub
         FrameworkElement FriendRow(Friend f)
         {
             var outer = new StackPanel();
-            var row = new Border { Padding = new Thickness(10, 7, 8, 7), CornerRadius = new CornerRadius(8), Background = Brushes.Transparent, Cursor = Cursors.Hand };
+            var row = new Border { Padding = new Thickness(10, 7, 8, 7), CornerRadius = new CornerRadius(12), Background = Brushes.Transparent, Cursor = Cursors.Hand };
             bool open = friendOpen == f.Id;
             if (open) row.Background = (Brush)FindResource("PanelHi");
             row.MouseEnter += (s, e) => row.Background = (Brush)FindResource("PanelHi");
@@ -262,7 +262,7 @@ namespace HallowHub
                 DockPanel.SetDock(hrs, Dock.Right); dp.Children.Add(hrs);
                 var nm = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
                 nm.Children.Add(new TextBlock { Text = Friends.GameName(r.AppId, r.Name), FontSize = 13, TextTrimming = TextTrimming.CharacterEllipsis });
-                if (lg != null) nm.Children.Add(new Border { CornerRadius = new CornerRadius(6), Background = (Brush)FindResource("PanelHi"), Padding = new Thickness(6, 1, 6, 2), Margin = new Thickness(8, 0, 0, 0), Child = new TextBlock { Text = "In your library", FontSize = 10.5, Foreground = (Brush)FindResource("Muted") } });
+                if (lg != null) nm.Children.Add(new Border { CornerRadius = new CornerRadius(9), Background = (Brush)FindResource("PanelHi"), Padding = new Thickness(6, 1, 6, 2), Margin = new Thickness(8, 0, 0, 0), Child = new TextBlock { Text = "In your library", FontSize = 10.5, Foreground = (Brush)FindResource("Muted") } });
                 dp.Children.Add(nm);
                 sp.Children.Add(dp);
             }
@@ -330,7 +330,7 @@ namespace HallowHub
             var note = MutedText("Hub keeps the key encrypted on this PC, for your Windows account only, and sends it only to Steam. Your friends list has to be public on Steam (Edit Profile > Privacy Settings > Friends List).", 11);
             note.Margin = new Thickness(32, 8, 0, 0); sp.Children.Add(note);
             if (!page) return sp;
-            return new Border { Background = (Brush)FindResource("Panel"), CornerRadius = new CornerRadius(10), Padding = new Thickness(22, 18, 22, 18), Child = sp };
+            return new Border { Background = (Brush)FindResource("Panel"), CornerRadius = new CornerRadius(16), Padding = new Thickness(22, 18, 22, 18), Child = sp };
         }
 
         // ---------------------------------------------------------------- Settings > Friends

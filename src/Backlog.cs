@@ -32,7 +32,7 @@ namespace HallowHub
             foreach (var p in PickModes)
             {
                 var key = p[0];
-                var mi = new MenuItem { Header = p[1], Icon = Icons.Make(p[2], 13, B("#ECE8F4")) };
+                var mi = new MenuItem { Header = p[1], Icon = Icons.Make(p[2], 13, B("#ECEEF1")) };
                 mi.Click += (s, e) => Surprise(key);
                 m.Items.Add(mi);
             }
@@ -83,7 +83,7 @@ namespace HallowHub
             var sp = new StackPanel { Margin = new Thickness(0, 18, 0, 0) };
             var head = new DockPanel();
             var pickBtn = new Button { Style = (Style)FindResource("Btn"), Padding = new Thickness(10, 3, 12, 4), VerticalAlignment = VerticalAlignment.Top,
-                Content = Icons.WithText("dice", "Pick one from my backlog", 11, B("#ECE8F4")), ToolTip = "Plan to play games, and installed games you've never started" };
+                Content = Icons.WithText("dice", "Pick one from my backlog", 11, B("#ECEEF1")), ToolTip = "Plan to play games, and installed games you've never started" };
             pickBtn.Click += (s, e) => { statsBtn.IsChecked = false; Surprise("backlog"); };
             DockPanel.SetDock(pickBtn, Dock.Right); head.Children.Add(pickBtn);
             head.Children.Add(SectionLabel("YOUR LIBRARY", "layer-group"));
@@ -98,7 +98,7 @@ namespace HallowHub
             for (int i = 0; i < counts.Count; i++)
             {
                 bar.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(counts[i].Item2, GridUnitType.Star) });
-                var seg = new Border { Background = BI(counts[i].Item1 == "" ? "#3A3248" : StatusColor(counts[i].Item1)), Margin = new Thickness(0, 0, i < counts.Count - 1 ? 2 : 0, 0),
+                var seg = new Border { Background = BI(counts[i].Item1 == "" ? "#292E35" : StatusColor(counts[i].Item1)), Margin = new Thickness(0, 0, i < counts.Count - 1 ? 2 : 0, 0),
                     ToolTip = StatusName(counts[i].Item1) + ": " + counts[i].Item2 };
                 Grid.SetColumn(seg, i); bar.Children.Add(seg);
             }
@@ -108,8 +108,8 @@ namespace HallowHub
             {
                 var k = c.Item1;
                 var item = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 0, 16, 4), Cursor = Cursors.Hand, Background = Brushes.Transparent, ToolTip = "Show these games" };
-                item.Children.Add(new Border { Width = 9, Height = 9, CornerRadius = new CornerRadius(5), Background = BI(k == "" ? "#5A5268" : StatusColor(k)), Margin = new Thickness(0, 1, 7, 0), VerticalAlignment = VerticalAlignment.Center });
-                item.Children.Add(new TextBlock { Text = StatusName(k) + "  " + c.Item2, Foreground = B("#CFC8DC"), FontSize = 11.5 });
+                item.Children.Add(new Border { Width = 9, Height = 9, CornerRadius = new CornerRadius(5), Background = BI(k == "" ? "#4A505A" : StatusColor(k)), Margin = new Thickness(0, 1, 7, 0), VerticalAlignment = VerticalAlignment.Center });
+                item.Children.Add(new TextBlock { Text = StatusName(k) + "  " + c.Item2, Foreground = B("#C8CCD3"), FontSize = 11.5 });
                 item.MouseLeftButtonUp += (o, e) => { statsBtn.IsChecked = false; S.FStatus = k == "" ? "none" : k; S.Save(); RebuildChips(); RebuildGrid(); Status("Showing " + StatusName(k).ToLowerInvariant() + " games - clear it under Filters."); };
                 legend.Children.Add(item);
             }
@@ -126,9 +126,9 @@ namespace HallowHub
                 t.Children.Add(new TextBlock { Text = label, Foreground = (Brush)FindResource("Muted"), FontSize = 11.5 });
                 t.Children.Add(new TextBlock { Text = value, FontSize = 20, FontWeight = FontWeights.Bold, Foreground = B(col), Margin = new Thickness(0, 2, 0, 0) });
                 t.Children.Add(new TextBlock { Text = sub, Foreground = (Brush)FindResource("Muted"), FontSize = 10.5, TextWrapping = TextWrapping.Wrap });
-                tiles.Children.Add(new Border { Child = t, Background = B("#2A2333"), CornerRadius = new CornerRadius(12), Padding = new Thickness(14, 10, 14, 12), Margin = new Thickness(5, 0, 5, 0) });
+                tiles.Children.Add(new Border { Child = t, Background = B("#1E2227"), CornerRadius = new CornerRadius(16), Padding = new Thickness(14, 10, 14, 12), Margin = new Thickness(5, 0, 5, 0) });
             };
-            tile("Backlog", (plan + never) + (plan + never == 1 ? " game" : " games"), "#CFC8DC", plan + " planned, " + never + " never started");
+            tile("Backlog", (plan + never) + (plan + never == 1 ? " game" : " games"), "#C8CCD3", plan + " planned, " + never + " never started");
             tile("Finished", done + (done == 1 ? " game" : " games"), "#5AB4F0", started > 0 ? Math.Round(100.0 * done / started) + "% of the games you've started" : "Beaten or Completed");
             tile("Your ratings", rated.Count == 0 ? "-" : rated.Average(g => S.For(g.Id).Rating).ToString("0.0") + " \u2605", "#F0BE5A",
                 rated.Count == 0 ? "Rate games with the stars under Play" : rated.Count + " rated - top: " + rated.OrderByDescending(g => S.For(g.Id).Rating).ThenByDescending(Total).First().Name);

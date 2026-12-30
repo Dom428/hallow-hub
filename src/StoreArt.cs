@@ -223,7 +223,7 @@ namespace HallowHub
                 for (int i = 0; i < px.Length; i += 4) { if (px[i + 3] < 160) continue; bb += px[i]; gg += px[i + 1]; r += px[i + 2]; n++; }
                 if (n == 0) return Color.FromRgb(0x1E, 0x4A, 0x2C);
                 var c = Color.FromRgb((byte)(r / n), (byte)(gg / n), (byte)(bb / n));
-                return Mix(c, Color.FromRgb(0x16, 0x12, 0x1C), 0.35);   // calmer than the logo itself
+                return Mix(c, Color.FromRgb(0x0F, 0x11, 0x14), 0.35);   // calmer than the logo itself
             }
             catch { return Color.FromRgb(0x1E, 0x4A, 0x2C); }
         }

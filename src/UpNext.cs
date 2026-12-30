@@ -103,10 +103,10 @@ namespace HallowHub
         Border UpNextTile(Game g, int i)
         {
             const double W = 104, H = 156;
-            var t = new Border { Width = W + 12, Padding = new Thickness(6, 4, 6, 4), CornerRadius = new CornerRadius(8), Background = Brushes.Transparent, Cursor = Cursors.Hand, Tag = g, AllowDrop = true,
+            var t = new Border { Width = W + 12, Padding = new Thickness(6, 4, 6, 4), CornerRadius = new CornerRadius(12), Background = Brushes.Transparent, Cursor = Cursors.Hand, Tag = g, AllowDrop = true,
                 ToolTip = g.Name + "\n#" + (i + 1) + " on Up next - click to open, drag to move, right-click for more" };
             var sp = new StackPanel();
-            var pic = new Grid { Width = W, Height = H, Clip = new RectangleGeometry(new Rect(0, 0, W, H), 6, 6) };
+            var pic = new Grid { Width = W, Height = H, Clip = new RectangleGeometry(new Rect(0, 0, W, H), 12, 12) };
             var art = Img(g.Cover, 220);
             if (art != null) pic.Children.Add(new Image { Source = art, Stretch = Stretch.UniformToFill });
             else
@@ -115,8 +115,8 @@ namespace HallowHub
                 pic.Children.Add(new TextBlock { Text = g.Name, FontSize = 12, FontWeight = FontWeights.SemiBold, TextWrapping = TextWrapping.Wrap, TextAlignment = TextAlignment.Center, Margin = new Thickness(8), VerticalAlignment = VerticalAlignment.Center });
             }
             pic.Children.Add(new Border { MinWidth = 22, Height = 22, CornerRadius = new CornerRadius(11), Padding = new Thickness(6, 0, 6, 0), HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(6),
-                Background = i == 0 ? BF("#F07820") : new SolidColorBrush(Color.FromArgb(200, 0x16, 0x12, 0x1C)),
-                Child = new TextBlock { Text = (i + 1).ToString(), FontSize = 11, FontWeight = FontWeights.Bold, Foreground = i == 0 ? B("#1A0E04") : BD("#ECE8F4"), HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center } });
+                Background = i == 0 ? BF("#F07820") : new SolidColorBrush(Color.FromArgb(200, 0x0F, 0x11, 0x14)),
+                Child = new TextBlock { Text = (i + 1).ToString(), FontSize = 11, FontWeight = FontWeights.Bold, Foreground = i == 0 ? B("#1A0E04") : BD("#ECEEF1"), HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center } });
             sp.Children.Add(pic);
             sp.Children.Add(new TextBlock { Text = g.Name, FontSize = 11.5, FontWeight = FontWeights.SemiBold, TextTrimming = TextTrimming.CharacterEllipsis, Margin = new Thickness(1, 6, 0, 0) });
             var st = S.For(g.Id).Status;
@@ -193,7 +193,7 @@ namespace HallowHub
             var ic = Icons.Make("flag-checkered", 13, BI("#6ED28C")); ic.Margin = new Thickness(2, 0, 12, 0); ic.VerticalAlignment = VerticalAlignment.Center; DockPanel.SetDock(ic, Dock.Left); dp.Children.Add(ic);
             upNextOfferText = new TextBlock { VerticalAlignment = VerticalAlignment.Center, TextWrapping = TextWrapping.Wrap };
             dp.Children.Add(upNextOfferText);
-            upNextOffer = new Border { Background = (Brush)FindResource("Panel"), CornerRadius = new CornerRadius(10), Padding = new Thickness(14, 8, 8, 8), Margin = new Thickness(PadX, 10, PadX, 0), Child = dp, Visibility = Visibility.Collapsed };
+            upNextOffer = new Border { Background = (Brush)FindResource("Panel"), CornerRadius = new CornerRadius(16), Padding = new Thickness(14, 8, 8, 8), Margin = new Thickness(PadX, 10, PadX, 0), Child = dp, Visibility = Visibility.Collapsed };
             return upNextOffer;
         }
         void ShowUpNextOffer()

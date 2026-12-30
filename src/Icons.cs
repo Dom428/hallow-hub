@@ -45,6 +45,7 @@ namespace HallowHub
         // label starts with -> icon
         static readonly string[][] Prefixes = {
             new[] { "Playing", "circle-play" }, new[] { "Update to v", "download" }, new[] { "Updating", "spinner" }, new[] { "Starting", "hourglass-half" }, new[] { "Hidden (", "eye-slash" },
+            new[] { "LIBRARY", "gamepad" }, new[] { "HALLOW APPS", "table-cells-large" }, new[] { "STORAGE", "hard-drive" }, new[] { "SALES", "cart-shopping" }, new[] { "FRIENDS", "user-group" },   // v2.49: the icon bar
         };
         public static string ForLabel(string label)
         {
@@ -81,6 +82,17 @@ namespace HallowHub
         }
     }
 
+    // v2.49 "SALES · 3" -> 3, the small number on an icon in the bar on the left
+    public class BadgeConv : IValueConverter
+    {
+        public object Convert(object v, Type t, object p, CultureInfo c)
+        {
+            var s = v as string ?? ""; int i = s.LastIndexOf('\u00B7'); var n = i < 0 ? "" : s.Substring(i + 1).Trim();
+            if ((p as string) == "vis") return n.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
+            return n.Length > 2 ? "99+" : n;
+        }
+        public object ConvertBack(object v, Type t, object p, CultureInfo c) { throw new NotSupportedException(); }
+    }
     // Used by the button styles in Theme.xaml.
     public class IconConv : IValueConverter
     {

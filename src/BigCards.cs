@@ -24,14 +24,14 @@ namespace HallowHub
             bigCards = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Bottom, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(24, 0, 0, 26) };
             return bigCards;
         }
-        Brush BigCardBg() { return HallowLook.Light ? new SolidColorBrush(Color.FromArgb(225, 0xFF, 0xFF, 0xFF)) : new SolidColorBrush(Color.FromArgb(185, 0x22, 0x1C, 0x2B)); }
+        Brush BigCardBg() { return HallowLook.Light ? new SolidColorBrush(Color.FromArgb(225, 0xFF, 0xFF, 0xFF)) : new SolidColorBrush(Color.FromArgb(185, 0x18, 0x1B, 0x20)); }
         Border BigCard(string title, string right, out StackPanel body)
         {
             var b = new Border { Width = 300, Height = 214, CornerRadius = new CornerRadius(16), Background = BigCardBg(), Padding = new Thickness(20, 16, 20, 16), Margin = new Thickness(18, 0, 0, 0), BorderThickness = new Thickness(3), BorderBrush = Brushes.Transparent };
             var sp = new StackPanel();
             var head = new DockPanel { Margin = new Thickness(0, 0, 0, 10) };
-            if (right != null) { var r = new TextBlock { Text = right, FontSize = 14, Foreground = B("#8F88A0"), VerticalAlignment = VerticalAlignment.Center }; DockPanel.SetDock(r, Dock.Right); head.Children.Add(r); }
-            head.Children.Add(new TextBlock { Text = title, FontSize = 13, FontWeight = FontWeights.Bold, Foreground = B("#8F88A0"), VerticalAlignment = VerticalAlignment.Center });
+            if (right != null) { var r = new TextBlock { Text = right, FontSize = 14, Foreground = B("#8F959F"), VerticalAlignment = VerticalAlignment.Center }; DockPanel.SetDock(r, Dock.Right); head.Children.Add(r); }
+            head.Children.Add(new TextBlock { Text = title, FontSize = 13, FontWeight = FontWeights.Bold, Foreground = B("#8F959F"), VerticalAlignment = VerticalAlignment.Center });
             sp.Children.Add(head);
             body = new StackPanel(); sp.Children.Add(body);
             b.Child = sp; return b;
@@ -68,7 +68,7 @@ namespace HallowHub
             foreach (var q in queue.Take(3))
             {
                 var qg = q;
-                var row = new Border { CornerRadius = new CornerRadius(8), Padding = new Thickness(6, 4, 6, 4), Margin = new Thickness(-6, 0, -6, 2), BorderThickness = new Thickness(2), BorderBrush = Brushes.Transparent, Background = Brushes.Transparent, Cursor = Cursors.Hand, Tag = "row" };
+                var row = new Border { CornerRadius = new CornerRadius(12), Padding = new Thickness(6, 4, 6, 4), Margin = new Thickness(-6, 0, -6, 2), BorderThickness = new Thickness(2), BorderBrush = Brushes.Transparent, Background = Brushes.Transparent, Cursor = Cursors.Hand, Tag = "row" };
                 var dp = new DockPanel();
                 var th = new Grid { Width = 58, Height = 27, Margin = new Thickness(0, 0, 10, 0), Clip = new RectangleGeometry(new Rect(0, 0, 58, 27), 4, 4) };
                 var art = Img(q.Header, 160) ?? Img(q.Cover, 100);
@@ -97,9 +97,9 @@ namespace HallowHub
             {
                 chart.ColumnDefinitions.Add(new ColumnDefinition()); labels.ColumnDefinitions.Add(new ColumnDefinition());
                 var bar = new Border { Height = per[i] < 1 ? 4 : Math.Max(8, per[i] / mx * 68), VerticalAlignment = VerticalAlignment.Bottom, CornerRadius = new CornerRadius(4), Margin = new Thickness(4, 0, 4, 0),
-                    Background = per[i] < 1 ? (Brush)new SolidColorBrush(Color.FromArgb(70, 0x8F, 0x88, 0xA0)) : fill };
+                    Background = per[i] < 1 ? (Brush)new SolidColorBrush(Color.FromArgb(70, 0x8F, 0x95, 0x9F)) : fill };
                 Grid.SetColumn(bar, i); chart.Children.Add(bar);
-                var dl = new TextBlock { Text = i == 6 ? "Today" : today.AddDays(i - 6).ToString("ddd").Substring(0, 2), FontSize = 11.5, Foreground = B("#8F88A0"), HorizontalAlignment = HorizontalAlignment.Center };
+                var dl = new TextBlock { Text = i == 6 ? "Today" : today.AddDays(i - 6).ToString("ddd").Substring(0, 2), FontSize = 11.5, Foreground = B("#8F959F"), HorizontalAlignment = HorizontalAlignment.Center };
                 Grid.SetColumn(dl, i); labels.Children.Add(dl);
             }
             body.Children.Add(chart); body.Children.Add(labels);

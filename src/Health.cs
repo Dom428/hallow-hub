@@ -67,7 +67,7 @@ namespace HallowHub
             pcPills.Children.Clear();
             Action<string, string, int> pill = (icon, text, level) =>   // level: 0 fine, 1 warn, 2 bad
             {
-                var col = level == 2 ? "#F05A5A" : level == 1 ? "#F0BE5A" : "#CFC8DC";
+                var col = level == 2 ? "#F05A5A" : level == 1 ? "#F0BE5A" : "#C8CCD3";
                 var sp = new StackPanel { Orientation = Orientation.Horizontal };
                 var ic = Icons.Make(icon, 10, B(col)); ic.Margin = new Thickness(0, 0, 5, 0); sp.Children.Add(ic);
                 sp.Children.Add(new TextBlock { Text = text, FontSize = 11, Foreground = B(col) });

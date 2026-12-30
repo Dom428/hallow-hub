@@ -34,7 +34,7 @@ namespace HallowHub
             liveGrid = new Grid { Margin = new Thickness(PadX, 22, PadX, -22) };   // the next card row brings its own 22 px
             liveGrid.ColumnDefinitions.Add(new ColumnDefinition()); liveGrid.ColumnDefinitions.Add(new ColumnDefinition());
             for (int i = 0; i < 5; i++) liveGrid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
-            Func<Border> card = () => new Border { Background = (Brush)FindResource("Panel"), CornerRadius = new CornerRadius(10), Padding = new Thickness(18, 14, 18, 16) };
+            Func<Border> card = () => new Border { Background = (Brush)FindResource("Panel"), CornerRadius = new CornerRadius(16), Padding = new Thickness(18, 14, 18, 16) };
             playersCard = card(); reviewsCard = card(); serversCard = card(); acCard = card(); friendsCard = card();
             foreach (var c in new[] { playersCard, reviewsCard, serversCard, acCard, friendsCard }) liveGrid.Children.Add(c);
             liveGrid.SizeChanged += (s, e) => { if (Math.Abs(e.NewSize.Width - e.PreviousSize.Width) > 1) LayoutLive(); };
@@ -155,10 +155,10 @@ namespace HallowHub
         {
             if (!S.CardPlayers) return null; var n = PlayersNow(g); if (n == null) return null;
             var sp = new StackPanel { Orientation = Orientation.Horizontal };
-            var ic = Icons.Make("people-group", 10, BD("#D6D0E2")); ic.Margin = new Thickness(0, 0, 5, 0); ic.VerticalAlignment = VerticalAlignment.Center; sp.Children.Add(ic);
-            sp.Children.Add(new TextBlock { Text = LiveNet.Short(n.Value), FontSize = 10.5, FontWeight = FontWeights.SemiBold, Foreground = BD("#ECE8F4") });
+            var ic = Icons.Make("people-group", 10, BD("#D5D8DE")); ic.Margin = new Thickness(0, 0, 5, 0); ic.VerticalAlignment = VerticalAlignment.Center; sp.Children.Add(ic);
+            sp.Children.Add(new TextBlock { Text = LiveNet.Short(n.Value), FontSize = 10.5, FontWeight = FontWeights.SemiBold, Foreground = BD("#ECEEF1") });
             return new Border { Child = sp, CornerRadius = new CornerRadius(9), Padding = new Thickness(7, 2, 8, 3), HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(8, 8, 0, 0),
-                Background = new SolidColorBrush(Color.FromArgb(200, 0x16, 0x12, 0x1C)), ToolTip = LiveNet.Count(n.Value) + " playing now on Steam", Tag = "players" };
+                Background = new SolidColorBrush(Color.FromArgb(200, 0x0F, 0x11, 0x14)), ToolTip = LiveNet.Count(n.Value) + " playing now on Steam", Tag = "players" };
         }
 
         // ---------------------------------------------------------------- reviews
@@ -278,7 +278,7 @@ namespace HallowHub
                 var row = new WrapPanel { Margin = new Thickness(0, 0, 0, 6) };
                 var ic = Icons.Make("shield-halved", 12, f.Kernel ? BI("#F0BE5A") : (Brush)FindResource("Muted")); ic.Margin = new Thickness(0, 0, 8, 0); ic.VerticalAlignment = VerticalAlignment.Center; row.Children.Add(ic);
                 row.Children.Add(new TextBlock { Text = f.Name, FontSize = 13, FontWeight = FontWeights.SemiBold, VerticalAlignment = VerticalAlignment.Center, ToolTip = "Found: " + f.Evidence });
-                if (f.Kernel) row.Children.Add(new Border { CornerRadius = new CornerRadius(6), Background = (Brush)FindResource("PanelHi"), Padding = new Thickness(7, 1, 7, 2), Margin = new Thickness(8, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center,
+                if (f.Kernel) row.Children.Add(new Border { CornerRadius = new CornerRadius(9), Background = (Brush)FindResource("PanelHi"), Padding = new Thickness(7, 1, 7, 2), Margin = new Thickness(8, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center,
                     Child = new TextBlock { Text = "kernel-level", FontSize = 11, Foreground = BI("#F0BE5A") }, ToolTip = "It runs a driver inside Windows itself (ring 0) while you play." });
                 sp.Children.Add(row);
             }

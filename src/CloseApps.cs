@@ -184,7 +184,7 @@ namespace HallowHub
         TextBlock checklist;
         FrameworkElement BuildChecklist()
         {
-            checklist = new TextBlock { Foreground = B("#CFC8DC"), FontSize = 11, Margin = new Thickness(0, 10, 0, 0), TextWrapping = TextWrapping.Wrap, Cursor = Cursors.Hand, Visibility = Visibility.Collapsed,
+            checklist = new TextBlock { Foreground = B("#C8CCD3"), FontSize = 11, Margin = new Thickness(0, 10, 0, 0), TextWrapping = TextWrapping.Wrap, Cursor = Cursors.Hand, Visibility = Visibility.Collapsed,
                 ToolTip = "Change it in Game settings" };
             checklist.MouseLeftButtonUp += (s, e) => GameSettings(sel);
             return checklist;

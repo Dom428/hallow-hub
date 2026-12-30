@@ -26,14 +26,14 @@ using WF = System.Windows.Forms;
 [assembly: AssemblyTitle("Hallow Hub")]
 [assembly: AssemblyProduct("Hallow Hub")]
 [assembly: AssemblyDescription("All your games in one place, with playtime, Hallow Mixer presets and Hallow Toolkit game sessions")]
-[assembly: AssemblyVersion("2.48.0.0")]
-[assembly: AssemblyFileVersion("2.48.0.0")]
+[assembly: AssemblyVersion("2.49.0.0")]
+[assembly: AssemblyFileVersion("2.49.0.0")]
 
 namespace HallowHub
 {
     public static class Program
     {
-        public const string Version = "2.48";
+        public const string Version = "2.49";
         [STAThread]
         public static void Main(string[] args)
         {
@@ -123,7 +123,7 @@ namespace HallowHub
         static SolidColorBrush BF(string hex) { return HallowLook.Brush(hex, 'f'); }      // v2.15: a filled accent area (v2.16: the light fill in light mode)
         static SolidColorBrush BD(string hex) { return HallowLook.Brush(hex, 'd'); }   // v2.15: drawn on game art - the same in both modes
         static readonly Dictionary<string, string> SourceColor = new Dictionary<string, string> {
-            { "steam", "#5AB4F0" }, { "battlenet", "#4AA8FF" }, { "epic", "#ECE8F4" }, { "custom", "#A98BE0" }, { "rom", "#E0A050" }, { "ea", "#F05A5A" }, { "ubisoft", "#5A8CF0" }, { "gog", "#B48BF0" }, { "riot", "#F0505A" }, { "xbox", "#6ED28C" }, { "itch", "#FA5C5C" }, { "amazon", "#F0A030" }, { "rockstar", "#F0BE5A" } };
+            { "steam", "#5AB4F0" }, { "battlenet", "#4AA8FF" }, { "epic", "#ECEEF1" }, { "custom", "#A98BE0" }, { "rom", "#E0A050" }, { "ea", "#F05A5A" }, { "ubisoft", "#5A8CF0" }, { "gog", "#B48BF0" }, { "riot", "#F0505A" }, { "xbox", "#6ED28C" }, { "itch", "#FA5C5C" }, { "amazon", "#F0A030" }, { "rockstar", "#F0BE5A" } };
 
         readonly HubSettings S = HubSettings.Load();
         List<Game> games = new List<Game>();
@@ -203,77 +203,74 @@ namespace HallowHub
 
         // ================================================================ layout
         // v2.28: a library-launcher layout - tabs on top, the game list on the left, a calm hero, a slim bar at the bottom
-        const double TopH = 56, BottomH = 34, HeroH = 300, PadX = 28;
+        const double TopH = 62, BottomH = 34, HeroH = 300, PadX = 24, RailW = 66;   // v2.49 Graphite: the pages are icons in a bar on the left
         UIElement Build()
         {
-            var root = new Grid();
+            var root = new Grid { Margin = new Thickness(RailW, 0, 0, 0) };
             root.RowDefinitions.Add(new RowDefinition { Height = new GridLength(TopH) });
             root.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
             root.RowDefinitions.Add(new RowDefinition { Height = new GridLength(BottomH) });
 
             // ---- top bar: logo, page tabs; search, Add game, more and Settings on the right
-            var topLine = new Border { BorderBrush = B("#2A2333"), BorderThickness = new Thickness(0, 0, 0, 1) };
-            var head = new DockPanel { Margin = new Thickness(20, 0, 14, 0) };
-            var title = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 18, 0) };
-            try { title.Children.Add(new Image { Source = AppIcon(), Width = 24, Height = 24, Margin = new Thickness(0, 0, 9, 0) }); } catch { }
-            title.Children.Add(new TextBlock { Text = "HALLOW", FontSize = 16, FontWeight = FontWeights.Bold, Foreground = B("#F07820"), VerticalAlignment = VerticalAlignment.Center });
-            title.Children.Add(new TextBlock { Text = " HUB", FontSize = 16, FontWeight = FontWeights.Light, VerticalAlignment = VerticalAlignment.Center });
-            DockPanel.SetDock(title, Dock.Left); head.Children.Add(title);
+            var topLine = new Border();
+            var head = new DockPanel { Margin = new Thickness(18, 6, 20, 0), LastChildFill = false };
             var right = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
             updateBtn = new Button { Style = (Style)FindResource("Accent"), Margin = new Thickness(0, 0, 8, 0), Visibility = Visibility.Collapsed };
             updateBtn.Click += (s, e) => InstallUpdate(); right.Children.Add(updateBtn);
-            searchBox = new Grid { Width = 240, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 8, 0) };
+            searchBox = new Grid { Width = 320, VerticalAlignment = VerticalAlignment.Center };
             search = new TextBox { Style = (Style)FindResource("Search") };
             search.TextChanged += (s, e) => { searchHint.Visibility = search.Text.Length == 0 ? Visibility.Visible : Visibility.Collapsed; RebuildGrid(); };
             var si = Icons.Make("magnifying-glass", 13, (Brush)FindResource("Muted")); si.HorizontalAlignment = HorizontalAlignment.Left; si.Margin = new Thickness(13, 0, 0, 0); si.IsHitTestVisible = false;
             searchHint = new TextBlock { Text = "Search games, genres, notes...", Foreground = (Brush)FindResource("Muted"), Margin = new Thickness(35, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center, IsHitTestVisible = false, FontSize = 12.5, TextTrimming = TextTrimming.CharacterEllipsis };
             searchBox.Children.Add(search); searchBox.Children.Add(si); searchBox.Children.Add(searchHint);
-            right.Children.Add(searchBox);
-            var add = new Button { Content = "Add game", Style = (Style)FindResource("Btn"), Height = 34, Margin = new Thickness(0, 0, 4, 0), ToolTip = "Add any game or app by its .exe" };
+            DockPanel.SetDock(searchBox, Dock.Left); head.Children.Add(searchBox);
+            var add = new Button { Content = "Add game", Style = (Style)FindResource("Btn"), Height = 36, Margin = new Thickness(0), ToolTip = "Add any game or app by its .exe" };
             add.Click += (s, e) => AddGame(); right.Children.Add(add);
-            var more = moreBtn = new Button { Content = "More", Tag = "icon", Width = 36, Height = 36, Padding = new Thickness(0), Style = (Style)FindResource("Ghost"), ToolTip = "More: Big Picture, Surprise me, Storage, emulators, Steam account, refresh" };
-            more.Click += (s, e) => { var m = MoreMenu(); m.PlacementTarget = more; m.Placement = PlacementMode.Bottom; m.IsOpen = true; };
-            right.Children.Add(more);
-            gearBtn = new SwitchToggle { Content = "Settings", Tag = "icon", Width = 36, Height = 36, Padding = new Thickness(0), Style = (Style)FindResource("Ghost"), ToolTip = "Settings" };
+            var more = moreBtn = new Button { Content = "More", Style = (Style)FindResource("Rail"), ToolTip = "More: Big Picture, Surprise me, Storage, emulators, Steam account, refresh" };
+            more.Click += (s, e) => { var m = MoreMenu(); m.PlacementTarget = more; m.Placement = PlacementMode.Right; m.IsOpen = true; };
+            var railEnd = new StackPanel { VerticalAlignment = VerticalAlignment.Bottom, HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 0, 0, 6) };
+            railEnd.Children.Add(more);
+            gearBtn = new SwitchToggle { Content = "Settings", Style = (Style)FindResource("Rail"), ToolTip = "Settings" };
             gearBtn.Checked += (s, e) => { newsPanel.Visibility = Visibility.Collapsed; aboutPanel.Visibility = Visibility.Collapsed; wishPanel.Visibility = Visibility.Collapsed; if (friendsPanel != null) friendsPanel.Visibility = Visibility.Collapsed; if (statsBtn != null) statsBtn.IsChecked = false; if (storageBtn != null) storageBtn.IsChecked = false; if (familyBtn != null) familyBtn.IsChecked = false; settingsPanel.Visibility = Visibility.Visible; CheckLinks(); };
             gearBtn.Unchecked += (s, e) => settingsPanel.Visibility = Visibility.Collapsed;
-            right.Children.Add(gearBtn);
+            railEnd.Children.Add(gearBtn);
             DockPanel.SetDock(right, Dock.Right); head.Children.Add(right);
             // the pages, as tabs
-            var tabs = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Stretch };
-            libTab = new SwitchToggle { Content = "LIBRARY", Style = (Style)FindResource("Tab"), IsChecked = true, ToolTip = "Your games" };
+            var tabs = new StackPanel { VerticalAlignment = VerticalAlignment.Top, HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 14, 0, 0) };
+            try { tabs.Children.Add(new Image { Source = AppIcon(), Width = 32, Height = 32, Margin = new Thickness(0, 0, 0, 16), ToolTip = "Hallow Hub " + Program.Version }); } catch { }
+            libTab = new SwitchToggle { Content = "LIBRARY", Style = (Style)FindResource("Rail"), IsChecked = true, ToolTip = "Library: your games" };
             libTab.Click += (s, e) => ShowLibrary();
             tabs.Children.Add(libTab);
             familyBtn = BuildFamilyButton();   // v2.17: the Hallow family page
-            familyBtn.Content = "HALLOW APPS"; familyBtn.Style = (Style)FindResource("Tab"); familyBtn.Tag = null;
+            familyBtn.Content = "HALLOW APPS"; familyBtn.Style = (Style)FindResource("Rail"); familyBtn.Tag = null;
             foreach (var p in new[] { WidthProperty, HeightProperty, PaddingProperty, MarginProperty }) familyBtn.ClearValue(p);
             tabs.Children.Add(familyBtn);
-            statsBtn = new SwitchToggle { Content = "STATS", Style = (Style)FindResource("Tab"), ToolTip = "Your playtime" };
+            statsBtn = new SwitchToggle { Content = "STATS", Style = (Style)FindResource("Rail"), ToolTip = "Stats: your playtime" };
             statsBtn.Checked += (s, e) => { newsPanel.Visibility = Visibility.Collapsed; aboutPanel.Visibility = Visibility.Collapsed; wishPanel.Visibility = Visibility.Collapsed; if (friendsPanel != null) friendsPanel.Visibility = Visibility.Collapsed; gearBtn.IsChecked = false; if (storageBtn != null) storageBtn.IsChecked = false; if (familyBtn != null) familyBtn.IsChecked = false; FillStats(); statsPanel.Visibility = Visibility.Visible; };
             statsBtn.Unchecked += (s, e) => statsPanel.Visibility = Visibility.Collapsed;
             tabs.Children.Add(statsBtn);
-            storageBtn = new SwitchToggle { Content = "STORAGE", Style = (Style)FindResource("Tab"), ToolTip = "Storage: what's on each drive, and what you could free up" };
+            storageBtn = new SwitchToggle { Content = "STORAGE", Style = (Style)FindResource("Rail"), ToolTip = "Storage: what's on each drive, and what you could free up" };
             storageBtn.Checked += (s, e) => { newsPanel.Visibility = Visibility.Collapsed; aboutPanel.Visibility = Visibility.Collapsed; wishPanel.Visibility = Visibility.Collapsed; if (friendsPanel != null) friendsPanel.Visibility = Visibility.Collapsed; gearBtn.IsChecked = false; statsBtn.IsChecked = false; if (familyBtn != null) familyBtn.IsChecked = false; FillStorage(); storagePanel.Visibility = Visibility.Visible; };
             storageBtn.Unchecked += (s, e) => storagePanel.Visibility = Visibility.Collapsed;
             tabs.Children.Add(storageBtn);
-            wishBtn = new Button { Content = "SALES", Style = (Style)FindResource("Tab"), ToolTip = "Your Steam wishlist and what's on sale" };
+            wishBtn = new Button { Content = "SALES", Style = (Style)FindResource("Rail"), ToolTip = "Your Steam wishlist and what's on sale" };
             wishBtn.Click += (s, e) => OpenWishlist(); UpdateWishButton();   // v2.7
             tabs.Children.Add(wishBtn);
             tabs.Children.Add(BuildFriendsButton());   // v2.39: Steam friends
             BuildSteamAccountButton();   // v2.18: switch Steam accounts - now in the More menu
-            head.Children.Add(tabs);
             topLine.Child = head;
             Grid.SetRow(topLine, 0); root.Children.Add(topLine);
 
             // ---- body: the game list on the left, the library on the right
             var body = new Grid();
-            sideCol = new ColumnDefinition { Width = new GridLength(244) };
+            sideCol = new ColumnDefinition { Width = new GridLength(228) };
             body.ColumnDefinitions.Add(sideCol); body.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
             sideBar = BuildSidebar(); Grid.SetColumn(sideBar, 0); body.Children.Add(sideBar);
             var lib = new StackPanel { Margin = new Thickness(0, 0, 0, 20) };
 
             // ---- hero: the selected game's art, fading into the page
-            var hero = heroBorder = new Border { Height = HeroH, ClipToBounds = true };
+            var hero = heroBorder = new Border { Height = HeroH, Margin = new Thickness(PadX, 4, PadX, 14) };
+            hero.SizeChanged += (s, e) => hero.Clip = new RectangleGeometry(new Rect(e.NewSize), 20, 20);   // v2.49: a rounded card
             heroGrid = new Grid();
             heroImg = new Image { Stretch = Stretch.UniformToFill, VerticalAlignment = VerticalAlignment.Center };
             heroGrid.Children.Add(heroImg); StartBannerMotion();
@@ -283,19 +280,19 @@ namespace HallowHub
             fadeL.GradientStops.Add(new GradientStop(Color.FromArgb((byte)(HallowLook.Light ? 120 : 70), bg.R, bg.G, bg.B), 0.45)); fadeL.GradientStops.Add(new GradientStop(Color.FromArgb(0, bg.R, bg.G, bg.B), 0.8));
             heroGrid.Children.Add(new Rectangle { Fill = fadeL });
             var fadeB = new LinearGradientBrush { StartPoint = new Point(0, 0), EndPoint = new Point(0, 1) };
-            fadeB.GradientStops.Add(new GradientStop(Color.FromArgb(0, bg.R, bg.G, bg.B), 0.35)); fadeB.GradientStops.Add(new GradientStop(Color.FromArgb(200, bg.R, bg.G, bg.B), 0.78)); fadeB.GradientStops.Add(new GradientStop(bg, 1));
+            fadeB.GradientStops.Add(new GradientStop(Color.FromArgb(0, bg.R, bg.G, bg.B), 0.35)); fadeB.GradientStops.Add(new GradientStop(Color.FromArgb(150, bg.R, bg.G, bg.B), 1));
             heroGrid.Children.Add(new Rectangle { Fill = fadeB });
-            var info = new StackPanel { VerticalAlignment = VerticalAlignment.Bottom, HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(PadX + 4, 0, PadX, 14), MaxWidth = 560 };
+            var info = new StackPanel { VerticalAlignment = VerticalAlignment.Bottom, HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(28, 0, PadX, 24), MaxWidth = 560 };
             heroLogo = new Image { MaxHeight = 110, MaxWidth = 420, HorizontalAlignment = HorizontalAlignment.Left, Stretch = Stretch.Uniform, Margin = new Thickness(0, 0, 0, 4) };
             heroName = new TextBlock { FontSize = 34, FontWeight = FontWeights.Bold, TextWrapping = TextWrapping.Wrap, Foreground = HallowLook.Light ? (Brush)FindResource("Text") : Brushes.White };
-            heroStats = new TextBlock { FontSize = 13, Foreground = B("#D6D0E2"), Margin = new Thickness(0, 10, 0, 0), TextWrapping = TextWrapping.Wrap, Visibility = Visibility.Collapsed };
+            heroStats = new TextBlock { FontSize = 13, Foreground = B("#D5D8DE"), Margin = new Thickness(0, 10, 0, 0), TextWrapping = TextWrapping.Wrap, Visibility = Visibility.Collapsed };
             heroPills = new WrapPanel { Margin = new Thickness(0, 12, 0, 0) };
             info.Children.Add(heroLogo); info.Children.Add(heroName); info.Children.Add(heroStats); info.Children.Add(heroPills);
             heroGrid.Children.Add(info);
             // v2.35: the background and logo picker, on the banner's corner under the mouse
-            var lookBtn = new Button { Content = "Background and logo...", Tag = "icon", Width = 34, Height = 34, Padding = new Thickness(0), Style = (Style)FindResource("Ghost"), Foreground = BD("#ECE8F4"),
+            var lookBtn = new Button { Content = "Background and logo...", Tag = "icon", Width = 34, Height = 34, Padding = new Thickness(0), Style = (Style)FindResource("Ghost"), Foreground = BD("#ECEEF1"),
                 HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(0, 12, PadX, 0), Opacity = 0, ToolTip = "Background and logo",
-                Background = new SolidColorBrush(Color.FromArgb(120, 0x16, 0x12, 0x1C)) };
+                Background = new SolidColorBrush(Color.FromArgb(120, 0x0F, 0x11, 0x14)) };
             lookBtn.Click += (s, e) => ShowLook(lookBtn);
             hero.MouseEnter += (s, e) => lookBtn.Opacity = 1; hero.MouseLeave += (s, e) => lookBtn.Opacity = 0;
             heroGrid.Children.Add(lookBtn);
@@ -328,7 +325,7 @@ namespace HallowHub
             aboutBtn = new Button { Content = "About", Visibility = Visibility.Collapsed }; aboutBtn.Click += (s, e) => OpenAbout();   // v2.8
             newsBtn = new Button { Content = "News", Visibility = Visibility.Collapsed }; newsBtn.Click += (s, e) => OpenNews();   // v2.6
             DockPanel.SetDock(acts, Dock.Right); bar1.Children.Add(acts);
-            heroFacts = new WrapPanel { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(26, 0, 12, 0) };
+            heroFacts = new WrapPanel { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(20, 0, 4, 0) };
             bar1.Children.Add(heroFacts);
             lib.Children.Add(bar1);
             lib.Children.Add(BuildUpdateBox());   // v2.32: Update, what it does, and the progress
@@ -351,7 +348,7 @@ namespace HallowHub
             startHead.Child = shp;
             startHead.MouseLeftButtonUp += (s, e) => { S.StartOpen = !S.StartOpen; S.Save(); ShowStartSection(); };
             lib.Children.Add(startHead);
-            startCard = new Border { Background = (Brush)FindResource("Panel"), CornerRadius = new CornerRadius(10), Padding = new Thickness(20, 16, 20, 12), Margin = new Thickness(PadX, 6, PadX, 0) };
+            startCard = new Border { Background = (Brush)FindResource("Panel"), CornerRadius = new CornerRadius(16), Padding = new Thickness(20, 16, 20, 12), Margin = new Thickness(PadX, 6, PadX, 0) };
             var cols = new WrapPanel();
             var c1 = new StackPanel { Width = 250, Margin = new Thickness(0, 0, 32, 8) };
             c1.Children.Add(new TextBlock { Text = "Hallow Mixer preset", Foreground = (Brush)FindResource("Muted"), FontSize = 11.5, Margin = new Thickness(0, 0, 0, 4) });
@@ -453,13 +450,13 @@ namespace HallowHub
             root.SizeChanged += (s, e) => FitWidth(e.NewSize.Width);
 
             // ---- the bottom bar: what's going on (playing, updates) on the left, today's playtime on the right
-            var foot = new Border { BorderBrush = B("#2A2333"), BorderThickness = new Thickness(0, 1, 0, 0) };
+            var foot = new Border();
             var fd = new DockPanel { Margin = new Thickness(20, 0, 20, 0) };
             todayText = new TextBlock { Foreground = (Brush)FindResource("Muted"), FontSize = 11.5, VerticalAlignment = VerticalAlignment.Center };
             DockPanel.SetDock(todayText, Dock.Right); fd.Children.Add(todayText);
             dlBox = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center, Visibility = Visibility.Collapsed, Margin = new Thickness(0, 0, 12, 0) };
             var dli = Icons.Make("download", 11, BI("#5AB4F0")); dli.Margin = new Thickness(0, 0, 8, 0); dlBox.Children.Add(dli);
-            var track = new Border { Width = 90, Height = 4, CornerRadius = new CornerRadius(2), Background = B("#3A3248"), VerticalAlignment = VerticalAlignment.Center };
+            var track = new Border { Width = 90, Height = 4, CornerRadius = new CornerRadius(2), Background = B("#292E35"), VerticalAlignment = VerticalAlignment.Center };
             dlFill = new Border { Width = 0, Height = 4, CornerRadius = new CornerRadius(2), Background = BI("#5AB4F0"), HorizontalAlignment = HorizontalAlignment.Left };
             track.Child = dlFill; dlBox.Children.Add(track);
             DockPanel.SetDock(dlBox, Dock.Left); fd.Children.Add(dlBox);
@@ -469,6 +466,7 @@ namespace HallowHub
             Grid.SetRow(foot, 2); root.Children.Add(foot);
 
             var outer = new Grid(); outer.Children.Add(root);
+            outer.Children.Add(new Border { Width = RailW, HorizontalAlignment = HorizontalAlignment.Left, BorderBrush = B("#1E2227"), BorderThickness = new Thickness(0, 0, 1, 0), Child = new Grid { Children = { tabs, railEnd } } });
             settingsPanel = BuildSettings(); outer.Children.Add(settingsPanel);
             statsPanel = BuildStats(); outer.Children.Add(AsPage(statsPanel, false));
             storagePanel = BuildStorage(); outer.Children.Add(AsPage(storagePanel, false));
@@ -485,7 +483,7 @@ namespace HallowHub
         Border statsPanel; ToggleButton statsBtn; StackPanel statsBody; ScrollViewer statsScroll;
         Border BuildStats()
         {
-            var b = new Border { Background = B("#211B2A"), BorderBrush = B("#3A3248"), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(16),
+            var b = new Border { Background = B("#16191D"), BorderBrush = B("#292E35"), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(16),
                 Padding = new Thickness(24, 16, 24, 22), Width = 800, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Top,
                 Margin = new Thickness(0, 62, 0, 0), Visibility = Visibility.Collapsed };
             b.Effect = HallowLook.Shadow(30, 0.6, 4);
@@ -520,7 +518,7 @@ namespace HallowHub
                 t.Children.Add(new TextBlock { Text = label, Foreground = (Brush)FindResource("Muted"), FontSize = 11.5 });
                 t.Children.Add(new TextBlock { Text = mins < 1 ? "0 min" : HubSettings.Duration(mins), FontSize = 22, FontWeight = FontWeights.Bold, Foreground = B(col), Margin = new Thickness(0, 2, 0, 0) });
                 if (sub != null) t.Children.Add(new TextBlock { Text = sub, Foreground = (Brush)FindResource("Muted"), FontSize = 10.5 });
-                tiles.Children.Add(new Border { Child = t, Background = B("#2A2333"), CornerRadius = new CornerRadius(12), Padding = new Thickness(14, 10, 14, 12), Margin = new Thickness(5, 0, 5, 0) });
+                tiles.Children.Add(new Border { Child = t, Background = B("#1E2227"), CornerRadius = new CornerRadius(16), Padding = new Thickness(14, 10, 14, 12), Margin = new Thickness(5, 0, 5, 0) });
             };
             var streak = Streak();
             tile("Today", today, "#F07820", streak >= 2 ? "streak: " + streak + " days in a row" : null); tile("This week", week, "#A98BE0", null);
@@ -586,7 +584,7 @@ namespace HallowHub
                     row.Children.Add(new TextBlock { Text = g.Name, TextTrimming = TextTrimming.CharacterEllipsis, VerticalAlignment = VerticalAlignment.Center });
                     var ac = Accent(g);
                     var bar = new Border { Height = 8, CornerRadius = new CornerRadius(4), Background = new SolidColorBrush(ac), HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(8, 0, 8, 0) };
-                    var track = new Grid(); track.Children.Add(new Border { Height = 8, CornerRadius = new CornerRadius(4), Background = B("#2E2639"), Margin = new Thickness(8, 0, 8, 0) }); track.Children.Add(bar);
+                    var track = new Grid(); track.Children.Add(new Border { Height = 8, CornerRadius = new CornerRadius(4), Background = B("#1F2329"), Margin = new Thickness(8, 0, 8, 0) }); track.Children.Add(bar);
                     double frac = f(g) / mx; track.SizeChanged += (o, e) => bar.Width = Math.Max(8, (track.ActualWidth - 16) * frac);
                     Grid.SetColumn(track, 1); row.Children.Add(track);
                     var t = new TextBlock { Text = HubSettings.Duration(f(g)), Foreground = (Brush)FindResource("Muted"), HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Center };
@@ -636,7 +634,7 @@ namespace HallowHub
                 var h = per[i] < 1 ? 3 : Math.Max(6, per[i] / max * 112);
                 var stack = new StackPanel { VerticalAlignment = VerticalAlignment.Bottom };
                 if (per[i] >= 60) stack.Children.Add(new TextBlock { Text = (per[i] / 60).ToString(per[i] >= 600 ? "0" : "0.#") + "h", FontSize = 9.5, Foreground = (Brush)FindResource("Muted"), HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 0, 0, 3) });
-                stack.Children.Add(new Border { Height = h, CornerRadius = new CornerRadius(5), Background = per[i] < 1 ? B("#2E2639") : (Brush)fill, ToolTip = tips[i] });
+                stack.Children.Add(new Border { Height = h, CornerRadius = new CornerRadius(5), Background = per[i] < 1 ? B("#1F2329") : (Brush)fill, ToolTip = tips[i] });
                 col.Children.Add(stack);
                 Grid.SetColumn(col, i); chart.Children.Add(col);
             }
@@ -905,17 +903,17 @@ namespace HallowHub
         {
             var d = S.For(g.Id);
             // v2.28: a clean capsule - 2:3, small corners, no frame; under the mouse it lifts and shows the playtime
-            var card = new Border { Width = 160 * K, Height = 240 * K, Margin = new Thickness(8), CornerRadius = new CornerRadius(8), BorderThickness = new Thickness(2),
+            var card = new Border { Width = 160 * K, Height = 240 * K, Margin = new Thickness(8), CornerRadius = new CornerRadius(14), BorderThickness = new Thickness(2),
                 BorderBrush = Brushes.Transparent, Background = (Brush)FindResource("Panel"), Cursor = Cursors.Hand, Tag = g,
                 RenderTransformOrigin = new Point(0.5, 0.5), RenderTransform = new ScaleTransform(1, 1), ToolTip = g.Name };
-            var inner = new Grid { Clip = new RectangleGeometry(new Rect(0, 0, 160 * K - 4, 240 * K - 4), 6, 6) };
+            var inner = new Grid { Clip = new RectangleGeometry(new Rect(0, 0, 160 * K - 4, 240 * K - 4), 12, 12) };
             var cover = Img(g.Cover, K > 1.1 ? 420 : 320);
             if (cover != null) inner.Children.Add(new Image { Source = cover, Stretch = Stretch.UniformToFill });
             else
             {
                 var col = C(SourceColor.ContainsKey(g.Source) ? SourceColor[g.Source] : "#A98BE0");
                 var bg = new LinearGradientBrush { StartPoint = new Point(0, 0), EndPoint = new Point(1, 1) };
-                bg.GradientStops.Add(new GradientStop(Color.FromArgb(120, col.R, col.G, col.B), 0)); bg.GradientStops.Add(new GradientStop(C("#1C1724"), 0.8));
+                bg.GradientStops.Add(new GradientStop(Color.FromArgb(120, col.R, col.G, col.B), 0)); bg.GradientStops.Add(new GradientStop(C("#121417"), 0.8));
                 inner.Children.Add(new Rectangle { Fill = bg });
                 var st = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(12, 0, 12, 30) };
                 var ic = ExeIcon(g.IconExe);
@@ -926,36 +924,36 @@ namespace HallowHub
             var over = new Grid { Tag = "hover", Opacity = 0, IsHitTestVisible = false };   // shown under the mouse and on the selected game
             over.Children.Add(new Rectangle { Fill = new SolidColorBrush(Color.FromArgb(22, 255, 255, 255)) });
             var shade = new LinearGradientBrush { StartPoint = new Point(0, 0), EndPoint = new Point(0, 1) };
-            shade.GradientStops.Add(new GradientStop(Color.FromArgb(0, 0, 0, 0), 0)); shade.GradientStops.Add(new GradientStop(Color.FromArgb(215, 0x10, 0x0C, 0x16), 1));
+            shade.GradientStops.Add(new GradientStop(Color.FromArgb(0, 0, 0, 0), 0)); shade.GradientStops.Add(new GradientStop(Color.FromArgb(215, 0x0B, 0x0C, 0x0E), 1));
             over.Children.Add(new Rectangle { Fill = shade, Height = 64, VerticalAlignment = VerticalAlignment.Bottom });
             var foot = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Bottom, Margin = new Thickness(11, 0, 0, 10) };
-            var clock = Icons.Make("clock", 11, BD("#D6D0E2")); clock.Margin = new Thickness(0, 0, 6, 0); foot.Children.Add(clock);
-            foot.Children.Add(new TextBlock { Text = Total(g) < 1 ? "New" : HubSettings.Duration(Total(g)), FontSize = 11.5, FontWeight = FontWeights.SemiBold, Foreground = BD("#ECE8F4") });
+            var clock = Icons.Make("clock", 11, BD("#D5D8DE")); clock.Margin = new Thickness(0, 0, 6, 0); foot.Children.Add(clock);
+            foot.Children.Add(new TextBlock { Text = Total(g) < 1 ? "New" : HubSettings.Duration(Total(g)), FontSize = 11.5, FontWeight = FontWeights.SemiBold, Foreground = BD("#ECEEF1") });
             var ach = S.CoverTrophies ? AchKnown(g) : null;   // v2.34: the achievement %, next to the playtime
             if (ach != null)
             {
-                var tr = Icons.Make("trophy", 10, BD("#D6D0E2")); tr.Margin = new Thickness(10, 0, 5, 0); foot.Children.Add(tr);
-                foot.Children.Add(new TextBlock { Text = Math.Floor(ach.Pct) + "%", FontSize = 11.5, FontWeight = FontWeights.SemiBold, Foreground = BD("#ECE8F4"), ToolTip = ach.Unlocked + " of " + ach.Total + " achievements" });
+                var tr = Icons.Make("trophy", 10, BD("#D5D8DE")); tr.Margin = new Thickness(10, 0, 5, 0); foot.Children.Add(tr);
+                foot.Children.Add(new TextBlock { Text = Math.Floor(ach.Pct) + "%", FontSize = 11.5, FontWeight = FontWeights.SemiBold, Foreground = BD("#ECEEF1"), ToolTip = ach.Unlocked + " of " + ach.Total + " achievements" });
             }
             over.Children.Add(foot);
-            var badge = Icons.Make(SrcIcon(g), 12, new SolidColorBrush(Color.FromArgb(200, 0xEC, 0xE8, 0xF4)));
+            var badge = Icons.Make(SrcIcon(g), 12, new SolidColorBrush(Color.FromArgb(200, 0xEC, 0xEE, 0xF1)));
             badge.HorizontalAlignment = HorizontalAlignment.Right; badge.VerticalAlignment = VerticalAlignment.Bottom; badge.Margin = new Thickness(0, 0, 11, 11);
             over.Children.Add(badge);
             inner.Children.Add(over);
             if (d.Pinned)
             {
-                inner.Children.Add(new Border { Width = 26, Height = 26, CornerRadius = new CornerRadius(13), Background = new SolidColorBrush(Color.FromArgb(200, 0x16, 0x12, 0x1C)),
+                inner.Children.Add(new Border { Width = 26, Height = 26, CornerRadius = new CornerRadius(13), Background = new SolidColorBrush(Color.FromArgb(200, 0x0F, 0x11, 0x14)),
                     HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(0, 8, d.Favorite ? 38 : 8, 0), Child = Icons.Make("thumbtack", 12, BD("#F07820")), ToolTip = "Pinned" });
             }
             if (d.Favorite)
             {
-                var star = new Border { Width = 26, Height = 26, CornerRadius = new CornerRadius(13), Background = new SolidColorBrush(Color.FromArgb(200, 0x16, 0x12, 0x1C)),
+                var star = new Border { Width = 26, Height = 26, CornerRadius = new CornerRadius(13), Background = new SolidColorBrush(Color.FromArgb(200, 0x0F, 0x11, 0x14)),
                     HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(0, 8, 8, 0), Child = Icons.Make("star", 12, BD("#F0BE5A")) };
                 inner.Children.Add(star);
             }
             bool hasUp = false;
             if (!IsRunning(g)) { var up = UpdateBadge(g); if (up != null) { inner.Children.Add(up); hasUp = true; } }   // v2.32: UPDATE is a button - it hands the update to the game's launcher
-            if (!IsRunning(g)) { var pb = PlayersBadge(g) as FrameworkElement; if (pb != null) { if (hasUp) { var n = PlayersNow(g).Value; var pi = Icons.Make("people-group", 10, BD("#D6D0E2")); pi.Margin = new Thickness(10, 0, 5, 0); foot.Children.Add(pi); foot.Children.Add(new TextBlock { Text = LiveNet.Short(n), FontSize = 11.5, FontWeight = FontWeights.SemiBold, Foreground = BD("#ECE8F4"), ToolTip = LiveNet.Count(n) + " playing now on Steam" }); } else inner.Children.Add(pb); } }   // v2.38: players right now (Steam) - with an update badge there, in the hover line instead (it would cover the title)
+            if (!IsRunning(g)) { var pb = PlayersBadge(g) as FrameworkElement; if (pb != null) { if (hasUp) { var n = PlayersNow(g).Value; var pi = Icons.Make("people-group", 10, BD("#D5D8DE")); pi.Margin = new Thickness(10, 0, 5, 0); foot.Children.Add(pi); foot.Children.Add(new TextBlock { Text = LiveNet.Short(n), FontSize = 11.5, FontWeight = FontWeights.SemiBold, Foreground = BD("#ECEEF1"), ToolTip = LiveNet.Count(n) + " playing now on Steam" }); } else inner.Children.Add(pb); } }   // v2.38: players right now (Steam) - with an update badge there, in the hover line instead (it would cover the title)
             if (IsRunning(g))
             {
                 var pill = new Border { CornerRadius = new CornerRadius(9), Background = B("#6ED28C"), Padding = new Thickness(8, 2, 8, 3), HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(8, 8, 0, 0),
@@ -986,9 +984,9 @@ namespace HallowHub
                 RenderTransformOrigin = new Point(0.5, 0.5), RenderTransform = new ScaleTransform(1, 1), ToolTip = g.Name };
             var gi = new Grid();
             gi.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) }); gi.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
-            var pic = new Border { CornerRadius = new CornerRadius(8), Background = (Brush)FindResource("Panel") };
+            var pic = new Border { CornerRadius = new CornerRadius(12), Background = (Brush)FindResource("Panel") };
             var pg = new Grid();
-            pic.SizeChanged += (s, e) => pg.Clip = new RectangleGeometry(new Rect(0, 0, pic.ActualWidth, pic.ActualHeight), 8, 8);
+            pic.SizeChanged += (s, e) => pg.Clip = new RectangleGeometry(new Rect(0, 0, pic.ActualWidth, pic.ActualHeight), 12, 12);
             var art = Img(g.Header, 520) ?? Img(g.Hero, 520) ?? Img(g.Cover, 320);
             if (art != null) pg.Children.Add(new Image { Source = art, Stretch = Stretch.UniformToFill, VerticalAlignment = VerticalAlignment.Center });
             else pg.Children.Add(new TextBlock { Text = g.Name, FontSize = 16, FontWeight = FontWeights.Bold, Margin = new Thickness(12), TextWrapping = TextWrapping.Wrap });
@@ -1018,12 +1016,12 @@ namespace HallowHub
         void Paint(Border card, bool hot)
         {
             var g = card.Tag as Game;
-            card.BorderBrush = g == sel ? B("#ECE8F4") : Brushes.Transparent;
+            card.BorderBrush = g == sel ? B("#ECEEF1") : Brushes.Transparent;
             card.Effect = null;
             var inner = card.Child as Panel;
             bool capsule = false;
             if (inner != null) foreach (var c in inner.Children.OfType<FrameworkElement>()) if ((c.Tag as string) == "hover") { c.Opacity = hot || g == sel ? 1 : 0; capsule = true; }
-            if (!capsule && hot && g != sel) card.BorderBrush = B("#3A3248");   // list rows
+            if (!capsule && hot && g != sel) card.BorderBrush = B("#292E35");   // list rows
             bool picked1 = g != null && picked.Contains(g.Id);   // v2.35: picked for a bulk change - the accent outline and a tick
             if (picked1) card.BorderBrush = B("#F07820");
             UIElement badge; if (pickBadges.TryGetValue(card, out badge)) badge.Visibility = picked1 ? Visibility.Visible : Visibility.Collapsed;
@@ -1039,7 +1037,7 @@ namespace HallowHub
             var m = new ContextMenu();
             Func<string, string, Action, MenuItem> item = (text, icon, act) =>
             {
-                var mi = new MenuItem { Header = text, Icon = Icons.Make(icon, 13, B("#ECE8F4")) }; mi.Click += (s, e) => act(); m.Items.Add(mi); return mi;
+                var mi = new MenuItem { Header = text, Icon = Icons.Make(icon, 13, B("#ECEEF1")) }; mi.Click += (s, e) => act(); m.Items.Add(mi); return mi;
             };
             if (g.NotInstalled) return OwnedMenu(g);   // v2.40
             item("Play", "play", () => Play(g));
@@ -1111,7 +1109,7 @@ namespace HallowHub
                 heroFacts.Children.Clear();
                 Action<string, string> fact = (label, value) =>
                 {
-                    var fsp = new StackPanel { Margin = new Thickness(0, 2, 30, 2) };
+                    var fsp = new StackPanel { Margin = new Thickness(0, 2, 22, 2) };
                     fsp.Children.Add(new TextBlock { Text = label, FontSize = 10.5, FontWeight = FontWeights.SemiBold, Foreground = (Brush)FindResource("Muted") });
                     fsp.Children.Add(new TextBlock { Text = value, FontSize = 13.5, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 2, 0, 0) });
                     heroFacts.Children.Add(fsp);
@@ -1126,20 +1124,20 @@ namespace HallowHub
                     var sp2 = new StackPanel { Orientation = Orientation.Horizontal };
                     if (icon != null) { var ic = Icons.Make(icon, 11, B(col)); ic.Margin = new Thickness(0, 0, 6, 0); sp2.Children.Add(ic); }
                     sp2.Children.Add(new TextBlock { Text = text, FontSize = 11.5, Foreground = B(col), FontWeight = FontWeights.SemiBold });
-                    heroPills.Children.Add(new Border { Child = sp2, CornerRadius = new CornerRadius(6), Padding = new Thickness(8, 3, 9, 4), Margin = new Thickness(0, 0, 6, 6),
-                        Background = new SolidColorBrush(HallowLook.Light ? Color.FromArgb(200, 0xFF, 0xFF, 0xFF) : Color.FromArgb(140, 0x16, 0x12, 0x1C)) });   // v2.28: no outline
+                    heroPills.Children.Add(new Border { Child = sp2, CornerRadius = new CornerRadius(9), Padding = new Thickness(8, 3, 9, 4), Margin = new Thickness(0, 0, 6, 6),
+                        Background = new SolidColorBrush(HallowLook.Light ? Color.FromArgb(200, 0xFF, 0xFF, 0xFF) : Color.FromArgb(140, 0x0F, 0x11, 0x14)) });   // v2.28: no outline
                 };
                 var srcIcon = g.Source == "steam" ? "steam" : g.Source == "battlenet" ? "battle-net" : g.Source == "custom" ? "windows" : g.Source == "rom" ? "compact-disc" : g.Source == "xbox" ? "xbox" : "gamepad";
-                pill(srcIcon, (g.Source == "rom" && !string.IsNullOrEmpty(g.Platform) ? g.Platform : g.SourceName) + (g.Alts.Count > 0 ? " + " + string.Join(" + ", g.Alts.Select(a => a.SourceName)) : ""), "#ECE8F4");
+                pill(srcIcon, (g.Source == "rom" && !string.IsNullOrEmpty(g.Platform) ? g.Platform : g.SourceName) + (g.Alts.Count > 0 ? " + " + string.Join(" + ", g.Alts.Select(a => a.SourceName)) : ""), "#ECEEF1");
                 // v2.32: the update (waiting, paused, updating) has its own row under Play now
-                var sz = Size(g.SizeBytes); if (sz != null) pill(null, sz + (g.Drive != null ? " on " + g.Drive : ""), "#CFC8DC");
+                var sz = Size(g.SizeBytes); if (sz != null) pill(null, sz + (g.Drive != null ? " on " + g.Drive : ""), "#C8CCD3");
                 foreach (var tg in d.Tags) pill("tag", tg, "#C9B2F5");
-                if ((d.LaunchArgs ?? "").Trim().Length > 0) pill("terminal", d.LaunchArgs.Trim().Length > 24 ? d.LaunchArgs.Trim().Substring(0, 24) + "..." : d.LaunchArgs.Trim(), "#CFC8DC");
+                if ((d.LaunchArgs ?? "").Trim().Length > 0) pill("terminal", d.LaunchArgs.Trim().Length > 24 ? d.LaunchArgs.Trim().Substring(0, 24) + "..." : d.LaunchArgs.Trim(), "#C8CCD3");
                 if (d.Admin && ExeLaunch(PlayCopy(g))) pill("shield-halved", "As admin", "#F0BE5A");
                 playOn.Children.Clear();
                 if (g.Alts.Count > 0)
                 {
-                    playOn.Children.Add(new TextBlock { Text = "Play on", Foreground = B("#CFC8DC"), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 10, 0) });
+                    playOn.Children.Add(new TextBlock { Text = "Play on", Foreground = B("#C8CCD3"), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 10, 0) });
                     var cur = PlayCopy(g);
                     foreach (var copy in new[] { g }.Concat(g.Alts))
                     {

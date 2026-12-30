@@ -25,13 +25,13 @@ namespace HallowHub
             int index = Math.Max(0, sel == null ? 0 : list.IndexOf(sel));
             const double W = 230, H = 345, GAP = 26;
 
-            big = new Window { Title = "Hallow Hub - Big Picture", WindowStyle = WindowStyle.None, ResizeMode = ResizeMode.NoResize, Background = B("#0E0B12"),
+            big = new Window { Title = "Hallow Hub - Big Picture", WindowStyle = WindowStyle.None, ResizeMode = ResizeMode.NoResize, Background = B("#0B0C0E"),
                 Foreground = HallowLook.Light ? (Brush)FindResource("Text") : Brushes.White, FontFamily = new FontFamily("Segoe UI"), ShowInTaskbar = true, Icon = Icon };
             var root = new Grid { ClipToBounds = true };
             var bg = new Image { Stretch = Stretch.UniformToFill, Opacity = 0.55, Effect = new BlurEffect { Radius = 6 } };
             root.Children.Add(bg);
             var shade = new LinearGradientBrush { StartPoint = new Point(0, 0), EndPoint = new Point(0, 1) };
-            var sc0 = C("#0E0B12"); shade.GradientStops.Add(new GradientStop(Color.FromArgb((byte)(HallowLook.Light ? 160 : 120), sc0.R, sc0.G, sc0.B), 0)); shade.GradientStops.Add(new GradientStop(Color.FromArgb(235, sc0.R, sc0.G, sc0.B), 0.62));
+            var sc0 = C("#0B0C0E"); shade.GradientStops.Add(new GradientStop(Color.FromArgb((byte)(HallowLook.Light ? 160 : 120), sc0.R, sc0.G, sc0.B), 0)); shade.GradientStops.Add(new GradientStop(Color.FromArgb(235, sc0.R, sc0.G, sc0.B), 0.62));
             root.Children.Add(new Rectangle { Fill = shade });
 
             var layout = new Grid { Margin = new Thickness(70, 40, 70, 40) };
@@ -56,7 +56,7 @@ namespace HallowHub
             var info = new StackPanel { VerticalAlignment = VerticalAlignment.Bottom, Margin = new Thickness(0, 0, 0, 26) };
             var logo = new Image { MaxHeight = 150, MaxWidth = 560, HorizontalAlignment = HorizontalAlignment.Left, Stretch = Stretch.Uniform };
             var name = new TextBlock { FontSize = 54, FontWeight = FontWeights.Bold, TextWrapping = TextWrapping.Wrap };
-            var stats = new TextBlock { FontSize = 18, Foreground = B("#D6D0E2"), Margin = new Thickness(0, 14, 0, 0), TextWrapping = TextWrapping.Wrap };
+            var stats = new TextBlock { FontSize = 18, Foreground = B("#D5D8DE"), Margin = new Thickness(0, 14, 0, 0), TextWrapping = TextWrapping.Wrap };
             var hint = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 22, 0, 0) };
             info.Children.Add(logo); info.Children.Add(name); info.Children.Add(stats); info.Children.Add(hint);
             // v2.36: the game on the left, its achievements / Up next / your week on the right (Up moves into them)
@@ -68,7 +68,7 @@ namespace HallowHub
             var row = new StackPanel { Orientation = Orientation.Horizontal, RenderTransform = new TranslateTransform() };
             strip.Children.Add(row);
             Grid.SetRow(strip, 2); layout.Children.Add(strip);
-            var help = new TextBlock { FontSize = 14, Foreground = B("#8F88A0"), HorizontalAlignment = HorizontalAlignment.Center,
+            var help = new TextBlock { FontSize = 14, Foreground = B("#8F959F"), HorizontalAlignment = HorizontalAlignment.Center,
                 Text = "A / Enter  play     X  surprise me     Y  favorite     LB / RB  filters and collections     Up  achievements, Up next, your week     Menu / S  storage     B / Esc  back to the desktop view" };
             Grid.SetRow(help, 3); layout.Children.Add(help);
             root.Children.Add(layout);
@@ -83,12 +83,12 @@ namespace HallowHub
             Func<Game, Border> tile = g =>
             {
                 var b = new Border { Width = W, Height = H, Margin = new Thickness(0, 0, GAP, 0), CornerRadius = new CornerRadius(16), BorderThickness = new Thickness(3), BorderBrush = Brushes.Transparent,
-                    Background = B("#211B2A"), RenderTransformOrigin = new Point(0.5, 0.5), RenderTransform = new ScaleTransform(0.9, 0.9), Opacity = 0.65, Cursor = Cursors.Hand, VerticalAlignment = VerticalAlignment.Center };
+                    Background = B("#16191D"), RenderTransformOrigin = new Point(0.5, 0.5), RenderTransform = new ScaleTransform(0.9, 0.9), Opacity = 0.65, Cursor = Cursors.Hand, VerticalAlignment = VerticalAlignment.Center };
                 var gi = new Grid { Clip = new RectangleGeometry(new Rect(0, 0, W - 6, H - 6), 13, 13) };
                 var art = Img(g.Cover, 460);
                 if (art != null) gi.Children.Add(new Image { Source = art, Stretch = Stretch.UniformToFill });
                 else gi.Children.Add(new TextBlock { Text = g.Name, FontSize = 22, FontWeight = FontWeights.Bold, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(16), VerticalAlignment = VerticalAlignment.Center, TextAlignment = TextAlignment.Center });
-                if (IsRunning(g)) gi.Children.Add(new Border { CornerRadius = new CornerRadius(10), Background = B("#6ED28C"), Padding = new Thickness(10, 3, 10, 4), HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(10),
+                if (IsRunning(g)) gi.Children.Add(new Border { CornerRadius = new CornerRadius(16), Background = B("#6ED28C"), Padding = new Thickness(10, 3, 10, 4), HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(10),
                     Child = new TextBlock { Text = "PLAYING", FontSize = 12, FontWeight = FontWeights.Bold, Foreground = B("#0E2416") } });
                 b.Child = gi;
                 var gg = g;
@@ -106,14 +106,14 @@ namespace HallowHub
                 {
                     var on = k == S.Filter; var sp = new StackPanel { Orientation = Orientation.Horizontal };
                     if (k.StartsWith("col:")) { var ti = Icons.Make("tag", 13, on ? B("#1A0E04") : B("#C9B2F5")); ti.Margin = new Thickness(0, 0, 8, 0); sp.Children.Add(ti); }
-                    sp.Children.Add(new TextBlock { Text = BigFilterName(k), FontSize = 16, FontWeight = on ? FontWeights.Bold : FontWeights.Normal, Foreground = on ? B("#1A0E04") : B("#CFC8DC") });
+                    sp.Children.Add(new TextBlock { Text = BigFilterName(k), FontSize = 16, FontWeight = on ? FontWeights.Bold : FontWeights.Normal, Foreground = on ? B("#1A0E04") : B("#C8CCD3") });
                     var kk = k;
                     var chip = new Border { Child = sp, CornerRadius = new CornerRadius(16), Padding = new Thickness(14, 5, 14, 6), Margin = new Thickness(0, 0, 8, 0), Background = on ? BF("#F07820") : HallowLook.Light ? new SolidColorBrush(Color.FromArgb(220, 0xFF, 0xFF, 0xFF)) : new SolidColorBrush(Color.FromArgb(150, 0x2A, 0x23, 0x33)), Cursor = Cursors.Hand };
                     chip.MouseLeftButtonUp += (s, e) => { S.Filter = kk; S.Save(); RebuildChips(); RebuildGrid(); list = Visible(); fill(); go(0, false); };
                     filterText.Children.Add(chip);
                 }
                 filterText.Children.Add(PadLetter("RB"));
-                filterText.Children.Add(new TextBlock { Text = list.Count + " games", FontSize = 15, Foreground = B("#8F88A0"), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(14, 0, 0, 0) });
+                filterText.Children.Add(new TextBlock { Text = list.Count + " games", FontSize = 15, Foreground = B("#8F959F"), VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(14, 0, 0, 0) });
             };
             go = (i, animate) =>
             {
@@ -139,7 +139,7 @@ namespace HallowHub
                 var tot = Total(g);
                 stats.Text = (IsRunning(g) ? "Playing now   ·   " : "") + (tot < 1 ? "Not played yet" : HubSettings.Duration(tot) + " played") + "   ·   Last played: " + HubSettings.Ago(LastOf(g)) + "   ·   " + g.SourceName + (S.For(g.Id).Favorite ? "   ·   Favorite" : "");
                 hint.Children.Clear();
-                var play = new Border { CornerRadius = new CornerRadius(12), Background = BF("#F07820"), Padding = new Thickness(26, 12, 30, 12), Cursor = Cursors.Hand };
+                var play = new Border { CornerRadius = new CornerRadius(16), Background = BF("#F07820"), Padding = new Thickness(26, 12, 30, 12), Cursor = Cursors.Hand };
                 var ps = new StackPanel { Orientation = Orientation.Horizontal };
                 ps.Children.Add(new Border { Width = 30, Height = 30, CornerRadius = new CornerRadius(15), Background = B("#6ED28C"), Margin = new Thickness(0, 0, 12, 0), Child = new TextBlock { Text = "A", FontWeight = FontWeights.Bold, FontSize = 16, Foreground = B("#0E2416"), HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center } });
                 ps.Children.Add(new TextBlock { Text = IsRunning(g) ? "Playing" : "Play", FontSize = 22, FontWeight = FontWeights.Bold, Foreground = B("#1A0E04"), VerticalAlignment = VerticalAlignment.Center });
@@ -233,8 +233,8 @@ namespace HallowHub
         }
         Border PadLetter(string text)
         {
-            return new Border { CornerRadius = new CornerRadius(6), BorderBrush = B("#8F88A0"), BorderThickness = new Thickness(1.5), Padding = new Thickness(6, 1, 6, 2), Margin = new Thickness(0, 0, 10, 0), VerticalAlignment = VerticalAlignment.Center,
-                Child = new TextBlock { Text = text, FontSize = 12, FontWeight = FontWeights.Bold, Foreground = B("#8F88A0") } };
+            return new Border { CornerRadius = new CornerRadius(9), BorderBrush = B("#8F959F"), BorderThickness = new Thickness(1.5), Padding = new Thickness(6, 1, 6, 2), Margin = new Thickness(0, 0, 10, 0), VerticalAlignment = VerticalAlignment.Center,
+                Child = new TextBlock { Text = text, FontSize = 12, FontWeight = FontWeights.Bold, Foreground = B("#8F959F") } };
         }
 
         // ---- quick launcher: click the tray icon for your recent games, right next to the clock
@@ -254,7 +254,7 @@ namespace HallowHub
             if (quick != null) { quick.Close(); return; }
             var list = games.Where(x => !S.For(x.Id).Hidden).OrderByDescending(x => LastOf(x) ?? DateTime.MinValue).ThenByDescending(x => Total(x)).Take(6).ToList();
             quick = new Window { WindowStyle = WindowStyle.None, AllowsTransparency = true, Background = Brushes.Transparent, ShowInTaskbar = false, Topmost = true, ResizeMode = ResizeMode.NoResize,
-                SizeToContent = SizeToContent.WidthAndHeight, FontFamily = new FontFamily("Segoe UI"), Foreground = B("#ECE8F4") };
+                SizeToContent = SizeToContent.WidthAndHeight, FontFamily = new FontFamily("Segoe UI"), Foreground = B("#ECEEF1") };
             // v2.29: restyled to match 2.28 - follows light/dark; your last game big with one Play button, the rest as quiet rows
             const double W = 336;
             var muted = (Brush)FindResource("Muted"); var hi = (Brush)FindResource("PanelHi");
@@ -273,12 +273,12 @@ namespace HallowHub
             if (list.Count > 0)
             {
                 var g = list[0]; var running = IsRunning(g);
-                var hero = new Grid { Height = 156, Cursor = Cursors.Hand, ToolTip = running ? g.Name + " is running" : "Play " + g.Name, Clip = new RectangleGeometry(new Rect(0, 0, W, 156), 8, 8) };
+                var hero = new Grid { Height = 156, Cursor = Cursors.Hand, ToolTip = running ? g.Name + " is running" : "Play " + g.Name, Clip = new RectangleGeometry(new Rect(0, 0, W, 156), 14, 14) };
                 var art = Img(g.Header, 460) ?? Img(g.Cover, 300);
                 if (art != null) hero.Children.Add(new Image { Source = art, Stretch = Stretch.UniformToFill });
                 else hero.Children.Add(new Rectangle { Fill = new SolidColorBrush(Accent(g)) { Opacity = 0.35 } });
                 var sh = new LinearGradientBrush { StartPoint = new Point(0, 0), EndPoint = new Point(0, 1) };
-                sh.GradientStops.Add(new GradientStop(Color.FromArgb(0, 0, 0, 0), 0.25)); sh.GradientStops.Add(new GradientStop(Color.FromArgb(225, 0x0C, 0x0A, 0x12), 1));
+                sh.GradientStops.Add(new GradientStop(Color.FromArgb(0, 0, 0, 0), 0.25)); sh.GradientStops.Add(new GradientStop(Color.FromArgb(225, 0x0B, 0x0C, 0x0E), 1));
                 hero.Children.Add(new Rectangle { Fill = sh });
                 var bottom = new DockPanel { VerticalAlignment = VerticalAlignment.Bottom, Margin = new Thickness(14, 0, 12, 12) };
                 var play = new Button { Content = running ? "Playing" : "Play", Style = (Style)FindResource("Accent"), FontSize = 13, Padding = new Thickness(20, 6, 20, 6), MinWidth = 92, VerticalAlignment = VerticalAlignment.Bottom, IsEnabled = !running };
@@ -296,7 +296,7 @@ namespace HallowHub
             foreach (var g in list.Skip(1))
             {
                 var gg = g; var running = IsRunning(g);
-                var row = new Border { CornerRadius = new CornerRadius(6), Padding = new Thickness(6), Background = Brushes.Transparent, Cursor = Cursors.Hand, ToolTip = running ? g.Name + " is running" : "Play " + g.Name };
+                var row = new Border { CornerRadius = new CornerRadius(9), Padding = new Thickness(6), Background = Brushes.Transparent, Cursor = Cursors.Hand, ToolTip = running ? g.Name + " is running" : "Play " + g.Name };
                 var dp = new DockPanel();
                 var thumb = new Grid { Width = 72, Height = 34, Margin = new Thickness(0, 0, 10, 0), Clip = new RectangleGeometry(new Rect(0, 0, 72, 34), 4, 4) };
                 var art = Img(g.Header, 160) ?? Img(g.Cover, 100);
@@ -316,7 +316,7 @@ namespace HallowHub
                 sp.Children.Add(row);
             }
             if (list.Count == 0) sp.Children.Add(new TextBlock { Text = "No games yet - add some in Hallow Hub.", Foreground = muted, Margin = new Thickness(0, 4, 0, 8) });
-            var shell = new Border { Background = (Brush)FindResource("Bg"), BorderBrush = (Brush)FindResource("Line"), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(12), Padding = new Thickness(12, 10, 12, 8), Child = sp, Margin = new Thickness(12),
+            var shell = new Border { Background = (Brush)FindResource("Bg"), BorderBrush = (Brush)FindResource("Line"), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(16), Padding = new Thickness(12, 10, 12, 8), Child = sp, Margin = new Thickness(12),
                 Effect = HallowLook.Shadow(24, HallowLook.Light ? 0.25 : 0.6, 3) };
             quick.Content = shell;
             WireQuick(quick);   // 2.42.1

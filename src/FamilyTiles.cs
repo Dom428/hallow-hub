@@ -98,7 +98,7 @@ namespace HallowHub
         {
             StackPanel body; var card = FamilyCard("shield-halved", "SAFETY", "Hallow Guard", out body);
             var top = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, -3, 0, 2) };
-            var col = g.Score < 0 ? "#8F88A0" : g.Score < 50 ? "#F05A5A" : g.Score < 75 ? "#F0BE5A" : "#6ED28C";
+            var col = g.Score < 0 ? "#8F959F" : g.Score < 50 ? "#F05A5A" : g.Score < 75 ? "#F0BE5A" : "#6ED28C";
             top.Children.Add(new TextBlock { Text = g.Score < 0 ? "-" : g.Score.ToString(), FontSize = 20, FontWeight = FontWeights.Bold, Foreground = B(col), VerticalAlignment = VerticalAlignment.Center });
             if (g.Delta != null && g.Delta != 0)
                 top.Children.Add(new TextBlock { Text = (g.Delta > 0 ? "  \u25B2 +" : "  \u25BC ") + g.Delta + " this week", FontSize = 11.5, Foreground = B(g.Delta > 0 ? "#6ED28C" : "#F0BE5A"), VerticalAlignment = VerticalAlignment.Center });
@@ -162,10 +162,10 @@ namespace HallowHub
                     go.IsEnabled = false; FamilySend("Assist", "connect " + pc.Name, "Hallow Assist is open with " + pc.Name + " picked.", "Hallow Assist couldn't open " + pc.Name);
                 };
                 DockPanel.SetDock(go, Dock.Right); row.Children.Add(go);
-                var dotCol = p.Online == "waiting" ? "#6ED28C" : p.Online == "busy" ? "#F0BE5A" : "#5A5366";
+                var dotCol = p.Online == "waiting" ? "#6ED28C" : p.Online == "busy" ? "#F0BE5A" : "#4B515B";
                 var dot = new System.Windows.Shapes.Ellipse { Width = 8, Height = 8, Fill = BI(dotCol), Margin = new Thickness(0, 0, 7, 0), VerticalAlignment = VerticalAlignment.Center,
                     ToolTip = p.Online == "waiting" ? "Online" : p.Online == "busy" ? "Online - in a session" : p.Online == "offline" ? "Offline" : "Not checked yet" };
-                if (p.Online == "unknown") { dot.Fill = Brushes.Transparent; dot.Stroke = B("#8F88A0"); dot.StrokeThickness = 1.2; }
+                if (p.Online == "unknown") { dot.Fill = Brushes.Transparent; dot.Stroke = B("#8F959F"); dot.StrokeThickness = 1.2; }
                 DockPanel.SetDock(dot, Dock.Left); row.Children.Add(dot);
                 row.Children.Add(new TextBlock { Text = p.Name, FontSize = 12, VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis, ToolTip = p.Name + (p.Checked != null ? "\nChecked " + AgoText(p.Checked.Value) : "") });
                 body.Children.Add(row);

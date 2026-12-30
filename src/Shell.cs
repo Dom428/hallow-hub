@@ -30,7 +30,7 @@ namespace HallowHub
             double w = !double.IsNaN(b.Width) ? b.Width : !double.IsInfinity(b.MaxWidth) ? b.MaxWidth : 1040;
             b.ClearValue(WidthProperty); b.ClearValue(MaxWidthProperty);
             b.HorizontalAlignment = HorizontalAlignment.Stretch; b.VerticalAlignment = VerticalAlignment.Stretch;
-            b.Margin = new Thickness(0, TopH, 0, BottomH); b.Padding = new Thickness(0);
+            b.Margin = new Thickness(RailW, TopH, 0, BottomH); b.Padding = new Thickness(0);
             b.CornerRadius = new CornerRadius(0); b.BorderThickness = new Thickness(0); b.Effect = null; b.ClipToBounds = true;
             b.Background = (Brush)FindResource("Bg");
             var box = new Border { MaxWidth = Math.Max(w, 760) + 64, Padding = new Thickness(32, 22, 32, 12), Child = inner, HorizontalAlignment = HorizontalAlignment.Stretch, VerticalAlignment = VerticalAlignment.Top };
@@ -53,8 +53,8 @@ namespace HallowHub
             {
                 if (p.Item1 == null) continue;
                 bool on = p.Item2 != null && p.Item2.Visibility == Visibility.Visible;
-                if (on) { p.Item1.BorderBrush = B("#F07820"); p.Item1.Foreground = (Brush)FindResource("Text"); }
-                else { p.Item1.ClearValue(Control.BorderBrushProperty); p.Item1.ClearValue(Control.ForegroundProperty); }
+                if (on) { p.Item1.Background = (Brush)FindResource("PanelHi"); p.Item1.Foreground = (Brush)FindResource("Text"); }   // v2.49: the open page's icon is filled
+                else { p.Item1.ClearValue(Control.BackgroundProperty); p.Item1.ClearValue(Control.ForegroundProperty); }
             }
         }
         void ShowLibrary()
@@ -67,7 +67,7 @@ namespace HallowHub
         // ---------------------------------------------------------------- the "More" menus
         MenuItem MI(string text, string icon, Action act)
         {
-            var mi = new MenuItem { Header = text, Icon = icon == null ? null : Icons.Make(icon, 13, B("#ECE8F4")) };
+            var mi = new MenuItem { Header = text, Icon = icon == null ? null : Icons.Make(icon, 13, B("#ECEEF1")) };
             if (act != null) mi.Click += (s, e) => act();
             return mi;
         }
@@ -126,7 +126,7 @@ namespace HallowHub
         // ---------------------------------------------------------------- the game list on the left
         Border BuildSidebar()
         {
-            var b = new Border { Background = B("#1C1724"), Padding = new Thickness(0, 14, 0, 8) };
+            var b = new Border { Background = B("#121417"), Padding = new Thickness(0, 14, 0, 8) };
             var dp = new DockPanel();
             var fg = new Grid { Margin = new Thickness(12, 0, 12, 8) };
             sideFilter = new TextBox { Style = (Style)FindResource("Field"), Padding = new Thickness(22, 0, 0, 0), FontSize = 12, ToolTip = "Show only the games whose name has this" };
@@ -179,7 +179,7 @@ namespace HallowHub
             {
                 var ic = ExeIcon(g.IconExe);
                 thumb = ic != null ? (FrameworkElement)new Image { Source = ic, Width = ts - 2, Height = ts - 2, Margin = new Thickness(1) } :
-                    new Border { Width = ts, Height = ts, CornerRadius = new CornerRadius(tight ? 3 : 4), Background = B("#2E2639"), Child = Icons.Make(SrcIcon(g), tight ? 8 : 10, (Brush)FindResource("Muted")) };
+                    new Border { Width = ts, Height = ts, CornerRadius = new CornerRadius(tight ? 3 : 4), Background = B("#1F2329"), Child = Icons.Make(SrcIcon(g), tight ? 8 : 10, (Brush)FindResource("Muted")) };
             }
             thumb.Margin = new Thickness(0, 0, tight ? 8 : 10, 0); thumb.VerticalAlignment = VerticalAlignment.Center;
             DockPanel.SetDock(thumb, Dock.Left); dp.Children.Add(thumb);
@@ -213,10 +213,10 @@ namespace HallowHub
         void PaintSide(Border row, bool hot)
         {
             var g = row.Tag as Game; bool on = g != null && g == sel;
-            row.Background = on ? B("#3A3248") : hot ? B("#2A2333") : Brushes.Transparent;
+            row.Background = on ? B("#292E35") : hot ? B("#1E2227") : Brushes.Transparent;
             var dp = row.Child as DockPanel; if (dp == null) return;
             foreach (var tb in dp.Children.OfType<TextBlock>())
-                if ((tb.Tag as string) == "name") { tb.FontWeight = on ? FontWeights.SemiBold : FontWeights.Normal; tb.Foreground = on || hot ? (Brush)FindResource("Text") : B("#CFC8DC"); }
+                if ((tb.Tag as string) == "name") { tb.FontWeight = on ? FontWeights.SemiBold : FontWeights.Normal; tb.Foreground = on || hot ? (Brush)FindResource("Text") : B("#C8CCD3"); }
         }
         void PaintSideAll() { foreach (var l in sideRows.Values) foreach (var r in l) PaintSide(r, r.IsMouseOver); }
         static string SrcIcon(Game g) { return g.Source == "steam" ? "steam" : g.Source == "battlenet" ? "battle-net" : g.Source == "custom" ? "windows" : g.Source == "rom" ? "compact-disc" : g.Source == "xbox" ? "xbox" : "gamepad"; }
@@ -227,13 +227,13 @@ namespace HallowHub
         void FitWidth(double w)
         {
             if (w <= 0) return; lastWidth = w;
-            sideNarrow = w < 1040;
+            sideNarrow = w < 1000;
             bool show = sideNarrow ? sideForced : !S.SideClosed;
-            sideCol.Width = new GridLength(show ? 244 : 0);
+            sideCol.Width = new GridLength(show ? 228 : 0);
             sideBar.Visibility = show ? Visibility.Visible : Visibility.Collapsed;
             sideToggle.ToolTip = show ? "Hide the game list" : "Show the game list";
-            if (searchBox != null) searchBox.Width = w < 1100 ? 180 : 240;
-            if (searchHint != null) searchHint.Text = w < 1100 ? "Search..." : "Search games, genres, notes...";
+            if (searchBox != null) searchBox.Width = w < 1000 ? 240 : 320;
+            if (searchHint != null) searchHint.Text = w < 1000 ? "Search..." : "Search games, genres, notes...";
         }
         void ToggleSidebar()
         {

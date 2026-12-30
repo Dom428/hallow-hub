@@ -70,10 +70,10 @@ namespace HallowHub
                 var sp = new StackPanel();
                 var head = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 0, 0, 8) };
                 var hi = Icons.Make("bookmark", 13, B("#F07820")); hi.Margin = new Thickness(0, 0, 8, 0); head.Children.Add(hi);
-                head.Children.Add(new TextBlock { Text = "Links", FontWeight = FontWeights.Bold, Foreground = B("#ECE8F4") });
+                head.Children.Add(new TextBlock { Text = "Links", FontWeight = FontWeights.Bold, Foreground = B("#ECEEF1") });
                 sp.Children.Add(head);
                 linksList = new StackPanel(); sp.Children.Add(linksList);
-                sp.Children.Add(new TextBlock { Text = "Add your own", Foreground = B("#8F88A0"), FontSize = 11.5, Margin = new Thickness(0, 10, 0, 4) });
+                sp.Children.Add(new TextBlock { Text = "Add your own", Foreground = B("#8F959F"), FontSize = 11.5, Margin = new Thickness(0, 10, 0, 4) });
                 linkName = new TextBox { Style = (Style)FindResource("Field"), ToolTip = "Name (optional) - like Wiki, Discord or Build planner" };
                 linkUrl = new TextBox { Style = (Style)FindResource("Field"), Margin = new Thickness(0, 6, 0, 0), ToolTip = "The web address (https://...)" };
                 var nameRow = new Grid(); nameRow.Children.Add(linkName); nameRow.Children.Add(Hint(linkName, "Name (optional)"));
@@ -84,9 +84,9 @@ namespace HallowHub
                 linkUrl.KeyDown += (s, e) => { if (e.Key == Key.Enter) { AddLink(); e.Handled = true; } };
                 linkErr = new TextBlock { Foreground = B("#F0BE5A"), FontSize = 11, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 6, 0, 0), Visibility = Visibility.Collapsed };
                 sp.Children.Add(add); sp.Children.Add(linkErr);
-                sp.Children.Add(new TextBlock { Text = "Links open in your browser. PCGamingWiki and HowLongToBeat are their own sites - Hub doesn't fetch anything from them.", Foreground = B("#8F88A0"), FontSize = 11, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 8, 0, 0) });
+                sp.Children.Add(new TextBlock { Text = "Links open in your browser. PCGamingWiki and HowLongToBeat are their own sites - Hub doesn't fetch anything from them.", Foreground = B("#8F959F"), FontSize = 11, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 8, 0, 0) });
                 linksPop = new Popup { StaysOpen = false, AllowsTransparency = true, Placement = PlacementMode.Bottom, VerticalOffset = 8,
-                    Child = new Border { Width = 360, Background = B("#241E2E"), BorderBrush = B("#3A3248"), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(12), Padding = new Thickness(14, 12, 14, 12), Child = sp } };
+                    Child = new Border { Width = 360, Background = B("#1A1D22"), BorderBrush = B("#292E35"), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(16), Padding = new Thickness(14, 12, 14, 12), Child = sp } };
                 linksPop.Closed += (s, e) => { S.Save(); ShowHero(); };
             }
             linksFor = sel; linkName.Text = ""; linkUrl.Text = ""; linkErr.Visibility = Visibility.Collapsed; FillLinks();
@@ -94,7 +94,7 @@ namespace HallowHub
         }
         TextBlock Hint(TextBox box, string text)
         {
-            var t = new TextBlock { Text = text, Foreground = B("#6F6880"), IsHitTestVisible = false, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(11, 0, 0, 0), FontSize = 12 };
+            var t = new TextBlock { Text = text, Foreground = B("#737A85"), IsHitTestVisible = false, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(11, 0, 0, 0), FontSize = 12 };
             box.TextChanged += (s, e) => t.Visibility = box.Text.Length == 0 ? Visibility.Visible : Visibility.Collapsed;
             return t;
         }
@@ -139,7 +139,7 @@ namespace HallowHub
         // the same links as a submenu on a game's right-click menu
         MenuItem LinksMenu(Game g)
         {
-            var root = new MenuItem { Header = "Links", Icon = Icons.Make("bookmark", 13, B("#ECE8F4")) };
+            var root = new MenuItem { Header = "Links", Icon = Icons.Make("bookmark", 13, B("#ECEEF1")) };
             foreach (var a in GameLinks.Auto(g)) { var u = a[1]; var mi = new MenuItem { Header = a[0], ToolTip = u }; mi.Click += (s, e) => OpenUrl(u); root.Items.Add(mi); }
             var own = S.For(g.Id).Links.Select(GameLinks.Parse).Where(p => p != null).ToList();
             if (own.Count > 0) root.Items.Add(new Separator());

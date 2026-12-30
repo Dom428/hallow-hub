@@ -84,7 +84,7 @@ namespace HallowHub
 
         Border FamilyCard(string icon, string title, string app, out StackPanel body)
         {
-            var b = new Border { Background = (Brush)FindResource("Panel"), CornerRadius = new CornerRadius(14), Padding = compactCards ? new Thickness(13, 10, 11, 10) : new Thickness(16, 10, 14, 10), BorderBrush = B("#2E2639"), BorderThickness = new Thickness(1), Height = 96 };
+            var b = new Border { Background = (Brush)FindResource("Panel"), CornerRadius = new CornerRadius(18), Padding = compactCards ? new Thickness(13, 10, 11, 10) : new Thickness(16, 10, 14, 10), BorderBrush = B("#1F2329"), BorderThickness = new Thickness(1), Height = 96 };
             var sp = new StackPanel();
             var head = new DockPanel { Margin = new Thickness(0, 0, 0, 7), Background = Brushes.Transparent, ToolTip = compactCards ? app : null };
             var an = new TextBlock { Text = app, Foreground = (Brush)FindResource("Muted"), FontSize = 10.5, VerticalAlignment = VerticalAlignment.Center, Visibility = compactCards ? Visibility.Collapsed : Visibility.Visible };
@@ -169,21 +169,21 @@ namespace HallowHub
             foreach (var c in mine.Take(4))
             {
                 var file = Family.Str(c, "file"); var thumb = Img(Family.Str(c, "thumb"), 200); var when = Family.Time(c, "time"); var dur = Family.Num(c, "durationSec");
-                var t = new Border { Width = 92, Height = 52, CornerRadius = new CornerRadius(7), Margin = new Thickness(0, 0, 8, 0), Cursor = Cursors.Hand, BorderThickness = new Thickness(1), BorderBrush = B("#3A3248"),
-                    Background = thumb != null ? (Brush)new ImageBrush(thumb) { Stretch = Stretch.UniformToFill } : B("#2A2333"),
+                var t = new Border { Width = 92, Height = 52, CornerRadius = new CornerRadius(10), Margin = new Thickness(0, 0, 8, 0), Cursor = Cursors.Hand, BorderThickness = new Thickness(1), BorderBrush = B("#292E35"),
+                    Background = thumb != null ? (Brush)new ImageBrush(thumb) { Stretch = Stretch.UniformToFill } : B("#1E2227"),
                     ToolTip = (when != null ? when.Value.ToString("ddd d MMM, HH:mm") : Path.GetFileName(file ?? "")) + (dur > 0 ? "  ·  " + (int)Math.Round(dur) + " s" : "") + (Family.Bool(c, "favorite") ? "  ·  favorite" : "") + "\nClick to watch, right-click to show it in its folder" };
                 var gi = new Grid();
-                if (thumb == null) { var fi = Icons.Make("film", 18, B("#8F88A0")); fi.HorizontalAlignment = HorizontalAlignment.Center; fi.VerticalAlignment = VerticalAlignment.Center; gi.Children.Add(fi); }
-                if (dur > 0) gi.Children.Add(new Border { Background = new SolidColorBrush(Color.FromArgb(190, 0x10, 0x0C, 0x16)), CornerRadius = new CornerRadius(4), Padding = new Thickness(4, 0, 4, 1), Margin = new Thickness(0, 0, 4, 4),
+                if (thumb == null) { var fi = Icons.Make("film", 18, B("#8F959F")); fi.HorizontalAlignment = HorizontalAlignment.Center; fi.VerticalAlignment = VerticalAlignment.Center; gi.Children.Add(fi); }
+                if (dur > 0) gi.Children.Add(new Border { Background = new SolidColorBrush(Color.FromArgb(190, 0x0B, 0x0C, 0x0E)), CornerRadius = new CornerRadius(4), Padding = new Thickness(4, 0, 4, 1), Margin = new Thickness(0, 0, 4, 4),
                     HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Bottom, Child = new TextBlock { Text = (int)Math.Round(dur) + "s", FontSize = 10, Foreground = Brushes.White } });
                 if (Family.Bool(c, "favorite")) { var st = Icons.Make("star", 10, BI("#F0BE5A")); st.HorizontalAlignment = HorizontalAlignment.Left; st.VerticalAlignment = VerticalAlignment.Top; st.Margin = new Thickness(5); gi.Children.Add(st); }
                 t.Child = gi;
                 var f2 = file;
-                t.MouseEnter += (s, e) => t.BorderBrush = B("#F07820"); t.MouseLeave += (s, e) => t.BorderBrush = B("#3A3248");
+                t.MouseEnter += (s, e) => t.BorderBrush = B("#F07820"); t.MouseLeave += (s, e) => t.BorderBrush = B("#292E35");
                 t.MouseLeftButtonUp += (s, e) => { if (f2 != null && File.Exists(f2)) OpenUrl(f2); else Status("That clip isn't there any more."); };
                 var m = new ContextMenu();
-                var open = new MenuItem { Header = "Open", Icon = Icons.Make("play", 13, B("#ECE8F4")) }; open.Click += (s, e) => { if (f2 != null && File.Exists(f2)) OpenUrl(f2); };
-                var show = new MenuItem { Header = "Show in folder", Icon = Icons.Make("folder-open", 13, B("#ECE8F4")) };
+                var open = new MenuItem { Header = "Open", Icon = Icons.Make("play", 13, B("#ECEEF1")) }; open.Click += (s, e) => { if (f2 != null && File.Exists(f2)) OpenUrl(f2); };
+                var show = new MenuItem { Header = "Show in folder", Icon = Icons.Make("folder-open", 13, B("#ECEEF1")) };
                 show.Click += (s, e) => { try { if (f2 != null && File.Exists(f2)) Process.Start("explorer.exe", "/select,\"" + f2 + "\""); } catch { } };
                 m.Items.Add(open); m.Items.Add(show); t.ContextMenu = m;
                 strip.Children.Add(t);

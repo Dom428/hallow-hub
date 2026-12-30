@@ -6,6 +6,10 @@ HOW TO INSTALL
 3. Double-click INSTALL.bat (no admin needed - it installs to your user folder)
 4. Hallow Hub opens. It's in your Start menu and on your Desktop.
 
+WHAT'S NEW IN 2.49
+- A new look: neutral black (or clean white in light mode), rounder corners, and the pages as icons in a slim bar on the left.
+  Hover an icon for its name. Settings and More are at the bottom of the bar, search is at the top left.
+
 WHAT'S NEW IN 2.48
 - Anti-cheat is found in many more games: Hub looks deeper into the game's folder (Delta Force) and reads its Steam
   install script (THE FINALS).

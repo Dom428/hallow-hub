@@ -129,14 +129,14 @@ namespace HallowHub
         }
 
         static string LevelIcon(int lv) { return lv == 2 ? "circle-xmark" : lv == 1 ? "triangle-exclamation" : lv == 0 ? "circle-check" : "circle-info"; }
-        SolidColorBrush LevelBrush(int lv) { return lv == 2 ? BI("#F05A5A") : lv == 1 ? BI("#F0BE5A") : lv == 0 ? BI("#6ED28C") : B("#8F88A0"); }
+        SolidColorBrush LevelBrush(int lv) { return lv == 2 ? BI("#F05A5A") : lv == 1 ? BI("#F0BE5A") : lv == 0 ? BI("#6ED28C") : B("#8F959F"); }
 
         void ShowCheckup()
         {
             if (checkupHost == null) return;
             checkupHost.Children.Clear();
             if (checkupHidden || (checkup == null && !checkupRunning)) return;
-            var box = new Border { Background = (Brush)FindResource("Panel"), CornerRadius = new CornerRadius(12), BorderBrush = B("#3A3248"), BorderThickness = new Thickness(1), Padding = new Thickness(14, 10, 12, 10), Margin = new Thickness(0, 4, 0, 6) };
+            var box = new Border { Background = (Brush)FindResource("Panel"), CornerRadius = new CornerRadius(16), BorderBrush = B("#292E35"), BorderThickness = new Thickness(1), Padding = new Thickness(14, 10, 12, 10), Margin = new Thickness(0, 4, 0, 6) };
             var sp = new StackPanel();
             var head = new DockPanel { Margin = new Thickness(0, 0, 0, 6) };
             var close = new Button { Content = "x", Tag = "icon", Style = (Style)FindResource("Btn"), Width = 28, Height = 26, Padding = new Thickness(0), ToolTip = "Hide the checkup" };

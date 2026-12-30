@@ -13,6 +13,7 @@ namespace HallowHub
     {
         // Newest first. One or two short lines per version.
         public static readonly Tuple<string, string[]>[] Notes = {
+            Tuple.Create("2.49", new[] { "A new look: neutral black (or clean white in light mode), rounder corners, and the pages as icons in a slim bar on the left - hover one for its name", "The accent colour is kept for what matters: Play, Install and what needs you. Search moved to the top left, Settings and More to the bottom of the bar" }),
             Tuple.Create("2.48", new[] { "Anti-cheat is found in many more games: Hub looks deeper into the game's folder (Delta Force) and reads its Steam install script (THE FINALS)", "Counter-Strike 2 and other VAC games, and Overwatch, show the anti-cheat that's built in" }),
             Tuple.Create("2.47", new[] { "A game you closed no longer stays on \"Playing\": the game list, its page and Big Picture all go back to Play within seconds", "Storage > Remove works for EA app, Ubisoft, GOG and Riot games (it only opened their folder before) and opens the right page for itch.io; the button says what it does, and the game leaves the list by itself once it is gone" }),
             Tuple.Create("2.46", new[] { "Switches, tabs and option buttons work for screen readers and other accessibility tools: flipping one saves the setting or opens the page, just like a click" }),

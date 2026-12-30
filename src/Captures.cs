@@ -79,7 +79,7 @@ namespace HallowHub
 
         FrameworkElement BuildCaptures()
         {
-            capCard = new Border { Background = (Brush)FindResource("Panel"), CornerRadius = new CornerRadius(10), Padding = new Thickness(18, 14, 18, 14), Margin = new Thickness(PadX, 12, PadX, 0), Visibility = Visibility.Collapsed };
+            capCard = new Border { Background = (Brush)FindResource("Panel"), CornerRadius = new CornerRadius(16), Padding = new Thickness(18, 14, 18, 14), Margin = new Thickness(PadX, 12, PadX, 0), Visibility = Visibility.Collapsed };
             return capCard;
         }
 
@@ -211,20 +211,20 @@ namespace HallowHub
         FrameworkElement CaptureTile(CaptureItem it)
         {
             const double W = 168, H = 94;
-            var t = new Border { Width = W, Height = H, Margin = new Thickness(4), CornerRadius = new CornerRadius(7), Cursor = Cursors.Hand, Background = (Brush)FindResource("PanelHi"), BorderThickness = new Thickness(2), BorderBrush = Brushes.Transparent,
+            var t = new Border { Width = W, Height = H, Margin = new Thickness(4), CornerRadius = new CornerRadius(10), Cursor = Cursors.Hand, Background = (Brush)FindResource("PanelHi"), BorderThickness = new Thickness(2), BorderBrush = Brushes.Transparent,
                 ToolTip = (it.Kind == "clip" ? (string.IsNullOrEmpty(it.Title) ? "Clip" : it.Title) : "Screenshot") + "  ·  " + (it.When == DateTime.MinValue ? Path.GetFileName(it.File) : it.When.ToString("ddd d MMM yyyy, HH:mm")) +
                     (it.Seconds > 0 ? "  ·  " + (int)Math.Round(it.Seconds) + " s" : "") + "\nClick to open" + (it.Kind == "clip" ? " - right-click to show it in its folder" : " - right-click to show it in its folder") };
-            var gi = new Grid { Clip = new RectangleGeometry(new Rect(0, 0, W - 4, H - 4), 5, 5) };
+            var gi = new Grid { Clip = new RectangleGeometry(new Rect(0, 0, W - 4, H - 4), 9, 9) };
             var src = Img(it.Thumb ?? (it.Kind == "shot" ? it.File : null), 340);
             if (src != null) gi.Children.Add(new Image { Source = src, Stretch = Stretch.UniformToFill });
             else if (it.Kind != "clip") { var fi = Icons.Make("image", 20, (Brush)FindResource("Muted")); fi.HorizontalAlignment = HorizontalAlignment.Center; fi.VerticalAlignment = VerticalAlignment.Center; gi.Children.Add(fi); }
             if (it.Kind == "clip")
             {
-                var pl = new Border { Width = 28, Height = 28, CornerRadius = new CornerRadius(14), Background = new SolidColorBrush(Color.FromArgb(170, 0x10, 0x0C, 0x16)), HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center,
+                var pl = new Border { Width = 28, Height = 28, CornerRadius = new CornerRadius(18), Background = new SolidColorBrush(Color.FromArgb(170, 0x0B, 0x0C, 0x0E)), HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center,
                     Child = Icons.Make("play", 10, Brushes.White) };
                 ((FrameworkElement)pl.Child).Margin = new Thickness(2, 0, 0, 0);
                 gi.Children.Add(pl);
-                if (it.Seconds > 0) gi.Children.Add(new Border { Background = new SolidColorBrush(Color.FromArgb(190, 0x10, 0x0C, 0x16)), CornerRadius = new CornerRadius(4), Padding = new Thickness(4, 0, 4, 1), Margin = new Thickness(0, 0, 5, 5),
+                if (it.Seconds > 0) gi.Children.Add(new Border { Background = new SolidColorBrush(Color.FromArgb(190, 0x0B, 0x0C, 0x0E)), CornerRadius = new CornerRadius(4), Padding = new Thickness(4, 0, 4, 1), Margin = new Thickness(0, 0, 5, 5),
                     HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Bottom, Child = new TextBlock { Text = (int)Math.Round(it.Seconds) + "s", FontSize = 10, Foreground = Brushes.White } });
             }
             t.Child = gi;

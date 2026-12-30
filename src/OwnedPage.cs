@@ -105,7 +105,7 @@ namespace HallowHub
             var m = new ContextMenu();
             Func<string, string, Action, MenuItem> item = (text, icon, act) =>
             {
-                var mi = new MenuItem { Header = text, Icon = Icons.Make(icon, 13, B("#ECE8F4")) }; mi.Click += (s, e) => act(); m.Items.Add(mi); return mi;
+                var mi = new MenuItem { Header = text, Icon = Icons.Make(icon, 13, B("#ECEEF1")) }; mi.Click += (s, e) => act(); m.Items.Add(mi); return mi;
             };
             item("Install...", "download", () => InstallOwned(g));
             item(S.For(g.Id).Favorite ? "Remove from favorites" : "Add to favorites", "star", () => { var d = S.For(g.Id); d.Favorite = !d.Favorite; S.Save(); RefreshCard(g); if (g == sel) ShowHero(); });
@@ -122,8 +122,8 @@ namespace HallowHub
             if (inner != null)
             {
                 if (inner.Children.Count > 0) inner.Children[0].Opacity = 0.42;
-                inner.Children.Add(new Border { Width = 26, Height = 26, CornerRadius = new CornerRadius(13), Background = new SolidColorBrush(Color.FromArgb(210, 0x16, 0x12, 0x1C)),
-                    HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(8, 8, 0, 0), Child = Icons.Make("download", 11, BD("#ECE8F4")),
+                inner.Children.Add(new Border { Width = 26, Height = 26, CornerRadius = new CornerRadius(13), Background = new SolidColorBrush(Color.FromArgb(210, 0x0F, 0x11, 0x14)),
+                    HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(8, 8, 0, 0), Child = Icons.Make("download", 11, BD("#ECEEF1")),
                     ToolTip = "Not installed - Install hands it to Steam" });
             }
             else card.Opacity = 0.62;
@@ -136,10 +136,10 @@ namespace HallowHub
         {
             playBtn.Content = "Install"; playBtn.ToolTip = "Steam downloads and installs " + g.Name + " (it asks which drive)";
             var sp2 = new StackPanel { Orientation = Orientation.Horizontal };
-            var ic = Icons.Make("download", 11, B("#CFC8DC")); ic.Margin = new Thickness(0, 0, 6, 0); sp2.Children.Add(ic);
-            sp2.Children.Add(new TextBlock { Text = "Not installed", FontSize = 11.5, Foreground = B("#CFC8DC"), FontWeight = FontWeights.SemiBold });
-            heroPills.Children.Insert(Math.Min(1, heroPills.Children.Count), new Border { Child = sp2, CornerRadius = new CornerRadius(6), Padding = new Thickness(8, 3, 9, 4), Margin = new Thickness(0, 0, 6, 6),
-                Background = new SolidColorBrush(HallowLook.Light ? Color.FromArgb(200, 0xFF, 0xFF, 0xFF) : Color.FromArgb(140, 0x16, 0x12, 0x1C)) });
+            var ic = Icons.Make("download", 11, B("#C8CCD3")); ic.Margin = new Thickness(0, 0, 6, 0); sp2.Children.Add(ic);
+            sp2.Children.Add(new TextBlock { Text = "Not installed", FontSize = 11.5, Foreground = B("#C8CCD3"), FontWeight = FontWeights.SemiBold });
+            heroPills.Children.Insert(Math.Min(1, heroPills.Children.Count), new Border { Child = sp2, CornerRadius = new CornerRadius(9), Padding = new Thickness(8, 3, 9, 4), Margin = new Thickness(0, 0, 6, 6),
+                Background = new SolidColorBrush(HallowLook.Light ? Color.FromArgb(200, 0xFF, 0xFF, 0xFF) : Color.FromArgb(140, 0x0F, 0x11, 0x14)) });
             if (savesBtn != null) savesBtn.Visibility = Visibility.Collapsed;
         }
         void HideStartForOwned()

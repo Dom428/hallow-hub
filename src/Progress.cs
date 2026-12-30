@@ -36,7 +36,7 @@ namespace HallowHub
             progGrid = new Grid { Margin = new Thickness(PadX, 22, PadX, 0) };
             progGrid.ColumnDefinitions.Add(new ColumnDefinition()); progGrid.ColumnDefinitions.Add(new ColumnDefinition());
             for (int i = 0; i < 4; i++) progGrid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
-            Func<Border> card = () => new Border { Background = (Brush)FindResource("Panel"), CornerRadius = new CornerRadius(10), Padding = new Thickness(18, 14, 18, 16) };
+            Func<Border> card = () => new Border { Background = (Brush)FindResource("Panel"), CornerRadius = new CornerRadius(16), Padding = new Thickness(18, 14, 18, 16) };
             achCard = card(); hltbCard = card(); playCard = card(); achListCard = card();
             foreach (var c in new[] { achCard, hltbCard, playCard, achListCard }) progGrid.Children.Add(c);
             progGrid.SizeChanged += (s, e) => { if (Math.Abs(e.NewSize.Width - e.PreviousSize.Width) > 1) LayoutProgress(); };
@@ -91,11 +91,11 @@ namespace HallowHub
             if (src != null)
             {
                 var im = new Image { Source = src, Width = size, Height = size, Stretch = Stretch.UniformToFill };
-                return new Border { Width = size, Height = size, CornerRadius = new CornerRadius(6), ClipToBounds = true, Child = im, Clip = new RectangleGeometry(new Rect(0, 0, size, size), 6, 6) };
+                return new Border { Width = size, Height = size, CornerRadius = new CornerRadius(9), ClipToBounds = true, Child = im, Clip = new RectangleGeometry(new Rect(0, 0, size, size), 6, 6) };
             }
             var ic = Icons.Make(a.Unlocked ? "trophy" : "lock", size * 0.42, (Brush)FindResource("Muted"));
             ic.HorizontalAlignment = HorizontalAlignment.Center; ic.VerticalAlignment = VerticalAlignment.Center;
-            return new Border { Width = size, Height = size, CornerRadius = new CornerRadius(6), Background = (Brush)FindResource("PanelHi"), Child = ic };
+            return new Border { Width = size, Height = size, CornerRadius = new CornerRadius(9), Background = (Brush)FindResource("PanelHi"), Child = ic };
         }
         FrameworkElement AchRow(Achievement a, double icon, bool full)
         {
@@ -366,7 +366,7 @@ namespace HallowHub
             var mine = vis.Select(g => Tuple.Create(g, span(S.For(g.Id), from, today.AddDays(1)))).Where(x => x.Item2 >= 1).OrderByDescending(x => x.Item2).ToList();
             double week = S.Games.Values.Sum(gd => span(gd, from, today.AddDays(1))), last = S.Games.Values.Sum(gd => span(gd, prevFrom, from));
             int daysOn = Enumerable.Range(0, 7).Count(i => S.Games.Values.Sum(gd => gd.MinutesOn(from.AddDays(i))) >= 1);
-            var card = new Border { Background = B("#2A2333"), CornerRadius = new CornerRadius(12), Padding = new Thickness(18, 14, 18, 16), Margin = new Thickness(0, 0, 0, 18) };
+            var card = new Border { Background = B("#1E2227"), CornerRadius = new CornerRadius(16), Padding = new Thickness(18, 14, 18, 16), Margin = new Thickness(0, 0, 0, 18) };
             var g2 = new Grid(); g2.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(230) }); g2.ColumnDefinitions.Add(new ColumnDefinition());
             var left = new StackPanel { Margin = new Thickness(0, 0, 24, 0) };
             left.Children.Add(Label11("YOUR WEEK IN GAMES"));

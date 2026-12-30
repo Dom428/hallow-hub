@@ -76,7 +76,7 @@ namespace HallowHub
             realHost.Children.Clear();
             if (!realShown) return;
             if (realMarks == null) realMarks = new Dictionary<string, RealMark>();
-            var box = new Border { Background = (Brush)FindResource("Panel"), CornerRadius = new CornerRadius(12), BorderBrush = B("#3A3248"), BorderThickness = new Thickness(1), Padding = new Thickness(14, 10, 12, 10), Margin = new Thickness(0, 4, 0, 6) };
+            var box = new Border { Background = (Brush)FindResource("Panel"), CornerRadius = new CornerRadius(12), BorderBrush = B("#292E35"), BorderThickness = new Thickness(1), Padding = new Thickness(14, 10, 12, 10), Margin = new Thickness(0, 4, 0, 6) };
             var sp = new StackPanel();
             var head = new DockPanel { Margin = new Thickness(0, 0, 0, 4) };
             var close = new Button { Content = "x", Tag = "icon", Style = (Style)FindResource("Btn"), Width = 28, Height = 26, Padding = new Thickness(0), ToolTip = "Hide the list" };

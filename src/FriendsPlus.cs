@@ -76,7 +76,7 @@ namespace HallowHub
         FrameworkElement ComparePanel(Game g, string appid)
         {
             var f = Friends.Of(compareWith); var mine = AchKnown(g); if (f == null || mine == null) return null;
-            var box = new Border { CornerRadius = new CornerRadius(8), Padding = new Thickness(14, 12, 14, 12), Margin = new Thickness(0, 10, 0, 0),
+            var box = new Border { CornerRadius = new CornerRadius(12), Padding = new Thickness(14, 12, 14, 12), Margin = new Thickness(0, 10, 0, 0),
                 Background = new SolidColorBrush(HallowLook.Light ? Color.FromArgb(10, 0, 0, 0) : Color.FromArgb(14, 255, 255, 255)) };
             var sp = new StackPanel(); box.Child = sp;
             var head = new DockPanel { Margin = new Thickness(0, 0, 0, 8) };
@@ -155,9 +155,9 @@ namespace HallowHub
                 ToolTip = p.Name + " - " + string.Join(", ", p.Who.Select(id => { var f = Friends.Of(id); return f == null ? null : f.Name; }).Where(n => n != null)) };
             var gi = new Grid();
             gi.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) }); gi.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
-            var pic = new Border { CornerRadius = new CornerRadius(8), Background = (Brush)FindResource("Panel") };
+            var pic = new Border { CornerRadius = new CornerRadius(12), Background = (Brush)FindResource("Panel") };
             var pg = new Grid();
-            pic.SizeChanged += (s, e) => pg.Clip = new RectangleGeometry(new Rect(0, 0, pic.ActualWidth, pic.ActualHeight), 8, 8);
+            pic.SizeChanged += (s, e) => pg.Clip = new RectangleGeometry(new Rect(0, 0, pic.ActualWidth, pic.ActualHeight), 12, 12);
             string header = g != null ? (g.Header ?? g.Hero) : null;
             if (header == null) { var dir = Owned.ArtDir(p.AppId); var f = dir == null ? null : System.IO.Path.Combine(dir, "header.jpg"); if (f != null && System.IO.File.Exists(f)) header = f; }
             var art = Img(header, 520) ?? (g != null ? Img(g.Cover, 320) : null);
@@ -169,8 +169,8 @@ namespace HallowHub
             pg.Children.Add(faces);
             string tag = g == null ? "Not in your library" : g.NotInstalled ? "Not installed" : null;
             if (tag != null)
-                pg.Children.Add(new Border { CornerRadius = new CornerRadius(6), Padding = new Thickness(7, 2, 7, 3), Margin = new Thickness(0, 8, 8, 0), HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Top,
-                    Background = new SolidColorBrush(Color.FromArgb(210, 0x16, 0x12, 0x1C)), Child = new TextBlock { Text = tag, FontSize = 10.5, FontWeight = FontWeights.SemiBold, Foreground = BD("#ECE8F4") } });
+                pg.Children.Add(new Border { CornerRadius = new CornerRadius(9), Padding = new Thickness(7, 2, 7, 3), Margin = new Thickness(0, 8, 8, 0), HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Top,
+                    Background = new SolidColorBrush(Color.FromArgb(210, 0x0F, 0x11, 0x14)), Child = new TextBlock { Text = tag, FontSize = 10.5, FontWeight = FontWeights.SemiBold, Foreground = BD("#ECEEF1") } });
             var veil = new System.Windows.Shapes.Rectangle { Fill = new SolidColorBrush(Color.FromArgb(22, 255, 255, 255)), Opacity = 0, IsHitTestVisible = false };
             pg.Children.Add(veil);
             pic.Child = pg; gi.Children.Add(pic);

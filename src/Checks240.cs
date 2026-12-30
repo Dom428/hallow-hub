@@ -53,7 +53,7 @@ namespace HallowHub
                     dc.DrawEllipse(new SolidColorBrush(Color.FromArgb(170, 255, 255, 255)), null, new Point(w * 0.68, h * 0.3), w * 0.13, w * 0.13);
                     var hill = new StreamGeometry();
                     using (var g = hill.Open()) { g.BeginFigure(new Point(0, h * 0.75), true, true); g.QuadraticBezierTo(new Point(w * 0.35, h * 0.55), new Point(w, h * 0.7), true, false); g.LineTo(new Point(w, h), true, false); g.LineTo(new Point(0, h), true, false); }
-                    dc.DrawGeometry(new SolidColorBrush(Color.FromArgb(200, 0x10, 0x0C, 0x16)), null, hill);
+                    dc.DrawGeometry(new SolidColorBrush(Color.FromArgb(200, 0x0B, 0x0C, 0x0E)), null, hill);
                 }
                 else dc.DrawRoundedRectangle(new SolidColorBrush(Color.FromArgb(230, 255, 255, 255)), null, new Rect(w * 0.1, h * 0.3, w * 0.8, h * 0.4), h * 0.2, h * 0.2);
             }

@@ -22,18 +22,18 @@ namespace HallowHub
         public static string FamilyMode = "dark";
         public static bool Light;                      // what the app shows now
         public static string AccentText = "#B85410";   // the accent for text / thin lines on light backgrounds (>= 4.5:1 on white)
-        public static string OnAccent = "#1E1A26";     // text on a filled accent button in light mode
+        public static string OnAccent = "#16181C";     // text on a filled accent button in light mode
         public static string AccentFill = Own;         // v2.16: a filled accent area in light mode (buttons, pills, picked chips) - Hallow Toolkit 5.16's rule
         public static string AccentFillHover = "#D86C1C";   // the fill under the mouse (fill x 0.9)
         // v2.16: light-mode status colours as small text (the icon / dot values are just under 4.5:1 on white) and the lilac
-        // for text, dark enough for Panel 2 (#EEEAF5) too
+        // for text, dark enough for Panel 2 (#EBEDF1) too
         public const string GreenText = "#1B7A44", AmberText = "#8F5B00", GreenIcon = "#1E8E4F", AmberIcon = "#A66A00";
-        public static readonly string LilacText = Darken("#7A5CC0", 4.5, "#EEEAF5");
-        // the light accents from the user's accent: text / thin lines darkened against Panel 2 (#EEEAF5, the darkest surface they
+        public static readonly string LilacText = Darken("#7A5CC0", 4.5, "#EBEDF1");
+        // the light accents from the user's accent: text / thin lines darkened against Panel 2 (#EBEDF1, the darkest surface they
         // sit on), the fill the real accent unless neither text colour reaches 4.5:1 on it (then darkened against white, white text)
         public static void SetAccents(string want)
         {
-            AccentText = Darken(want, 4.5, "#EEEAF5");
+            AccentText = Darken(want, 4.5, "#EBEDF1");
             AccentFill = Contrast(want, TextOn(want)) >= 4.5 ? want.ToUpperInvariant() : Darken(want, 4.5, "#FFFFFF");
             OnAccent = TextOn(AccentFill);
             var f = (Color)ColorConverter.ConvertFromString(AccentFill);
@@ -174,18 +174,18 @@ namespace HallowHub
             if (t < 2.0 / 3) return p + (q - p) * (2.0 / 3 - t) * 6;
             return p;
         }
-        // text on a filled accent: dark #1E1A26 or white, whichever reads better
-        public static string TextOn(string hex) { return Contrast(hex, "#1E1A26") >= Contrast(hex, "#FFFFFF") ? "#1E1A26" : "#FFFFFF"; }
+        // text on a filled accent: dark #16181C or white, whichever reads better
+        public static string TextOn(string hex) { return Contrast(hex, "#16181C") >= Contrast(hex, "#FFFFFF") ? "#16181C" : "#FFFFFF"; }
 
         // the light palette: each colour Hub uses in dark mode -> its light-mode value (dark mode = today's values, unchanged)
         public static readonly Dictionary<string, string> LightMap = new Dictionary<string, string> {
-            { "#16121C", "#F6F4FA" }, { "#0E0B12", "#F6F4FA" },                                     // background
-            { "#211B2A", "#FFFFFF" }, { "#241E2E", "#FFFFFF" }, { "#1C1724", "#FFFFFF" }, { "#1A1522", "#FFFFFF" },   // panels, pop-ups, fields
-            { "#2E2639", "#EEEAF5" }, { "#2A2333", "#EEEAF5" },                                     // panel 2 / buttons / hover
-            { "#3A3248", "#DAD3E6" }, { "#55496A", "#B9AFCB" },                                     // lines, hover line
-            { "#ECE8F4", "#1E1A26" }, { "#D6D0E2", "#3A3446" }, { "#CFC8DC", "#423B50" },           // text
-            { "#8F88A0", "#6B6478" }, { "#6F6880", "#6B6478" },                                     // muted
-            { "#5A5268", "#A79FB8" }, { "#5A5366", "#A79FB8" }, { "#58566A", "#ABA3BC" }, { "#CDCAD6", "#FFFFFF" },   // empty stars, offline dot, switch off
+            { "#0F1114", "#F5F6F8" }, { "#0B0C0E", "#F5F6F8" },                                     // background
+            { "#16191D", "#FFFFFF" }, { "#1A1D22", "#FFFFFF" }, { "#121417", "#FFFFFF" }, { "#131518", "#FFFFFF" },   // panels, pop-ups, fields
+            { "#1F2329", "#EBEDF1" }, { "#1E2227", "#EBEDF1" },                                     // panel 2 / buttons / hover
+            { "#292E35", "#D9DDE3" }, { "#454C56", "#B4BAC4" },                                     // lines, hover line
+            { "#ECEEF1", "#16181C" }, { "#D5D8DE", "#31353D" }, { "#C8CCD3", "#3A3F48" },           // text
+            { "#8F959F", "#5F6570" }, { "#737A85", "#5F6570" },                                     // muted
+            { "#4A505A", "#9AA1AC" }, { "#4B515B", "#9AA1AC" }, { "#555B66", "#9EA5B0" }, { "#D3D6DB", "#FFFFFF" },   // empty stars, offline dot, switch off
             { "#A98BE0", LilacText }, { "#C9B2F5", "#6A4CB0" }, { "#B48BF0", "#7A4FD0" },           // lilac (v2.16: darker, reads on Panel 2 too)
             { "#6ED28C", GreenText }, { "#8EE0A6", GreenText }, { "#0E2416", "#FFFFFF" },           // green, text on green (v2.16: the text value; icons / dots: Icon())
             { "#F0BE5A", AmberText }, { "#E0A050", AmberText }, { "#241A04", "#FFFFFF" },           // amber, text on amber (v2.16: the text value; icons / dots: Icon())
@@ -245,15 +245,15 @@ namespace HallowHub
                 .Replace("Background=\"#FFFFFF\" Opacity=\"0\"", "Background=\"{DynamicResource HoverInk}\" Opacity=\"0\"")
                 .Replace("<Setter TargetName=\"track\" Property=\"Background\" Value=\"#6ED28C\"/>", "<Setter TargetName=\"track\" Property=\"Background\" Value=\"" + GreenIcon + "\"/>");   // v2.16: a fill - icon green
             x = System.Text.RegularExpressions.Regex.Replace(x, "#[0-9A-Fa-f]{6}\\b", m => Hex(m.Value));
-            return x.Replace("@FILLHOVER", AccentFillHover).Replace("@FILL", AccentFill).Replace("@INK", "#1E1A26");
+            return x.Replace("@FILLHOVER", AccentFillHover).Replace("@FILL", AccentFill).Replace("@INK", "#16181C");
         }
 
         // ---- the window side: scrims, shadows, glows and the Windows title bar
-        public static Color Scrim(byte alpha) { return Light ? Color.FromArgb(alpha, 0xF6, 0xF4, 0xFA) : Color.FromArgb(alpha, 0x12, 0x0F, 0x18); }
+        public static Color Scrim(byte alpha) { return Light ? Color.FromArgb(alpha, 0xF5, 0xF6, 0xF8) : Color.FromArgb(alpha, 0x0C, 0x0D, 0x0F); }
         // a soft shadow under a floating panel (softer in light mode)
         public static System.Windows.Media.Effects.Effect Shadow(double blur, double opacity, double depth)
         {
-            if (Light) return new System.Windows.Media.Effects.DropShadowEffect { BlurRadius = blur * 0.8, Opacity = opacity * 0.25, ShadowDepth = Math.Max(1, depth / 2), Color = Color.FromRgb(0x3A, 0x2F, 0x50) };
+            if (Light) return new System.Windows.Media.Effects.DropShadowEffect { BlurRadius = blur * 0.8, Opacity = opacity * 0.25, ShadowDepth = Math.Max(1, depth / 2), Color = Color.FromRgb(0x20, 0x26, 0x30) };
             return new System.Windows.Media.Effects.DropShadowEffect { BlurRadius = blur, Opacity = opacity, ShadowDepth = depth };
         }
         // a coloured glow - none in light mode (the coloured border stays)

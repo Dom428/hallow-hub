@@ -47,13 +47,13 @@ namespace HallowHub
             head.Children.Add(new TextBlock { Text = name, FontSize = 16, FontWeight = FontWeights.SemiBold });
             head.Children.Add(new TextBlock { Text = desc, FontSize = 12, Foreground = (Brush)FindResource("Muted"), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 3, 0, 0) });
             var rows = new StackPanel();
-            var card = new Border { Background = (Brush)FindResource("Panel"), CornerRadius = new CornerRadius(10), Padding = new Thickness(4), Child = rows };
+            var card = new Border { Background = (Brush)FindResource("Panel"), CornerRadius = new CornerRadius(16), Padding = new Thickness(4), Child = rows };
             setBody.Children.Add(head); setBody.Children.Add(card);
             // its place in the list on the left
             var bar = new Border { Width = 3, CornerRadius = new CornerRadius(1.5), Background = Brushes.Transparent, Margin = new Thickness(0, 2, 10, 2) };
             var label = new TextBlock { Text = name, FontSize = 12.5, Foreground = (Brush)FindResource("Muted"), VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis };
             var dp = new DockPanel(); DockPanel.SetDock(bar, Dock.Left); dp.Children.Add(bar); dp.Children.Add(label);
-            var item = new Border { Child = dp, Padding = new Thickness(6, 7, 10, 7), CornerRadius = new CornerRadius(8), Background = Brushes.Transparent, Cursor = Cursors.Hand, Margin = new Thickness(0, 0, 0, 2), Tag = name };
+            var item = new Border { Child = dp, Padding = new Thickness(6, 7, 10, 7), CornerRadius = new CornerRadius(12), Background = Brushes.Transparent, Cursor = Cursors.Hand, Margin = new Thickness(0, 0, 0, 2), Tag = name };
             item.MouseEnter += (s, e) => item.Background = (Brush)FindResource("PanelHi");
             item.MouseLeave += (s, e) => item.Background = Brushes.Transparent;
             item.MouseLeftButtonUp += (s, e) => GoToSection(name);

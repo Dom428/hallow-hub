@@ -109,7 +109,7 @@ namespace HallowHub
         FrameworkElement RecapCard()
         {
             var now = snapNow ?? DateTime.Now; var r = Recap(recapMode);
-            var card = new Border { Background = B("#2A2333"), CornerRadius = new CornerRadius(12), Padding = new Thickness(18, 14, 18, 16), Margin = new Thickness(0, 0, 0, 18) };
+            var card = new Border { Background = B("#1E2227"), CornerRadius = new CornerRadius(16), Padding = new Thickness(18, 14, 18, 16), Margin = new Thickness(0, 0, 0, 18) };
             var sp = new StackPanel();
             var head = new DockPanel { Margin = new Thickness(0, 0, 0, 10) };
             var right = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Top };
@@ -164,7 +164,7 @@ namespace HallowHub
                 fs.Children.Add(new TextBlock { Text = f[0], FontSize = 11, Foreground = (Brush)FindResource("Muted") });
                 fs.Children.Add(new TextBlock { Text = f[1], FontSize = 15, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 2, 0, 0), TextTrimming = TextTrimming.CharacterEllipsis });
                 fs.Children.Add(new TextBlock { Text = f[2], FontSize = 11, Foreground = (Brush)FindResource("Muted"), TextTrimming = TextTrimming.CharacterEllipsis, ToolTip = f[2].Length > 0 ? f[2] : null });
-                facts.Children.Add(new Border { Child = fs, Background = (Brush)FindResource("Panel"), CornerRadius = new CornerRadius(8), Padding = new Thickness(12, 8, 12, 9), Margin = new Thickness(5, 0, 5, 10) });
+                facts.Children.Add(new Border { Child = fs, Background = (Brush)FindResource("Panel"), CornerRadius = new CornerRadius(12), Padding = new Thickness(12, 8, 12, 9), Margin = new Thickness(5, 0, 5, 10) });
             }
             sp.Children.Add(facts);
             var share = GhostText("Share picture...", "A picture of " + r.Title.Substring(5).Replace(" in games", "") + " to share - saved to Pictures\\Hallow, copied only when you click Copy");
@@ -202,7 +202,7 @@ namespace HallowHub
             var dv = new DrawingVisual();
             using (var dc = dv.RenderOpen())
             {
-                dc.DrawRectangle(new LinearGradientBrush(Color.FromRgb(0x1C, 0x16, 0x26), Color.FromRgb(0x12, 0x0F, 0x18), 90), null, new Rect(0, 0, w, h));
+                dc.DrawRectangle(new LinearGradientBrush(Color.FromRgb(0x1C, 0x16, 0x26), Color.FromRgb(0x0C, 0x0D, 0x0F), 90), null, new Rect(0, 0, w, h));
                 dc.DrawRectangle(new SolidColorBrush(accent), null, new Rect(Pad, 30, 4, 34));
                 dc.DrawText(T(r.Mine, bold, 24, Brushes.White, w - Pad * 2 - 16), new Point(Pad + 16, 26));
                 dc.DrawText(T(r.Range, face, 13, muted, w - Pad * 2 - 16), new Point(Pad + 16, 56));
@@ -222,7 +222,7 @@ namespace HallowHub
                         var nt = new FormattedText(g.Name ?? "", CultureInfo.CurrentUICulture, FlowDirection.LeftToRight, bold, 17, Brushes.White, 1.0) { MaxTextWidth = TW - 20, MaxLineCount = 4, TextAlignment = TextAlignment.Center, Trimming = TextTrimming.CharacterEllipsis };
                         dc.DrawText(nt, new Point(rect.X + 10, rect.Y + (TH - nt.Height) / 2));
                     }
-                    dc.DrawRoundedRectangle(new SolidColorBrush(Color.FromArgb(215, 0x12, 0x0F, 0x18)), null, new Rect(rect.X + 8, rect.Y + 8, 24, 24), 12, 12);
+                    dc.DrawRoundedRectangle(new SolidColorBrush(Color.FromArgb(215, 0x0C, 0x0D, 0x0F)), null, new Rect(rect.X + 8, rect.Y + 8, 24, 24), 12, 12);
                     var num = T((i + 1).ToString(), bold, 13, i == 0 ? new SolidColorBrush(accent) : Brushes.White, 20);
                     dc.DrawText(num, new Point(rect.X + 20 - num.Width / 2, rect.Y + 11));
                     dc.DrawText(T(g.Name, face, 13, Brushes.White, TW), new Point(rect.X + 2, rect.Bottom + 6));
@@ -264,7 +264,7 @@ namespace HallowHub
             head.Children.Add(new TextBlock { Text = r.Title, FontSize = 17, FontWeight = FontWeights.SemiBold });
             sp.Children.Add(head);
             sp.Children.Add(new TextBlock { Text = "A picture of your recap. Saved to Pictures\\Hallow - copied only when you click Copy. Nothing is posted anywhere.", Foreground = (Brush)FindResource("Muted"), FontSize = 11.5, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 14) });
-            sp.Children.Add(new Border { Background = (Brush)FindResource("Panel"), CornerRadius = new CornerRadius(10), Padding = new Thickness(10), Margin = new Thickness(0, 0, 0, 10),
+            sp.Children.Add(new Border { Background = (Brush)FindResource("Panel"), CornerRadius = new CornerRadius(16), Padding = new Thickness(10), Margin = new Thickness(0, 0, 0, 10),
                 Child = new Image { Source = recapShot, Stretch = Stretch.Uniform, MaxHeight = 460, HorizontalAlignment = HorizontalAlignment.Center } });
             recapNote = new TextBlock { Foreground = (Brush)FindResource("Muted"), FontSize = 11.5, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 12), Text = recapShot.PixelWidth + " × " + recapShot.PixelHeight + " px." };
             sp.Children.Add(recapNote);
@@ -299,7 +299,7 @@ namespace HallowHub
             var ic = Icons.Make("calendar-days", 13, B("#F07820")); ic.Margin = new Thickness(2, 0, 12, 0); ic.VerticalAlignment = VerticalAlignment.Center; DockPanel.SetDock(ic, Dock.Left); dp.Children.Add(ic);
             recapNoteText = new TextBlock { VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis };
             dp.Children.Add(recapNoteText);
-            recapNoteBar = new Border { Background = (Brush)FindResource("Panel"), CornerRadius = new CornerRadius(10), Padding = new Thickness(14, 7, 8, 7), Margin = new Thickness(PadX, 22, PadX, 0), Child = dp, Visibility = Visibility.Collapsed };
+            recapNoteBar = new Border { Background = (Brush)FindResource("Panel"), CornerRadius = new CornerRadius(16), Padding = new Thickness(14, 7, 8, 7), Margin = new Thickness(PadX, 22, PadX, 0), Child = dp, Visibility = Visibility.Collapsed };
             return recapNoteBar;
         }
         // the recap the note is about, or null when there's no note to show

@@ -1278,7 +1278,7 @@ namespace HallowHub
         }
         Border BuildFamilyPage()
         {
-            var b = new Border { Background = B("#211B2A"), BorderBrush = B("#3A3248"), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(16),
+            var b = new Border { Background = B("#16191D"), BorderBrush = B("#292E35"), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(16),
                 Padding = new Thickness(20, 16, 20, 18), MaxWidth = 1010, HorizontalAlignment = HorizontalAlignment.Stretch, VerticalAlignment = VerticalAlignment.Top,
                 Margin = new Thickness(20, 62, 20, 0), Visibility = Visibility.Collapsed };
             b.Effect = HallowLook.Shadow(30, 0.6, 4);
@@ -1345,7 +1345,7 @@ namespace HallowHub
         FrameworkElement CardView(AppCard c)
         {
             bool missing = c.State == "missing" || c.State == "off";
-            var b = new Border { Background = (Brush)FindResource("Panel"), CornerRadius = new CornerRadius(12), BorderBrush = B("#2E2639"), BorderThickness = new Thickness(1),
+            var b = new Border { Background = (Brush)FindResource("Panel"), CornerRadius = new CornerRadius(16), BorderBrush = B("#1F2329"), BorderThickness = new Thickness(1),
                 Padding = new Thickness(14, 11, 12, 10), Margin = new Thickness(5), Height = 128, ToolTip = c.Tip, Tag = c.App };
             var gr = new Grid();
             foreach (var h in new[] { GridLength.Auto, GridLength.Auto, GridLength.Auto, new GridLength(1, GridUnitType.Star), GridLength.Auto }) gr.RowDefinitions.Add(new RowDefinition { Height = h });
@@ -1356,12 +1356,12 @@ namespace HallowHub
             {
                 var on = c.State == "running" || c.State == "active";
                 var dot = new System.Windows.Shapes.Ellipse { Width = 7, Height = 7, Margin = new Thickness(0, 1, 6, 0), VerticalAlignment = VerticalAlignment.Center };
-                if (on) dot.Fill = BI("#6ED28C"); else { dot.Stroke = B("#8F88A0"); dot.StrokeThickness = 1.2; }
+                if (on) dot.Fill = BI("#6ED28C"); else { dot.Stroke = B("#8F959F"); dot.StrokeThickness = 1.2; }
                 state.Children.Add(dot);
             }
             state.Children.Add(new TextBlock { Text = c.StateText ?? "", FontSize = 11, Foreground = (Brush)FindResource("Muted"), VerticalAlignment = VerticalAlignment.Center });
             DockPanel.SetDock(state, Dock.Right); head.Children.Add(state);
-            var ic = Icons.Make(c.Icon, 15, B(missing ? "#8F88A0" : "#F07820")); ic.Margin = new Thickness(0, 0, 9, 0); ic.VerticalAlignment = VerticalAlignment.Center; DockPanel.SetDock(ic, Dock.Left); head.Children.Add(ic);
+            var ic = Icons.Make(c.Icon, 15, B(missing ? "#8F959F" : "#F07820")); ic.Margin = new Thickness(0, 0, 9, 0); ic.VerticalAlignment = VerticalAlignment.Center; DockPanel.SetDock(ic, Dock.Left); head.Children.Add(ic);
             var tt = new TextBlock { VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis };
             tt.Inlines.Add(new System.Windows.Documents.Run(c.Title) { FontWeight = FontWeights.SemiBold, FontSize = 13.5 });
             if (!string.IsNullOrEmpty(c.Version)) tt.Inlines.Add(new System.Windows.Documents.Run("  " + c.Version) { FontSize = 11, Foreground = (Brush)FindResource("Muted") });

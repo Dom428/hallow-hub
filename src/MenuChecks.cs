@@ -142,7 +142,7 @@ namespace HallowHub
                     ok(pop != null && pop.Placement == PlacementMode.Right, "Steam account has a pop-up placed Right");
                     ok(pop != null && System.Windows.Data.BindingOperations.GetBinding(pop, Popup.IsOpenProperty) != null && System.Windows.Data.BindingOperations.GetBinding(pop, Popup.IsOpenProperty).Path.Path == "IsSubmenuOpen", "the pop-up opens with IsSubmenuOpen");
                     var sub = pop == null ? null : pop.Child as Border;
-                    ok(sub != null && sub.CornerRadius.TopLeft == 10 && sub.BorderThickness.Left == 1 && sub.Padding.Left == 4, "the pop-up is drawn like the menu (corner 10, 1 px line, padding 4)");
+                    ok(sub != null && sub.CornerRadius.TopLeft == 14 && sub.BorderThickness.Left == 1 && sub.Padding.Left == 4, "the pop-up is drawn like the menu (corner 14, 1 px line, padding 4)");
                     var menuBorder = VisualTreeHelper.GetChildrenCount(cm) > 0 ? VisualTreeHelper.GetChild(cm, 0) as Border : null;
                     ok(sub != null && menuBorder != null && sub.Background.ToString() == menuBorder.Background.ToString() && sub.BorderBrush.ToString() == menuBorder.BorderBrush.ToString(), "the pop-up's colours match the menu's (" + (sub == null ? "?" : sub.Background.ToString()) + ")");
                     ItemsPresenter ip = null; if (sub != null) { Laid(sub); ip = sub.Child as ItemsPresenter; }

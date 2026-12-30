@@ -69,7 +69,7 @@ namespace HallowHub
             GuardInfo g; try { g = ReadGuard(); } catch { return; }
             if (g == null || g.Score < 0) return;
             int level = g.Score < 50 ? 2 : g.Score < 75 || g.Threats > 0 ? 1 : 0;
-            var col = level == 2 ? "#F05A5A" : level == 1 ? "#F0BE5A" : "#CFC8DC";
+            var col = level == 2 ? "#F05A5A" : level == 1 ? "#F0BE5A" : "#C8CCD3";
             var sp = new StackPanel { Orientation = Orientation.Horizontal };
             var ic = Icons.Make("shield-halved", 10, B(col)); ic.Margin = new Thickness(0, 0, 5, 0); sp.Children.Add(ic);
             sp.Children.Add(new TextBlock { Text = "Safety " + g.Score + (g.Threats > 0 ? "  ·  " + g.Threats + (g.Threats == 1 ? " threat" : " threats") : ""), FontSize = 11, Foreground = B(col) });

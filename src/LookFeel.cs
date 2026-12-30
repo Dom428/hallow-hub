@@ -35,14 +35,14 @@ namespace HallowHub
             var dp = new DockPanel { Margin = new Thickness(tight ? 4 : 6, 0, 14, 0) };
             var art = Img(g.Header, 260) ?? Img(g.Cover, 160);
             var thumb = new Border { Width = tight ? 64 : 116, Height = tight ? 30 : 50, CornerRadius = new CornerRadius(tight ? 5 : 8),
-                Background = art != null ? (Brush)new ImageBrush(art) { Stretch = Stretch.UniformToFill } : B("#2E2639") };
+                Background = art != null ? (Brush)new ImageBrush(art) { Stretch = Stretch.UniformToFill } : B("#1F2329") };
             var thumbBox = new Grid { Margin = new Thickness(0, 0, tight ? 12 : 14, 0), VerticalAlignment = VerticalAlignment.Center };
             thumbBox.Children.Add(thumb); thumbBox.Children.Add(PickBadge(row, tight ? 3 : 6));   // v2.35: a tick when it's picked for a bulk change
             DockPanel.SetDock(thumbBox, Dock.Left); dp.Children.Add(thumbBox);
             Func<string, double, TextBlock> col = (text, w) => new TextBlock { Text = text, Width = w, Foreground = (Brush)FindResource("Muted"), VerticalAlignment = VerticalAlignment.Center, TextAlignment = TextAlignment.Right, TextTrimming = TextTrimming.CharacterEllipsis };
             var size = col(Size(g.SizeBytes + g.Alts.Sum(a => a.SizeBytes)) ?? "", 80); DockPanel.SetDock(size, Dock.Right); dp.Children.Add(size);
             var last = col(IsRunning(g) ? "Playing now" : HubSettings.Ago(LastOf(g)), 120); if (IsRunning(g)) last.Foreground = B("#6ED28C"); DockPanel.SetDock(last, Dock.Right); dp.Children.Add(last);
-            var time = col(Total(g) < 1 ? "New" : HubSettings.Duration(Total(g)), 90); time.Foreground = B("#ECE8F4"); time.FontWeight = FontWeights.SemiBold; DockPanel.SetDock(time, Dock.Right); dp.Children.Add(time);
+            var time = col(Total(g) < 1 ? "New" : HubSettings.Duration(Total(g)), 90); time.Foreground = B("#ECEEF1"); time.FontWeight = FontWeights.SemiBold; DockPanel.SetDock(time, Dock.Right); dp.Children.Add(time);
             var pnow = S.CardPlayers ? PlayersNow(g) : null;   // v2.38: Steam's players right now
             if (pnow != null) { var pl = col(LiveNet.Short(pnow.Value) + " playing", 100); pl.ToolTip = LiveNet.Count(pnow.Value) + " playing now on Steam"; DockPanel.SetDock(pl, Dock.Right); dp.Children.Add(pl); }
             if (!IsRunning(g) && HasUpdate(g) && !Queued(g) && GameUpdates.Plan(UpdateCopy(g)).Target != null)   // v2.32: Update on the row
@@ -100,16 +100,16 @@ namespace HallowHub
             if (notesPop == null)
             {
                 notesBox = new TextBox { AcceptsReturn = true, TextWrapping = TextWrapping.Wrap, Height = double.NaN, MinHeight = 150, MaxHeight = 300, VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
-                notesBox.Background = B("#1A1522"); notesBox.Foreground = B("#ECE8F4"); notesBox.CaretBrush = B("#F07820"); notesBox.BorderThickness = new Thickness(0); notesBox.Padding = new Thickness(10, 8, 10, 8); notesBox.FontSize = 12.5;
+                notesBox.Background = B("#131518"); notesBox.Foreground = B("#ECEEF1"); notesBox.CaretBrush = B("#F07820"); notesBox.BorderThickness = new Thickness(0); notesBox.Padding = new Thickness(10, 8, 10, 8); notesBox.FontSize = 12.5;
                 var sp = new StackPanel();
                 var head = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 0, 0, 8) };
                 var ni = Icons.Make("note-sticky", 13, B("#F07820")); ni.Margin = new Thickness(0, 0, 8, 0); head.Children.Add(ni);
-                head.Children.Add(new TextBlock { Text = "Notes", FontWeight = FontWeights.Bold, Foreground = B("#ECE8F4") });
+                head.Children.Add(new TextBlock { Text = "Notes", FontWeight = FontWeights.Bold, Foreground = B("#ECEEF1") });
                 sp.Children.Add(head);
-                sp.Children.Add(new Border { CornerRadius = new CornerRadius(8), BorderBrush = B("#3A3248"), BorderThickness = new Thickness(1), Child = notesBox, ClipToBounds = true });
-                sp.Children.Add(new TextBlock { Text = "Keybinds, loadouts, server codes... saved as you type.", Foreground = B("#8F88A0"), FontSize = 11, Margin = new Thickness(0, 6, 0, 0) });
+                sp.Children.Add(new Border { CornerRadius = new CornerRadius(12), BorderBrush = B("#292E35"), BorderThickness = new Thickness(1), Child = notesBox, ClipToBounds = true });
+                sp.Children.Add(new TextBlock { Text = "Keybinds, loadouts, server codes... saved as you type.", Foreground = B("#8F959F"), FontSize = 11, Margin = new Thickness(0, 6, 0, 0) });
                 notesPop = new Popup { StaysOpen = false, AllowsTransparency = true, Placement = PlacementMode.Bottom, VerticalOffset = 8,
-                    Child = new Border { Width = 360, Background = B("#241E2E"), BorderBrush = B("#3A3248"), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(12), Padding = new Thickness(14, 12, 14, 12), Child = sp } };
+                    Child = new Border { Width = 360, Background = B("#1A1D22"), BorderBrush = B("#292E35"), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(16), Padding = new Thickness(14, 12, 14, 12), Child = sp } };
                 notesBox.TextChanged += (s, e) => { if (notesFor != null) { S.For(notesFor.Id).Notes = notesBox.Text; } };
                 notesPop.Closed += (s, e) => { S.Save(); ShowHero(); };
             }

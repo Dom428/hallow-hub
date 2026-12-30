@@ -103,7 +103,7 @@ namespace HallowHub
             DockPanel.SetDock(clear, Dock.Right); dp.Children.Add(clear);
             DockPanel.SetDock(bulkCount, Dock.Left); dp.Children.Add(bulkCount);
             dp.Children.Add(bulkActs);
-            bulkBar = new Border { Background = (Brush)FindResource("PanelHi"), BorderBrush = (Brush)FindResource("Line"), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(12), Padding = new Thickness(10, 6, 6, 6),
+            bulkBar = new Border { Background = (Brush)FindResource("PanelHi"), BorderBrush = (Brush)FindResource("Line"), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(16), Padding = new Thickness(10, 6, 6, 6),
                 HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Bottom, Margin = new Thickness(PadX, 0, PadX, 14), MaxWidth = 980, Child = dp, Visibility = Visibility.Collapsed };
             return bulkBar;
         }

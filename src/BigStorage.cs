@@ -20,7 +20,7 @@ namespace HallowHub
 
         FrameworkElement BuildBigStorage()
         {
-            bsView = new Grid { Background = B("#0E0B12"), Visibility = Visibility.Collapsed };
+            bsView = new Grid { Background = B("#0B0C0E"), Visibility = Visibility.Collapsed };
             var lay = new Grid { Margin = new Thickness(110, 46, 110, 40) };
             foreach (var h in new[] { GridLength.Auto, GridLength.Auto, new GridLength(1, GridUnitType.Star), GridLength.Auto }) lay.RowDefinitions.Add(new RowDefinition { Height = h });
             var head = new StackPanel { Margin = new Thickness(0, 0, 0, 18) };
@@ -38,20 +38,20 @@ namespace HallowHub
             var foot = new StackPanel { Margin = new Thickness(0, 16, 0, 0) };
             bsNote = new TextBlock { FontSize = 16, Foreground = B("#6ED28C"), HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 0, 0, 8) };
             foot.Children.Add(bsNote);
-            foot.Children.Add(new TextBlock { FontSize = 14, Foreground = B("#8F88A0"), HorizontalAlignment = HorizontalAlignment.Center,
+            foot.Children.Add(new TextBlock { FontSize = 14, Foreground = B("#8F959F"), HorizontalAlignment = HorizontalAlignment.Center,
                 Text = "Up / Down  move     A / Enter  uninstall through its launcher (asks first)     B / Esc  back to your games" });
             Grid.SetRow(foot, 3); lay.Children.Add(foot);
             bsView.Children.Add(lay);
             // the "are you sure?" box
-            bsAskBox = new Border { Width = 720, Background = B("#211B2A"), BorderBrush = BI("#F0BE5A"), BorderThickness = new Thickness(2), CornerRadius = new CornerRadius(18), Padding = new Thickness(34, 28, 34, 28),
+            bsAskBox = new Border { Width = 720, Background = B("#16191D"), BorderBrush = BI("#F0BE5A"), BorderThickness = new Thickness(2), CornerRadius = new CornerRadius(18), Padding = new Thickness(34, 28, 34, 28),
                 HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center, Visibility = Visibility.Collapsed, Effect = HallowLook.Shadow(50, 0.8, 0) };
             var ask = new StackPanel();
             bsAskTitle = new TextBlock { FontSize = 26, FontWeight = FontWeights.Bold, TextWrapping = TextWrapping.Wrap };
-            bsAskHow = new TextBlock { FontSize = 17, Foreground = B("#CFC8DC"), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 14, 0, 0), LineHeight = 26 };
+            bsAskHow = new TextBlock { FontSize = 17, Foreground = B("#C8CCD3"), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 14, 0, 0), LineHeight = 26 };
             ask.Children.Add(bsAskTitle); ask.Children.Add(bsAskHow);
             var btns = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 24, 0, 0) };
             btns.Children.Add(PadButton("A", "#6ED28C", "Yes, uninstall", "#F07820", () => BsAnswer(true)));
-            btns.Children.Add(PadButton("B", "#F05A5A", "Keep it", "#3A3248", () => BsAnswer(false)));
+            btns.Children.Add(PadButton("B", "#F05A5A", "Keep it", "#292E35", () => BsAnswer(false)));
             ask.Children.Add(btns);
             bsAskBox.Child = ask;
             bsView.Children.Add(bsAskBox);
@@ -60,10 +60,10 @@ namespace HallowHub
         // a big button with the controller letter on it
         Border PadButton(string letter, string letterCol, string text, string bg, Action click)
         {
-            var b = new Border { CornerRadius = new CornerRadius(12), Background = BF(bg), Padding = new Thickness(20, 10, 26, 10), Margin = new Thickness(0, 0, 14, 0), Cursor = Cursors.Hand };
+            var b = new Border { CornerRadius = new CornerRadius(16), Background = BF(bg), Padding = new Thickness(20, 10, 26, 10), Margin = new Thickness(0, 0, 14, 0), Cursor = Cursors.Hand };
             var sp = new StackPanel { Orientation = Orientation.Horizontal };
             sp.Children.Add(new Border { Width = 30, Height = 30, CornerRadius = new CornerRadius(15), Background = B(letterCol), Margin = new Thickness(0, 0, 12, 0),
-                Child = new TextBlock { Text = letter, FontWeight = FontWeights.Bold, FontSize = 16, Foreground = B("#0E0B12"), HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center } });
+                Child = new TextBlock { Text = letter, FontWeight = FontWeights.Bold, FontSize = 16, Foreground = B("#0B0C0E"), HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center } });
             sp.Children.Add(new TextBlock { Text = text, FontSize = 19, FontWeight = FontWeights.Bold, Foreground = bg == "#F07820" ? B("#1A0E04") : HallowLook.Light ? (Brush)FindResource("Text") : Brushes.White, VerticalAlignment = VerticalAlignment.Center });
             b.Child = sp; b.MouseLeftButtonUp += (s, e) => click();
             return b;
@@ -104,13 +104,13 @@ namespace HallowHub
                     bar.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(Math.Max(0.0001, 1 - gFrac - uFrac), GridUnitType.Star) });
                     var fill = new LinearGradientBrush { StartPoint = new Point(0, 0), EndPoint = new Point(1, 0) };
                     fill.GradientStops.Add(new GradientStop(C("#FF9A45"), 0)); fill.GradientStops.Add(new GradientStop(C("#F05A8C"), 1));
-                    var g2 = new Border { Background = B("#5A5268") }; var g3 = new Border { Background = B("#2E2639"), CornerRadius = new CornerRadius(0, 6, 6, 0) };
+                    var g2 = new Border { Background = B("#4A505A") }; var g3 = new Border { Background = B("#1F2329"), CornerRadius = new CornerRadius(0, 6, 6, 0) };
                     Grid.SetColumn(g2, 1); Grid.SetColumn(g3, 2);
                     bar.Children.Add(new Border { Background = fill, CornerRadius = new CornerRadius(6, 0, 0, 6) }); bar.Children.Add(g2); bar.Children.Add(g3);
                     sp.Children.Add(bar);
-                    sp.Children.Add(new TextBlock { Text = Size(di.AvailableFreeSpace) + " free of " + Size(di.TotalSize), FontSize = 14, Foreground = B("#8F88A0") });
+                    sp.Children.Add(new TextBlock { Text = Size(di.AvailableFreeSpace) + " free of " + Size(di.TotalSize), FontSize = 14, Foreground = B("#8F959F") });
                 }
-                bsDrives.Children.Add(new Border { Width = 360, Margin = new Thickness(0, 0, 20, 0), Padding = new Thickness(18, 14, 18, 14), CornerRadius = new CornerRadius(14), Background = B("#1C1724"), Child = sp });
+                bsDrives.Children.Add(new Border { Width = 360, Margin = new Thickness(0, 0, 20, 0), Padding = new Thickness(18, 14, 18, 14), CornerRadius = new CornerRadius(18), Background = B("#121417"), Child = sp });
             }
             // rows: suggestions first, then everything else by size
             var keep = bsIdx >= 0 && bsIdx < bsRows.Count ? bsRows[bsIdx] : null;
@@ -121,19 +121,19 @@ namespace HallowHub
             foreach (var c in bsRows)
             {
                 var main = Main(c); var tip = why.ContainsKey(c);
-                var row = new Border { Height = 78, Margin = new Thickness(0, 0, 0, 10), CornerRadius = new CornerRadius(14), BorderThickness = new Thickness(2), BorderBrush = Brushes.Transparent, Background = B("#1A1522"), Padding = new Thickness(12, 8, 22, 8), Cursor = Cursors.Hand };
+                var row = new Border { Height = 78, Margin = new Thickness(0, 0, 0, 10), CornerRadius = new CornerRadius(18), BorderThickness = new Thickness(2), BorderBrush = Brushes.Transparent, Background = B("#131518"), Padding = new Thickness(12, 8, 22, 8), Cursor = Cursors.Hand };
                 var dp = new DockPanel();
                 var size = new TextBlock { Text = c.SizeBytes > 0 ? Size(c.SizeBytes) : (sizing ? "..." : "?"), FontSize = 24, FontWeight = FontWeights.Bold, VerticalAlignment = VerticalAlignment.Center, Width = 120, TextAlignment = TextAlignment.Right };
                 DockPanel.SetDock(size, Dock.Right); dp.Children.Add(size);
                 var art = Img(main.Header, 300) ?? Img(main.Cover, 200);
-                var th = new Border { Width = 128, Height = 58, CornerRadius = new CornerRadius(8), Margin = new Thickness(0, 0, 18, 0), Background = art != null ? (Brush)new ImageBrush(art) { Stretch = Stretch.UniformToFill } : B("#2E2639") };
+                var th = new Border { Width = 128, Height = 58, CornerRadius = new CornerRadius(12), Margin = new Thickness(0, 0, 18, 0), Background = art != null ? (Brush)new ImageBrush(art) { Stretch = Stretch.UniformToFill } : B("#1F2329") };
                 DockPanel.SetDock(th, Dock.Left); dp.Children.Add(th);
                 var txt = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
                 txt.Children.Add(new TextBlock { Text = main.Name + (main.Alts.Count > 0 ? "  (" + c.SourceName + ")" : "") + "   ·   " + (c.Drive ?? ""), FontSize = 20, FontWeight = FontWeights.SemiBold, TextTrimming = TextTrimming.CharacterEllipsis });
                 var sub = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 4, 0, 0) };
                 if (tip) { var bi = Icons.Make("broom", 13, BI("#F0BE5A")); bi.Margin = new Thickness(0, 0, 8, 0); sub.Children.Add(bi); }
                 var rl = RowLast(c);
-                sub.Children.Add(new TextBlock { Text = tip ? why[c] : (rl == null ? "no playtime recorded" : "last played " + AgoLow(rl)) + "   ·   uninstalls through " + c.SourceName, FontSize = 14, Foreground = tip ? B("#F0BE5A") : B("#8F88A0"), TextTrimming = TextTrimming.CharacterEllipsis });
+                sub.Children.Add(new TextBlock { Text = tip ? why[c] : (rl == null ? "no playtime recorded" : "last played " + AgoLow(rl)) + "   ·   uninstalls through " + c.SourceName, FontSize = 14, Foreground = tip ? B("#F0BE5A") : B("#8F959F"), TextTrimming = TextTrimming.CharacterEllipsis });
                 txt.Children.Add(sub);
                 dp.Children.Add(txt);
                 row.Child = dp;
@@ -142,7 +142,7 @@ namespace HallowHub
                 row.MouseLeftButtonDown += (s, e) => { if (e.ClickCount == 2) { int i = bsRows.IndexOf(cc); if (i >= 0) { BsFocus(i); BsAskNow(); } } };
                 bsTiles.Add(row); bsList.Children.Add(row);
             }
-            if (bsRows.Count == 0) bsList.Children.Add(new TextBlock { Text = "No installed games found.", FontSize = 18, Foreground = B("#8F88A0") });
+            if (bsRows.Count == 0) bsList.Children.Add(new TextBlock { Text = "No installed games found.", FontSize = 18, Foreground = B("#8F959F") });
             int k = keep == null ? -1 : bsRows.FindIndex(x => x.Id == keep.Id);
             BsFocus(k >= 0 ? k : Math.Min(bsIdx, Math.Max(0, bsRows.Count - 1)));
         }
@@ -154,7 +154,7 @@ namespace HallowHub
             {
                 var on = k == bsIdx; var ac = Accent(Main(bsRows[k]));
                 bsTiles[k].BorderBrush = on ? new SolidColorBrush(ac) : Brushes.Transparent;
-                bsTiles[k].Background = on ? B("#2A2333") : B("#1A1522");
+                bsTiles[k].Background = on ? B("#1E2227") : B("#131518");
                 bsTiles[k].Effect = on ? HallowLook.Glow(ac, 26, 0.5) : null;
             }
             bsTiles[bsIdx].BringIntoView();

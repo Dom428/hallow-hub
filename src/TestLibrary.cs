@@ -29,7 +29,7 @@ namespace HallowHub
             new object[] { "Moonlit Market", "epic:MoonlitMarket", "epic", "#1E1430", "#C9B2F5", 4, 300, 90 },
             new object[] { "Tidecaller", "steam:3100050", "steam", "#0B2C33", "#5AD2E0", 41, 1480, 60 },
             new object[] { "Ember Road", "steam:3100060", "steam", "#38140A", "#FF8A3C", 33, 90, 200 },
-            new object[] { "Quiet Signal", "custom:quiet-signal", "custom", "#202028", "#B9AFCB", 2, 45, 300 },
+            new object[] { "Quiet Signal", "custom:quiet-signal", "custom", "#202028", "#B4BAC4", 2, 45, 300 },
         };
 
         public static List<Game> Games()

@@ -249,7 +249,7 @@ namespace HallowHub
 
         Border BuildWishlist()
         {
-            var b = new Border { Background = B("#211B2A"), BorderBrush = B("#3A3248"), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(16),
+            var b = new Border { Background = B("#16191D"), BorderBrush = B("#292E35"), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(16),
                 Padding = new Thickness(24, 16, 12, 18), Width = 760, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Top,
                 Margin = new Thickness(0, 62, 0, 24), Visibility = Visibility.Collapsed };
             b.Effect = HallowLook.Shadow(30, 0.6, 4);
@@ -310,7 +310,7 @@ namespace HallowHub
             var below = new TextBlock { Text = "alert below", Foreground = (Brush)FindResource("Muted"), FontSize = 11, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(12, 0, 6, 0) };
             DockPanel.SetDock(below, Dock.Right); row.Children.Add(below);
             var price = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center, Width = 170 };
-            if (w.Discount > 0) price.Children.Add(new Border { CornerRadius = new CornerRadius(6), Background = B("#6ED28C"), Padding = new Thickness(6, 1, 6, 2), Margin = new Thickness(0, 0, 8, 0), Child = new TextBlock { Text = "-" + w.Discount + "%", FontWeight = FontWeights.Bold, FontSize = 11.5, Foreground = B("#0E2416") } });
+            if (w.Discount > 0) price.Children.Add(new Border { CornerRadius = new CornerRadius(9), Background = B("#6ED28C"), Padding = new Thickness(6, 1, 6, 2), Margin = new Thickness(0, 0, 8, 0), Child = new TextBlock { Text = "-" + w.Discount + "%", FontWeight = FontWeights.Bold, FontSize = 11.5, Foreground = B("#0E2416") } });
             if (w.Discount > 0 && w.Initial > 0) price.Children.Add(new TextBlock { Text = Money(w.Initial, ""), Foreground = (Brush)FindResource("Muted"), TextDecorations = TextDecorations.Strikethrough, Margin = new Thickness(0, 0, 6, 0), VerticalAlignment = VerticalAlignment.Center });
             price.Children.Add(new TextBlock { Text = w.Free ? "Free" : w.NoPrice || w.Final <= 0 ? "No price" : (w.Price.Length > 0 ? w.Price : Money(w.Final, w.Currency)), FontWeight = FontWeights.SemiBold, Foreground = hot ? B("#6ED28C") : (Brush)FindResource("Text"), VerticalAlignment = VerticalAlignment.Center });
             DockPanel.SetDock(price, Dock.Right); row.Children.Add(price);

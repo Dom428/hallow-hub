@@ -61,7 +61,7 @@ namespace HallowHub
             filterBtn = new SwitchToggle { Style = (Style)FindResource("Chip"), Margin = new Thickness(0, 0, 10, 0), VerticalAlignment = VerticalAlignment.Center, ToolTip = "Filter by store, size, last played and playtime - together" };
             filterBody = new StackPanel();
             filterPop = new Popup { StaysOpen = false, AllowsTransparency = true, Placement = PlacementMode.Bottom, VerticalOffset = 8, PlacementTarget = filterBtn,
-                Child = new Border { Width = 380, Background = B("#241E2E"), BorderBrush = B("#3A3248"), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(12), Padding = new Thickness(16, 12, 16, 14), Child = filterBody,
+                Child = new Border { Width = 380, Background = B("#1A1D22"), BorderBrush = B("#292E35"), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(16), Padding = new Thickness(16, 12, 16, 14), Child = filterBody,
                     Effect = HallowLook.Shadow(24, 0.5, 4) } };
             filterBtn.Checked += (s, e) => { FillFilters(); filterPop.IsOpen = true; };
             filterBtn.Unchecked += (s, e) => filterPop.IsOpen = false;

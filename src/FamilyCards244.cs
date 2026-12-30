@@ -281,7 +281,7 @@ namespace HallowHub
             var rows = new StackPanel { Margin = new Thickness(0, 0, 10, 0) };   // room for the scroll bar
             foreach (var v in r.Versions)
             {
-                var item = new Border { Background = (Brush)FindResource("PanelHi"), CornerRadius = new CornerRadius(7), Padding = new Thickness(10, 6, 10, 7), Margin = new Thickness(0, 0, 0, 4) };
+                var item = new Border { Background = (Brush)FindResource("PanelHi"), CornerRadius = new CornerRadius(10), Padding = new Thickness(10, 6, 10, 7), Margin = new Thickness(0, 0, 0, 4) };
                 var g = new DockPanel();
                 var right = new TextBlock { Text = FamilyBoard.Bytes(v.Bytes), FontSize = 11.5, Foreground = (Brush)FindResource("Muted"), VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(10, 1, 0, 0) };
                 DockPanel.SetDock(right, Dock.Right); g.Children.Add(right);

@@ -402,7 +402,7 @@ namespace HallowHub
         // ---- the game page: Update, what it does, and the progress while the launcher works
         Border BuildUpdateBox()
         {
-            updBox = new Border { Background = (Brush)FindResource("Panel"), CornerRadius = new CornerRadius(10), Padding = new Thickness(14, 10, 14, 10), Margin = new Thickness(PadX, 12, PadX, 0), Visibility = Visibility.Collapsed };
+            updBox = new Border { Background = (Brush)FindResource("Panel"), CornerRadius = new CornerRadius(16), Padding = new Thickness(14, 10, 14, 10), Margin = new Thickness(PadX, 12, PadX, 0), Visibility = Visibility.Collapsed };
             return updBox;
         }
         void ShowUpdateBox(Game g)
@@ -485,7 +485,7 @@ namespace HallowHub
         // ---- the Needs update filter: Update all
         Border BuildUpdateAll()
         {
-            updAllBar = new Border { Background = (Brush)FindResource("Panel"), CornerRadius = new CornerRadius(10), Padding = new Thickness(14, 10, 14, 10), Margin = new Thickness(PadX, 4, PadX, 6), Visibility = Visibility.Collapsed };
+            updAllBar = new Border { Background = (Brush)FindResource("Panel"), CornerRadius = new CornerRadius(16), Padding = new Thickness(14, 10, 14, 10), Margin = new Thickness(PadX, 4, PadX, 6), Visibility = Visibility.Collapsed };
             return updAllBar;
         }
         void ShowUpdateAll()
@@ -544,13 +544,13 @@ namespace HallowHub
             if (c != null && c.NeedsUpdate && !c.Updating && !Queued(g))
             {
                 var p = GameUpdates.Plan(c); if (p.Target == null) return;
-                var mi = new MenuItem { Header = "Update - " + p.Says.Replace(" - ", ", "), Icon = Icons.Make("download", 13, B("#ECE8F4")), ToolTip = p.Tip };
+                var mi = new MenuItem { Header = "Update - " + p.Says.Replace(" - ", ", "), Icon = Icons.Make("download", 13, B("#ECEEF1")), ToolTip = p.Tip };
                 mi.Click += (s, e) => RequestUpdate(new[] { g }, false); m.Items.Insert(at, mi); return;
             }
             if (c != null) return;
             var pc = PlayCopy(g); var pl = GameUpdates.Plan(pc);
             if (pl.Target == null || pl.Detects) return;   // Steam shows Update by itself when one is waiting
-            var ci = new MenuItem { Header = "Check for updates in " + pc.SourceName, Icon = Icons.Make("arrows-rotate", 13, B("#ECE8F4")), ToolTip = pl.Says + ".\n" + pl.Tip };
+            var ci = new MenuItem { Header = "Check for updates in " + pc.SourceName, Icon = Icons.Make("arrows-rotate", 13, B("#ECEEF1")), ToolTip = pl.Says + ".\n" + pl.Tip };
             ci.Click += (s, e) => RequestUpdate(new[] { g }, true); m.Items.Insert(at, ci);
         }
 
