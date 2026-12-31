@@ -131,7 +131,7 @@ namespace HallowHub
             var fg = new Grid { Margin = new Thickness(12, 0, 12, 8) };
             sideFilter = new TextBox { Style = (Style)FindResource("Field"), Padding = new Thickness(22, 0, 0, 0), FontSize = 12, ToolTip = "Show only the games whose name has this" };
             var fi = Icons.Make("filter", 11, (Brush)FindResource("Muted")); fi.HorizontalAlignment = HorizontalAlignment.Left; fi.Margin = new Thickness(12, 0, 0, 0); fi.IsHitTestVisible = false;
-            sideHint = new TextBlock { Text = "Filter by name", Foreground = (Brush)FindResource("Muted"), FontSize = 12, Margin = new Thickness(32, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center, IsHitTestVisible = false };
+            sideHint = new TextBlock { Text = "Filter by name", Foreground = (Brush)FindResource("Muted"), FontSize = 12, Margin = new Thickness(35, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center, IsHitTestVisible = false };
             sideFilter.TextChanged += (s, e) => { sideHint.Visibility = sideFilter.Text.Length == 0 ? Visibility.Visible : Visibility.Collapsed; RebuildSide(); };
             fg.Children.Add(sideFilter); fg.Children.Add(fi); fg.Children.Add(sideHint);
             DockPanel.SetDock(fg, Dock.Top); dp.Children.Add(fg);
